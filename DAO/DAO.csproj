@@ -108,6 +108,7 @@
     <Compile Include="Repositories\IKYS\MahsupRepository.cs" />
     <Compile Include="Repositories\IKYS\MaasHareketRepository.cs" />
     <Compile Include="Repositories\IKYS\GorevOnayRepository.cs" />
+    <Compile Include="Repositories\IKYS\FazlaMesaiRepository.cs" />
     <Compile Include="Repositories\IKYS\IzinDonemRepository.cs" />
     <Compile Include="Repositories\IKYS\IzinHareketRepository.cs" />
     <Compile Include="Repositories\IKYS\UcretTanimRepository.cs" />
