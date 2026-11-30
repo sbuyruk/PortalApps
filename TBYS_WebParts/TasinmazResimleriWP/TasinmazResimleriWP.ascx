@@ -39,12 +39,14 @@
     .tbys-property .tbys-route { color: var(--tbys-muted); font-size: 14px; }
     .tbys-property .tbys-route strong { color: var(--tbys-ink); }
     .tbys-property .tbys-toolbar-actions,
+    .tbys-property .tbys-footer-actions,
     .tbys-property .tbys-update-info { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .tbys-property .tbys-update-info,
     .tbys-property .tbys-record-id { color: var(--tbys-muted); font-size: 14px; }
     .tbys-property .tbys-toolbar-actions .btn,
-    .tbys-property .tbys-save { font-size: 14px; }
-    .tbys-property .tbys-save { margin-inline-start: auto; color: #fff; background: var(--tbys-accent); border-color: var(--tbys-accent); }
+    .tbys-property .tbys-footer-actions .btn { font-size: 14px; }
+    .tbys-property .tbys-footer-actions { margin-inline-start: auto; }
+    .tbys-property .tbys-save { color: #fff; background: var(--tbys-accent); border-color: var(--tbys-accent); }
     .tbys-property .tbys-save:hover { color: #fff; background: #064749; border-color: #064749; }
     .tbys-property .tbys-main { padding: clamp(.75rem, 2vw, 1.5rem); }
     .tbys-property .tbys-summary,
@@ -505,7 +507,11 @@
                         <asp:Label ID="GuncellemeTarihiLbl" runat="server" />
                         <asp:Label ID="GuncelleyenLbl" runat="server" />
                     </div>
-                    <asp:LinkButton ID="SaveBtn" CssClass="btn tbys-save" runat="server" Text="Resimleri/Belgeleri Kaydet" OnClick="SaveBtn_Click" />
+                    <div class="tbys-footer-actions">
+                        <asp:HyperLink ID="OncekiTasinmazLnk" CssClass="btn btn-outline-secondary disabled" runat="server" aria-disabled="true" Text="Önceki Taşınmaz" />
+                        <asp:HyperLink ID="SonrakiTasinmazLnk" CssClass="btn btn-outline-secondary disabled" runat="server" aria-disabled="true" Text="Sonraki Taşınmaz" />
+                        <asp:LinkButton ID="SaveBtn" CssClass="btn tbys-save" runat="server" Text="Resimleri/Belgeleri Kaydet" OnClick="SaveBtn_Click" />
+                    </div>
                 </div>
             </div>
         </ContentTemplate>

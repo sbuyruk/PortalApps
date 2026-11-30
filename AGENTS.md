@@ -6,6 +6,7 @@
 - Bu dosyalara elle patch uygulama; script, metin değiştirme veya başka bir araçla doğrudan içerik yazma.
 - Gerekli değişiklikleri kaynak `.ascx`, `.ascx.cs` veya ilgili kaynak kontrol dosyalarında yap.
 - `*.ascx.g.cs` çıktıları yalnızca ilgili SharePoint/Visual Studio kod üreticisiyle (örneğin `.ascx` üzerinde Run Custom Tool) yeniden üretilebilir.
+- ASCX değişikliklerinde yerel Windows 11 bilgisayarında Run Custom Tool çalıştırmayı deneme. Son yanıtta, değişen `.ascx` dosyalarını adlarıyla belirt ve kullanıcıya test sunucusunda bu dosyaların her biri üzerinde Run Custom Tool çalıştırıp ardından ilgili projeyi derlemesi gerektiğini hatırlat.
 - Kod üreticisi mevcut değilse üretilen dosyayı değiştirme; yeniden üretimin gerekli olduğunu kullanıcıya bildir. Elle düzenlemeyi alternatif olarak önerme.
 
 ## SqlTransactionContext — transaction bütünlüğü kuralı

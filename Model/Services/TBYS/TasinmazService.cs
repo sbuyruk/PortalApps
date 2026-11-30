@@ -55,6 +55,13 @@ namespace Model.Services.TBYS
                 return Map(repository.SelectById(id));
             });
         }
+        public void GetAdjacentIds(int id, out int? previousId, out int? nextId)
+        {
+            DataRow row = repository.SelectAdjacentIds(id).Rows[0];
+            previousId = row.Field<int?>("PreviousId");
+            nextId = row.Field<int?>("NextId");
+        }
+
         public Tasinmaz GetById(int id, PortalLogContext context)
         {
             return PortalLogContext.ExecuteForEntity(context, "Tasinmaz", () => id, () =>

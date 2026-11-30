@@ -171,8 +171,8 @@ namespace TBYS_WebParts.TasinmazResimleriWP
         }
         private void ResimleriDoldur()
         {
-            Tasinmaz tasinmaz = new Tasinmaz();
-            tasinmaz = new TasinmazService(LoggingContext).Select(TasinmazIdQS.ConvertToInt());
+            TasinmazService service = new TasinmazService(LoggingContext);
+            Tasinmaz tasinmaz = service.Select(TasinmazIdQS.ConvertToInt());
             if (tasinmaz != null)
             {
                 EnvanterdeMiQS = tasinmaz.EnvanterdeMi.ToString();
@@ -195,7 +195,18 @@ namespace TBYS_WebParts.TasinmazResimleriWP
                 PDFGoster(tasinmaz.Id);
                 GuncellemeTarihiLbl.Text = tasinmaz.DegistirmeTarihi > DateTime.MinValue ? "Son güncelleme " + tasinmaz.DegistirmeTarihi.ToString("dd.MM.yyyy HH:mm") : string.Empty;
                 GuncelleyenLbl.Text = string.IsNullOrWhiteSpace(tasinmaz.Degistiren) ? string.Empty : "Güncelleyen " + HttpUtility.HtmlEncode(tasinmaz.Degistiren);
+                int? oncekiId, sonrakiId;
+                service.GetAdjacentIds(tasinmaz.Id, out oncekiId, out sonrakiId);
+                TasinmazBaglantisiniAyarla(OncekiTasinmazLnk, oncekiId);
+                TasinmazBaglantisiniAyarla(SonrakiTasinmazLnk, sonrakiId);
             }
+        }
+
+        private void TasinmazBaglantisiniAyarla(HyperLink baglanti, int? hedefId)
+        {
+            baglanti.CssClass = hedefId.HasValue ? "btn btn-outline-secondary" : "btn btn-outline-secondary disabled";
+            baglanti.Attributes["aria-disabled"] = hedefId.HasValue ? "false" : "true";
+            baglanti.NavigateUrl = hedefId.HasValue ? Page.Request.Path + "?DestinationApp=TD&TasinmazId=" + hedefId.Value : string.Empty;
         }
 
         private static string KonumDegeri(string deger)
