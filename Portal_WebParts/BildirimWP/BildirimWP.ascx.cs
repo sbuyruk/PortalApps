@@ -1,3 +1,4 @@
+using DAO.Repositories.IKYS;
 using Portal_WebParts.Logging;
 using Utility.Logging;
 using Model.IKYS;
@@ -7,6 +8,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 using System.Web.UI.WebControls.WebParts;
 using Utility.ProjeGlobal;
 using static Model.IKYS.GorevOnay;
@@ -16,6 +18,7 @@ namespace Portal_WebParts.BildirimWP
     [ToolboxItemAttribute(false)]
     public partial class BildirimWP : WebPart, System.Web.UI.ICallbackEventHandler
     {
+        private const string JengaBekleyenIslemlerUrl = "https://jenga.tskgv.org.tr/ikys/pending-approvals";
         private PortalModalActivity modalActivity;
         void System.Web.UI.ICallbackEventHandler.RaiseCallbackEvent(string eventArgument)
         {
@@ -45,7 +48,7 @@ namespace Portal_WebParts.BildirimWP
         }
         protected override void Render(HtmlTextWriter writer)
         {
-            if (ProjeConstants.AMIRONAYIETKINMI)
+            if (ProjeConstants.AMIRONAYIETKINMI || BildirimLbl.HasControls())
             {
                 base.Render(writer);
             }
@@ -68,19 +71,39 @@ namespace Portal_WebParts.BildirimWP
                     Utility.HelperClasses.Messages.Info(kisiselGorevMesaji, "Görevlerimi görüntüle", target);
                 }
 
-                if (!ProjeConstants.AMIRONAYIETKINMI) return;
-                var pending = new HashSet<int>();
-                foreach (var unit in new BirimTanimService().GetByAmirId(personel.Id, LogContext))
-                    foreach (var item in gorevOnayService.SelectByBirimIdAndDurum(unit.Id, AmirOnayDurumu.OnayBekliyor, LogContext))
-                        pending.Add(item.Id);
-                if (pending.Count == 0) return;
-                AmirOnayLbl.Text = "Onayınızı bekleyen " + pending.Count + " görev var.";
-                if (!Page.IsPostBack)
-                {
-                    string target = new Uri(Page.Request.Url, ProjeConstants.PAGE_BEKLEYENISLEMLER).AbsoluteUri;
-                    Utility.HelperClasses.Messages.Info(AmirOnayLbl.Text, "Bekleyen görevleri aç", target);
-                }
+                if (ProjeConstants.AMIRONAYIETKINMI)
+                    BekleyenGorevleriGoster(personel.Id, gorevOnayService);
+                BekleyenFazlaMesaileriGoster(personel.Id);
             });
+        }
+
+        private void BekleyenGorevleriGoster(int amirId, GorevOnayService gorevOnayService)
+        {
+            var pending = new HashSet<int>();
+            foreach (var unit in new BirimTanimService().GetByAmirId(amirId, LogContext))
+                foreach (var item in gorevOnayService.SelectByBirimIdAndDurum(unit.Id, AmirOnayDurumu.OnayBekliyor, LogContext))
+                    pending.Add(item.Id);
+            if (pending.Count == 0) return;
+            AmirOnayLbl.Text = "Onayınızı bekleyen " + pending.Count + " görev var.";
+            if (!Page.IsPostBack)
+            {
+                string target = new Uri(Page.Request.Url, ProjeConstants.PAGE_BEKLEYENISLEMLER).AbsoluteUri;
+                Utility.HelperClasses.Messages.Info(AmirOnayLbl.Text, "Bekleyen görevleri aç", target);
+            }
+        }
+
+        private void BekleyenFazlaMesaileriGoster(int amirId)
+        {
+            int adet = new FazlaMesaiRepository().CountPendingReviews(amirId, LogContext);
+            if (adet == 0) return;
+
+            string mesaj = "Onayınızı bekleyen " + adet.ToString(CultureInfo.InvariantCulture) + " fazla mesai kaydı var.";
+            const string baglantiMetni = "Jenga’da Bekleyen İşlemleri aç";
+            BildirimLbl.Controls.Add(new LiteralControl(mesaj + " "));
+            BildirimLbl.Controls.Add(new HyperLink { Text = baglantiMetni, NavigateUrl = JengaBekleyenIslemlerUrl });
+            BildirimLbl.CssClass = "col-form-label d-block";
+            if (!Page.IsPostBack)
+                Utility.HelperClasses.Messages.Info(mesaj, baglantiMetni, JengaBekleyenIslemlerUrl);
         }
     }
 }
