@@ -43,6 +43,16 @@ namespace DAO.Repositories.TBYS
             query.AddParameter("@Id", id);
             return db.SelectFromDb(query, "");
         }
+
+        public DataTable SelectAdjacentIds(int id)
+        {
+            SqlQuery query = new SqlQuery(@"
+                SELECT (SELECT MAX(Id) FROM Tasinmaz_Table WHERE Id < @Id) AS PreviousId,
+                       (SELECT MIN(Id) FROM Tasinmaz_Table WHERE Id > @Id) AS NextId");
+            query.AddParameter("@Id", id);
+            return db.SelectFromDb(query, "");
+        }
+
         public DataTable SelectAddressByBolumId(int tasinmazId, int bolumId)
         {
             SqlQuery query = new SqlQuery(@"
