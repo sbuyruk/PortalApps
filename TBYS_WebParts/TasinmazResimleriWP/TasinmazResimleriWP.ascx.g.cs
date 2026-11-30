@@ -297,6 +297,14 @@ namespace TBYS_WebParts.TasinmazResimleriWP {
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.HyperLink OncekiTasinmazLnk;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.HyperLink SonrakiTasinmazLnk;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         protected global::System.Web.UI.WebControls.LinkButton SaveBtn;
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
@@ -1937,6 +1945,38 @@ namespace TBYS_WebParts.TasinmazResimleriWP {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.HyperLink @__BuildControlOncekiTasinmazLnk() {
+            global::System.Web.UI.WebControls.HyperLink @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.HyperLink();
+            this.OncekiTasinmazLnk = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "OncekiTasinmazLnk";
+            @__ctrl.CssClass = "btn btn-outline-secondary disabled";
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("aria-disabled", "true");
+            @__ctrl.Text = "Önceki Taşınmaz";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.HyperLink @__BuildControlSonrakiTasinmazLnk() {
+            global::System.Web.UI.WebControls.HyperLink @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.HyperLink();
+            this.SonrakiTasinmazLnk = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "SonrakiTasinmazLnk";
+            @__ctrl.CssClass = "btn btn-outline-secondary disabled";
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("aria-disabled", "true");
+            @__ctrl.Text = "Sonraki Taşınmaz";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         private global::System.Web.UI.WebControls.LinkButton @__BuildControlSaveBtn() {
             global::System.Web.UI.WebControls.LinkButton @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.LinkButton();
@@ -1973,11 +2013,21 @@ namespace TBYS_WebParts.TasinmazResimleriWP {
             global::System.Web.UI.WebControls.Label @__ctrl4;
             @__ctrl4 = this.@__BuildControlGuncelleyenLbl();
             @__parser.AddParsedSubObject(@__ctrl4);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    </div>\r\n                    "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl5;
-            @__ctrl5 = this.@__BuildControlSaveBtn();
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    </div>\r\n                    <div class=\"tbys-footer-actions" +
+                        "\">\r\n                        "));
+            global::System.Web.UI.WebControls.HyperLink @__ctrl5;
+            @__ctrl5 = this.@__BuildControlOncekiTasinmazLnk();
             @__parser.AddParsedSubObject(@__ctrl5);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                </div>\r\n            </div>\r\n        "));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                        "));
+            global::System.Web.UI.WebControls.HyperLink @__ctrl6;
+            @__ctrl6 = this.@__BuildControlSonrakiTasinmazLnk();
+            @__parser.AddParsedSubObject(@__ctrl6);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                        "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl7;
+            @__ctrl7 = this.@__BuildControlSaveBtn();
+            @__parser.AddParsedSubObject(@__ctrl7);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    </div>\r\n                </div>\r\n            </div>\r\n       " +
+                        " "));
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -2055,121 +2105,123 @@ namespace TBYS_WebParts.TasinmazResimleriWP {
                         "bys-footer { border-top: 1px solid var(--tbys-line); border-radius: 0 0 1rem 1re" +
                         "m; }\r\n    .tbys-property .tbys-route { color: var(--tbys-muted); font-size: 14px" +
                         "; }\r\n    .tbys-property .tbys-route strong { color: var(--tbys-ink); }\r\n    .tby" +
-                        "s-property .tbys-toolbar-actions,\r\n    .tbys-property .tbys-update-info { displa" +
-                        "y: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }\r\n    .tbys-property" +
-                        " .tbys-update-info,\r\n    .tbys-property .tbys-record-id { color: var(--tbys-mute" +
-                        "d); font-size: 14px; }\r\n    .tbys-property .tbys-toolbar-actions .btn,\r\n    .tby" +
-                        "s-property .tbys-save { font-size: 14px; }\r\n    .tbys-property .tbys-save { marg" +
-                        "in-inline-start: auto; color: #fff; background: var(--tbys-accent); border-color" +
-                        ": var(--tbys-accent); }\r\n    .tbys-property .tbys-save:hover { color: #fff; back" +
-                        "ground: #064749; border-color: #064749; }\r\n    .tbys-property .tbys-main { paddi" +
-                        "ng: clamp(.75rem, 2vw, 1.5rem); }\r\n    .tbys-property .tbys-summary,\r\n    .tbys-" +
-                        "property .tbys-panel {\r\n        min-width: 0;\r\n        background: var(--tbys-su" +
-                        "rface);\r\n        border: 1px solid var(--tbys-line);\r\n        border-radius: .75" +
-                        "rem;\r\n    }\r\n    .tbys-property .tbys-summary { padding: 1rem 1.125rem; margin-b" +
-                        "ottom: 1rem; }\r\n    .tbys-property .tbys-title { color: var(--tbys-ink); font-si" +
-                        "ze: clamp(20px, 2vw, 25px); margin: 0 0 .25rem; font-weight: 700; }\r\n    .tbys-p" +
-                        "roperty .tbys-location {\r\n        display: flex;\r\n        flex-wrap: wrap;\r\n    " +
-                        "    gap: .65rem 1.5rem;\r\n        margin: .8rem 0 0;\r\n        padding-top: .75rem" +
-                        ";\r\n        border-top: 1px solid var(--tbys-line);\r\n    }\r\n    .tbys-property .t" +
-                        "bys-location > div { flex: 1 1 6rem; min-width: 0; }\r\n    .tbys-property .tbys-l" +
-                        "ocation .tbys-address { flex: 4 1 16rem; }\r\n    .tbys-property .tbys-location dt" +
-                        " { color: var(--tbys-muted); font-size: 14px; font-weight: 400; }\r\n    .tbys-pro" +
-                        "perty .tbys-location dd { margin: .15rem 0 0; font-weight: 600; overflow-wrap: a" +
-                        "nywhere; }\r\n    .tbys-property .tbys-layout {\r\n        display: flex;\r\n        f" +
-                        "lex-wrap: wrap;\r\n        gap: 12px;\r\n        align-items: flex-start;\r\n    }\r\n  " +
-                        "  .tbys-property .tbys-gallery-panel { flex: 8 1 500px; }\r\n    .tbys-property .t" +
-                        "bys-documents-panel { flex: 1 1 300px; }\r\n    .tbys-property .tbys-panel-header " +
-                        "{\r\n        display: flex;\r\n        align-items: baseline;\r\n        justify-conte" +
-                        "nt: space-between;\r\n        flex-wrap: wrap;\r\n        gap: .35rem .75rem;\r\n     " +
-                        "   padding: .875rem 1rem;\r\n        border-bottom: 1px solid var(--tbys-line);\r\n " +
-                        "   }\r\n    .tbys-property .tbys-panel-header h2 { margin: 0; font-size: 18px; fon" +
-                        "t-weight: 700; color: var(--tbys-ink); }\r\n    .tbys-property .tbys-count { color" +
-                        ": var(--tbys-muted); font-size: 13px; white-space: nowrap; }\r\n    .tbys-property" +
-                        " .tbys-photo-grid {\r\n        --tbys-photo-gap: 8px;\r\n        display: grid;\r\n   " +
-                        "     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(165px, calc((1" +
-                        "00% - 3 * var(--tbys-photo-gap)) / 4))), 1fr));\r\n        gap: var(--tbys-photo-g" +
-                        "ap);\r\n        margin: 0;\r\n        padding: .8rem;\r\n        list-style: none;\r\n  " +
-                        "  }\r\n    .tbys-property .tbys-photo { min-width: 0; border: 1px solid var(--tbys" +
-                        "-line); border-radius: .55rem; overflow: hidden; }\r\n    .tbys-property .tbys-pho" +
-                        "to-preview { display: block; width: 100%; padding: 0; border: 0; background: var" +
-                        "(--tbys-page); }\r\n    .tbys-property .tbys-photo-preview img { display: block; w" +
-                        "idth: 100%; aspect-ratio: 16 / 9; max-height: 120px; object-fit: cover; }\r\n    ." +
-                        "tbys-property .tbys-photo-empty { display: none; min-height: 2.5rem; padding: .4" +
-                        "5rem; place-items: center; background: var(--tbys-page); color: var(--tbys-muted" +
-                        "); font-size: 13px; }\r\n    .tbys-property .tbys-photo:has(img[data-photo-stored=" +
-                        "\"false\"]:not([data-photo-preview])) .tbys-photo-preview { display: none; }\r\n    " +
-                        ".tbys-property .tbys-photo:has(img[data-photo-stored=\"false\"]:not([data-photo-pr" +
-                        "eview])) .tbys-photo-empty { display: grid; }\r\n    .tbys-property .tbys-photo:ha" +
-                        "s(img[data-photo-stored=\"false\"]) .tbys-remove { display: none; }\r\n    .tbys-pro" +
-                        "perty .tbys-photo-body { display: grid; gap: .35rem; padding: .55rem; }\r\n    .tb" +
-                        "ys-property .tbys-photo-label { display: flex; align-items: center; justify-cont" +
-                        "ent: space-between; gap: .35rem; font-size: 14px; font-weight: 600; }\r\n    .tbys" +
-                        "-property .tbys-photo-label label { margin: 0; overflow-wrap: anywhere; }\r\n    ." +
-                        "tbys-property .tbys-documents { list-style: none; margin: 0; padding: 0 1rem; }\r" +
-                        "\n    .tbys-property .tbys-document {\r\n        display: flex;\r\n        flex-wrap:" +
-                        " wrap;\r\n        align-items: center;\r\n        justify-content: space-between;\r\n " +
-                        "       gap: .35rem .75rem;\r\n        padding: .65rem 0;\r\n        min-height: 3.5r" +
-                        "em;\r\n        border-bottom: 1px solid var(--tbys-line);\r\n    }\r\n    .tbys-proper" +
-                        "ty .tbys-document:last-child { border-bottom: 0; }\r\n    .tbys-property .tbys-doc" +
-                        "ument-name { flex: 1 1 120px; min-width: 0; font-size: 15px; font-weight: 600; o" +
-                        "verflow-wrap: anywhere; }\r\n    .tbys-property .tbys-document-status { display: b" +
-                        "lock; color: var(--tbys-muted); font-size: 13px; font-weight: 400; }\r\n    .tbys-" +
-                        "property .tbys-document-ready { display: none; color: var(--tbys-accent); }\r\n   " +
-                        " .tbys-property .tbys-document:has(.tbys-document-open) .tbys-document-ready { d" +
-                        "isplay: block; }\r\n    .tbys-property .tbys-document:has(.tbys-document-open) .tb" +
-                        "ys-document-missing { display: none; }\r\n    .tbys-property .tbys-document-action" +
-                        "s { display: flex; align-items: center; flex-wrap: wrap; justify-content: end; g" +
-                        "ap: .35rem; max-width: 100%; margin-inline-start: auto; }\r\n    .tbys-property .t" +
-                        "bys-document-actions .tbys-file { width: 145px; }\r\n    .tbys-property .tbys-file" +
-                        " { display: block; width: 100%; min-width: 0; max-width: 100%; color: var(--tbys" +
-                        "-muted); font-size: 13px; }\r\n    .tbys-property .tbys-file::file-selector-button" +
-                        " {\r\n        padding: .35rem .5rem;\r\n        margin-inline-end: .35rem;\r\n        " +
-                        "border: 1px solid var(--tbys-line);\r\n        border-radius: .35rem;\r\n        bac" +
-                        "kground: var(--tbys-surface);\r\n        color: var(--tbys-ink);\r\n    }\r\n    .tbys" +
-                        "-property .tbys-document-open,\r\n    .tbys-property .tbys-remove {\r\n        displ" +
-                        "ay: inline-flex;\r\n        align-items: center;\r\n        justify-content: center;" +
-                        "\r\n        min-height: 26px;\r\n        padding: .2rem .45rem;\r\n        border-radi" +
-                        "us: .35rem;\r\n        font-size: 13px;\r\n        font-weight: 600;\r\n        color:" +
-                        " var(--tbys-accent);\r\n        text-decoration: none;\r\n        white-space: nowra" +
-                        "p;\r\n    }\r\n    .tbys-property .tbys-remove { color: var(--tbys-danger); }\r\n    ." +
-                        "tbys-property .tbys-document-open:hover { background: var(--tbys-accent-soft); }" +
-                        "\r\n    .tbys-property .tbys-remove:hover { background: #fbecee; }\r\n    .tbys-prop" +
-                        "erty :focus-visible { outline: 2px solid var(--tbys-accent); outline-offset: 2px" +
-                        "; }\r\n    .tbys-property .tbys-photo-preview:focus-visible { outline-offset: -3px" +
-                        "; }\r\n    #ResimAcModal {\r\n        width: min(1120px, calc(100% - 24px));\r\n      " +
-                        "  max-height: calc(100% - 24px);\r\n        margin: auto;\r\n        padding: 0;\r\n  " +
-                        "      border: 1px solid var(--tbys-line);\r\n        border-radius: .75rem;\r\n     " +
-                        "   background: var(--tbys-surface);\r\n        color: var(--tbys-ink);\r\n    }\r\n   " +
-                        " #ResimAcModal::backdrop { background: rgb(0 0 0 / 60%); }\r\n    #ResimAcModal .t" +
-                        "bys-modal-header {\r\n        display: flex;\r\n        align-items: center;\r\n      " +
-                        "  justify-content: space-between;\r\n        gap: .75rem;\r\n        padding: .75rem" +
-                        " 1rem;\r\n        border-bottom: 1px solid var(--tbys-line);\r\n    }\r\n    #ResimAcM" +
-                        "odalBaslik { margin: 0; font-size: 18px; }\r\n    #ResimAcModal .tbys-modal-image " +
-                        "{ display: block; width: 100%; max-height: 76vh; object-fit: contain; }\r\n</style" +
-                        ">\r\n<script type=\"text/javascript\">\r\n    function readURL(input, sender) {\r\n     " +
-                        "   var image = document.getElementById(sender);\r\n        if (!image) return;\r\n\r\n" +
-                        "        if (!input.files || !input.files[0]) {\r\n            if (image.dataset.or" +
-                        "iginalSrc) {\r\n                image.src = image.dataset.originalSrc;\r\n          " +
-                        "  } else if (image.hasAttribute(\'data-original-src\')) {\r\n                image.r" +
-                        "emoveAttribute(\'src\');\r\n            }\r\n            delete image.dataset.photoPre" +
-                        "view;\r\n            return;\r\n        }\r\n\r\n        if (!image.hasAttribute(\'data-o" +
-                        "riginal-src\')) {\r\n            image.dataset.originalSrc = image.getAttribute(\'sr" +
-                        "c\') || \'\';\r\n        }\r\n        var selectedFile = input.files[0];\r\n        var r" +
-                        "eader = new FileReader();\r\n        reader.onload = function (event) {\r\n         " +
-                        "   if (input.files[0] !== selectedFile) return;\r\n\r\n            image.dataset.pho" +
-                        "toPreview = \"true\";\r\n            image.src = event.target.result;\r\n        };\r\n " +
-                        "       reader.readAsDataURL(selectedFile);\r\n    }\r\n\r\n    function tbysOpenPhotoM" +
-                        "odal(trigger) {\r\n        var clickedImg = trigger.querySelector(\'img\');\r\n       " +
-                        " var dialog = document.getElementById(\'ResimAcModal\');\r\n        if (!dialog || d" +
-                        "ialog.open || !clickedImg || !clickedImg.getAttribute(\'src\')) return;\r\n\r\n       " +
-                        " var modalImage = dialog.querySelector(\'#MaximizedImg\');\r\n        modalImage.src" +
-                        " = clickedImg.src;\r\n        modalImage.alt = clickedImg.alt;\r\n        dialog.que" +
-                        "rySelector(\'#ResimAcModalBaslik\').textContent = clickedImg.alt;\r\n        dialog." +
-                        "showModal();\r\n    }\r\n\r\n    function showDefaultImage(img) {\r\n        img.onerror" +
-                        " = null;\r\n        var baseUrl = document.getElementById(\'TasinmazResimBaseUrl\')." +
-                        "value;\r\n        if (baseUrl) {\r\n            img.src = new URL(\'/OrtakResimler/Ta" +
-                        "sinmazFoto.jpg\', baseUrl).href;\r\n        }\r\n    }\r\n</script>\r\n"));
+                        "s-property .tbys-toolbar-actions,\r\n    .tbys-property .tbys-footer-actions,\r\n   " +
+                        " .tbys-property .tbys-update-info { display: flex; flex-wrap: wrap; align-items:" +
+                        " center; gap: .5rem; }\r\n    .tbys-property .tbys-update-info,\r\n    .tbys-propert" +
+                        "y .tbys-record-id { color: var(--tbys-muted); font-size: 14px; }\r\n    .tbys-prop" +
+                        "erty .tbys-toolbar-actions .btn,\r\n    .tbys-property .tbys-footer-actions .btn {" +
+                        " font-size: 14px; }\r\n    .tbys-property .tbys-footer-actions { margin-inline-sta" +
+                        "rt: auto; }\r\n    .tbys-property .tbys-save { color: #fff; background: var(--tbys" +
+                        "-accent); border-color: var(--tbys-accent); }\r\n    .tbys-property .tbys-save:hov" +
+                        "er { color: #fff; background: #064749; border-color: #064749; }\r\n    .tbys-prope" +
+                        "rty .tbys-main { padding: clamp(.75rem, 2vw, 1.5rem); }\r\n    .tbys-property .tby" +
+                        "s-summary,\r\n    .tbys-property .tbys-panel {\r\n        min-width: 0;\r\n        bac" +
+                        "kground: var(--tbys-surface);\r\n        border: 1px solid var(--tbys-line);\r\n    " +
+                        "    border-radius: .75rem;\r\n    }\r\n    .tbys-property .tbys-summary { padding: 1" +
+                        "rem 1.125rem; margin-bottom: 1rem; }\r\n    .tbys-property .tbys-title { color: va" +
+                        "r(--tbys-ink); font-size: clamp(20px, 2vw, 25px); margin: 0 0 .25rem; font-weigh" +
+                        "t: 700; }\r\n    .tbys-property .tbys-location {\r\n        display: flex;\r\n        " +
+                        "flex-wrap: wrap;\r\n        gap: .65rem 1.5rem;\r\n        margin: .8rem 0 0;\r\n     " +
+                        "   padding-top: .75rem;\r\n        border-top: 1px solid var(--tbys-line);\r\n    }\r" +
+                        "\n    .tbys-property .tbys-location > div { flex: 1 1 6rem; min-width: 0; }\r\n    " +
+                        ".tbys-property .tbys-location .tbys-address { flex: 4 1 16rem; }\r\n    .tbys-prop" +
+                        "erty .tbys-location dt { color: var(--tbys-muted); font-size: 14px; font-weight:" +
+                        " 400; }\r\n    .tbys-property .tbys-location dd { margin: .15rem 0 0; font-weight:" +
+                        " 600; overflow-wrap: anywhere; }\r\n    .tbys-property .tbys-layout {\r\n        dis" +
+                        "play: flex;\r\n        flex-wrap: wrap;\r\n        gap: 12px;\r\n        align-items: " +
+                        "flex-start;\r\n    }\r\n    .tbys-property .tbys-gallery-panel { flex: 8 1 500px; }\r" +
+                        "\n    .tbys-property .tbys-documents-panel { flex: 1 1 300px; }\r\n    .tbys-proper" +
+                        "ty .tbys-panel-header {\r\n        display: flex;\r\n        align-items: baseline;\r" +
+                        "\n        justify-content: space-between;\r\n        flex-wrap: wrap;\r\n        gap:" +
+                        " .35rem .75rem;\r\n        padding: .875rem 1rem;\r\n        border-bottom: 1px soli" +
+                        "d var(--tbys-line);\r\n    }\r\n    .tbys-property .tbys-panel-header h2 { margin: 0" +
+                        "; font-size: 18px; font-weight: 700; color: var(--tbys-ink); }\r\n    .tbys-proper" +
+                        "ty .tbys-count { color: var(--tbys-muted); font-size: 13px; white-space: nowrap;" +
+                        " }\r\n    .tbys-property .tbys-photo-grid {\r\n        --tbys-photo-gap: 8px;\r\n     " +
+                        "   display: grid;\r\n        grid-template-columns: repeat(auto-fit, minmax(min(10" +
+                        "0%, max(165px, calc((100% - 3 * var(--tbys-photo-gap)) / 4))), 1fr));\r\n        g" +
+                        "ap: var(--tbys-photo-gap);\r\n        margin: 0;\r\n        padding: .8rem;\r\n       " +
+                        " list-style: none;\r\n    }\r\n    .tbys-property .tbys-photo { min-width: 0; border" +
+                        ": 1px solid var(--tbys-line); border-radius: .55rem; overflow: hidden; }\r\n    .t" +
+                        "bys-property .tbys-photo-preview { display: block; width: 100%; padding: 0; bord" +
+                        "er: 0; background: var(--tbys-page); }\r\n    .tbys-property .tbys-photo-preview i" +
+                        "mg { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 120px; objec" +
+                        "t-fit: cover; }\r\n    .tbys-property .tbys-photo-empty { display: none; min-heigh" +
+                        "t: 2.5rem; padding: .45rem; place-items: center; background: var(--tbys-page); c" +
+                        "olor: var(--tbys-muted); font-size: 13px; }\r\n    .tbys-property .tbys-photo:has(" +
+                        "img[data-photo-stored=\"false\"]:not([data-photo-preview])) .tbys-photo-preview { " +
+                        "display: none; }\r\n    .tbys-property .tbys-photo:has(img[data-photo-stored=\"fals" +
+                        "e\"]:not([data-photo-preview])) .tbys-photo-empty { display: grid; }\r\n    .tbys-p" +
+                        "roperty .tbys-photo:has(img[data-photo-stored=\"false\"]) .tbys-remove { display: " +
+                        "none; }\r\n    .tbys-property .tbys-photo-body { display: grid; gap: .35rem; paddi" +
+                        "ng: .55rem; }\r\n    .tbys-property .tbys-photo-label { display: flex; align-items" +
+                        ": center; justify-content: space-between; gap: .35rem; font-size: 14px; font-wei" +
+                        "ght: 600; }\r\n    .tbys-property .tbys-photo-label label { margin: 0; overflow-wr" +
+                        "ap: anywhere; }\r\n    .tbys-property .tbys-documents { list-style: none; margin: " +
+                        "0; padding: 0 1rem; }\r\n    .tbys-property .tbys-document {\r\n        display: fle" +
+                        "x;\r\n        flex-wrap: wrap;\r\n        align-items: center;\r\n        justify-cont" +
+                        "ent: space-between;\r\n        gap: .35rem .75rem;\r\n        padding: .65rem 0;\r\n  " +
+                        "      min-height: 3.5rem;\r\n        border-bottom: 1px solid var(--tbys-line);\r\n " +
+                        "   }\r\n    .tbys-property .tbys-document:last-child { border-bottom: 0; }\r\n    .t" +
+                        "bys-property .tbys-document-name { flex: 1 1 120px; min-width: 0; font-size: 15p" +
+                        "x; font-weight: 600; overflow-wrap: anywhere; }\r\n    .tbys-property .tbys-docume" +
+                        "nt-status { display: block; color: var(--tbys-muted); font-size: 13px; font-weig" +
+                        "ht: 400; }\r\n    .tbys-property .tbys-document-ready { display: none; color: var(" +
+                        "--tbys-accent); }\r\n    .tbys-property .tbys-document:has(.tbys-document-open) .t" +
+                        "bys-document-ready { display: block; }\r\n    .tbys-property .tbys-document:has(.t" +
+                        "bys-document-open) .tbys-document-missing { display: none; }\r\n    .tbys-property" +
+                        " .tbys-document-actions { display: flex; align-items: center; flex-wrap: wrap; j" +
+                        "ustify-content: end; gap: .35rem; max-width: 100%; margin-inline-start: auto; }\r" +
+                        "\n    .tbys-property .tbys-document-actions .tbys-file { width: 145px; }\r\n    .tb" +
+                        "ys-property .tbys-file { display: block; width: 100%; min-width: 0; max-width: 1" +
+                        "00%; color: var(--tbys-muted); font-size: 13px; }\r\n    .tbys-property .tbys-file" +
+                        "::file-selector-button {\r\n        padding: .35rem .5rem;\r\n        margin-inline-" +
+                        "end: .35rem;\r\n        border: 1px solid var(--tbys-line);\r\n        border-radius" +
+                        ": .35rem;\r\n        background: var(--tbys-surface);\r\n        color: var(--tbys-i" +
+                        "nk);\r\n    }\r\n    .tbys-property .tbys-document-open,\r\n    .tbys-property .tbys-r" +
+                        "emove {\r\n        display: inline-flex;\r\n        align-items: center;\r\n        ju" +
+                        "stify-content: center;\r\n        min-height: 26px;\r\n        padding: .2rem .45rem" +
+                        ";\r\n        border-radius: .35rem;\r\n        font-size: 13px;\r\n        font-weight" +
+                        ": 600;\r\n        color: var(--tbys-accent);\r\n        text-decoration: none;\r\n    " +
+                        "    white-space: nowrap;\r\n    }\r\n    .tbys-property .tbys-remove { color: var(--" +
+                        "tbys-danger); }\r\n    .tbys-property .tbys-document-open:hover { background: var(" +
+                        "--tbys-accent-soft); }\r\n    .tbys-property .tbys-remove:hover { background: #fbe" +
+                        "cee; }\r\n    .tbys-property :focus-visible { outline: 2px solid var(--tbys-accent" +
+                        "); outline-offset: 2px; }\r\n    .tbys-property .tbys-photo-preview:focus-visible " +
+                        "{ outline-offset: -3px; }\r\n    #ResimAcModal {\r\n        width: min(1120px, calc(" +
+                        "100% - 24px));\r\n        max-height: calc(100% - 24px);\r\n        margin: auto;\r\n " +
+                        "       padding: 0;\r\n        border: 1px solid var(--tbys-line);\r\n        border-" +
+                        "radius: .75rem;\r\n        background: var(--tbys-surface);\r\n        color: var(--" +
+                        "tbys-ink);\r\n    }\r\n    #ResimAcModal::backdrop { background: rgb(0 0 0 / 60%); }" +
+                        "\r\n    #ResimAcModal .tbys-modal-header {\r\n        display: flex;\r\n        align-" +
+                        "items: center;\r\n        justify-content: space-between;\r\n        gap: .75rem;\r\n " +
+                        "       padding: .75rem 1rem;\r\n        border-bottom: 1px solid var(--tbys-line);" +
+                        "\r\n    }\r\n    #ResimAcModalBaslik { margin: 0; font-size: 18px; }\r\n    #ResimAcMo" +
+                        "dal .tbys-modal-image { display: block; width: 100%; max-height: 76vh; object-fi" +
+                        "t: contain; }\r\n</style>\r\n<script type=\"text/javascript\">\r\n    function readURL(i" +
+                        "nput, sender) {\r\n        var image = document.getElementById(sender);\r\n        i" +
+                        "f (!image) return;\r\n\r\n        if (!input.files || !input.files[0]) {\r\n          " +
+                        "  if (image.dataset.originalSrc) {\r\n                image.src = image.dataset.or" +
+                        "iginalSrc;\r\n            } else if (image.hasAttribute(\'data-original-src\')) {\r\n " +
+                        "               image.removeAttribute(\'src\');\r\n            }\r\n            delete " +
+                        "image.dataset.photoPreview;\r\n            return;\r\n        }\r\n\r\n        if (!imag" +
+                        "e.hasAttribute(\'data-original-src\')) {\r\n            image.dataset.originalSrc = " +
+                        "image.getAttribute(\'src\') || \'\';\r\n        }\r\n        var selectedFile = input.fi" +
+                        "les[0];\r\n        var reader = new FileReader();\r\n        reader.onload = functio" +
+                        "n (event) {\r\n            if (input.files[0] !== selectedFile) return;\r\n\r\n       " +
+                        "     image.dataset.photoPreview = \"true\";\r\n            image.src = event.target." +
+                        "result;\r\n        };\r\n        reader.readAsDataURL(selectedFile);\r\n    }\r\n\r\n    f" +
+                        "unction tbysOpenPhotoModal(trigger) {\r\n        var clickedImg = trigger.querySel" +
+                        "ector(\'img\');\r\n        var dialog = document.getElementById(\'ResimAcModal\');\r\n  " +
+                        "      if (!dialog || dialog.open || !clickedImg || !clickedImg.getAttribute(\'src" +
+                        "\')) return;\r\n\r\n        var modalImage = dialog.querySelector(\'#MaximizedImg\');\r\n" +
+                        "        modalImage.src = clickedImg.src;\r\n        modalImage.alt = clickedImg.al" +
+                        "t;\r\n        dialog.querySelector(\'#ResimAcModalBaslik\').textContent = clickedImg" +
+                        ".alt;\r\n        dialog.showModal();\r\n    }\r\n\r\n    function showDefaultImage(img) " +
+                        "{\r\n        img.onerror = null;\r\n        var baseUrl = document.getElementById(\'T" +
+                        "asinmazResimBaseUrl\').value;\r\n        if (baseUrl) {\r\n            img.src = new " +
+                        "URL(\'/OrtakResimler/TasinmazFoto.jpg\', baseUrl).href;\r\n        }\r\n    }\r\n</scrip" +
+                        "t>\r\n"));
             global::System.Web.UI.WebControls.HiddenField @__ctrl1;
             @__ctrl1 = this.@__BuildControlTasinmazResimBaseUrl();
             @__parser.AddParsedSubObject(@__ctrl1);
