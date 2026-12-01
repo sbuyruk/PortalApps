@@ -18,6 +18,7 @@ namespace NBYS_WebParts.Logging
             for (int index = table.Rows.Count - 1; index >= 0; index--)
                 if (!(table.Rows[index] is TableHeaderRow)) table.Rows.RemoveAt(index);
             CultureInfo culture = new CultureInfo(ProjeConstants.CULTUREINFO);
+            int columnCount = editControl == null ? 10 : 11;
             long[] totals = new long[3];
             decimal[] amounts = new decimal[3];
             foreach (SMSAylikBagis item in rows.OrderBy(item => item.Ay))
@@ -26,6 +27,7 @@ namespace NBYS_WebParts.Logging
                 DateTime month = new DateTime(year, item.Ay, 1);
                 decimal unitAmount = SMSAylikBagis.GetUnitAmount(month, item.SMSTutari);
                 Add(row, month.ToString("MMMM", culture), false);
+                Add(row, unitAmount.ToString("N2", culture));
                 long[] counts = { item.TurkcellSMSAdedi, item.VodafoneSMSAdedi, item.TurkTelekomSMSAdedi };
                 for (int index = 0; index < counts.Length; index++)
                 {
@@ -49,7 +51,7 @@ namespace NBYS_WebParts.Logging
             if (rows.Count == 0)
             {
                 TableRow row = new TableRow { EnableViewState = false };
-                row.Cells.Add(new TableCell { ColumnSpan = editControl == null ? 9 : 10, Text = "Seçilen yıl için kayıt bulunamadı." });
+                row.Cells.Add(new TableCell { ColumnSpan = columnCount, Text = "Seçilen yıl için kayıt bulunamadı." });
                 table.Rows.Add(row);
                 return;
             }
@@ -58,13 +60,14 @@ namespace NBYS_WebParts.Logging
                 string[] missing = Enumerable.Range(1, 12).Where(month => !rows.Any(item => item.Ay == month))
                     .Select(month => new DateTime(year, month, 1).ToString("MMMM", culture)).ToArray();
                 TableRow note = new TableRow { EnableViewState = false };
-                note.Cells.Add(new TableCell { ColumnSpan = editControl == null ? 9 : 10,
+                note.Cells.Add(new TableCell { ColumnSpan = columnCount,
                     Text = "Kayıt bulunmayan aylar: " + string.Join(", ", missing) + ". Toplamlar yalnızca mevcut kayıtları kapsar." });
                 table.Rows.Add(note);
             }
             if (!showTotals) return;
             TableRow summary = new TableRow { EnableViewState = false, CssClass = "fw-bold" };
             Add(summary, "Toplam");
+            Add(summary, string.Empty);
             for (int index = 0; index < totals.Length; index++)
             {
                 Add(summary, totals[index].ToString(culture));
