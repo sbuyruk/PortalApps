@@ -1037,12 +1037,14 @@ namespace Utility.ProjeGlobal
         public static bool DERGI_GONDERILSIN = false;
 
         public static DateTime TL_GECIS_TARIHI = new DateTime(2005, 1, 1);
+        public static readonly DateTime SMS_2026_EYLUL = new DateTime(2026, 9, 1);
         public static DateTime SMS_2024 = new DateTime(2024, 1, 1);
         public static DateTime SMS_2023 = new DateTime(2023, 1, 1);
         public static DateTime SMS_2022 = new DateTime(2022, 1, 1);
         public static decimal SMS_TUTAR_2022 = 10;
         public static decimal SMS_TUTAR_2023 = 20;
         public static decimal SMS_TUTAR_2024= 100;
+        public const decimal SMS_TUTAR_2026_EYLUL = 200m;
         //yazilar
         public const string KIRABORCU_DOSYA = "Kira-Borcu";
         public const string KIRAARTIS_DOSYA = "Kira-Artis";
