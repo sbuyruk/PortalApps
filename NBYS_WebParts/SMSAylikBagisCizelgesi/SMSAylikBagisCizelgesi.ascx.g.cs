@@ -290,8 +290,9 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.RowSpan = 2;
+            @__ctrl.CssClass = "sms-birim-bedeli";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bir Adet SMS Bedeli (TL)"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bir Adet SMS<br />Bedeli (TL)"));
             return @__ctrl;
         }
         
@@ -350,6 +351,19 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control13() {
+            global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.RowSpan = 2;
+            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("İşlem"));
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         private void @__BuildControl__control6(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl1;
             @__ctrl1 = this.@__BuildControl__control7();
@@ -369,6 +383,9 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl6;
             @__ctrl6 = this.@__BuildControl__control12();
             @__ctrl.Add(@__ctrl6);
+            global::System.Web.UI.WebControls.TableHeaderCell @__ctrl7;
+            @__ctrl7 = this.@__BuildControl__control13();
+            @__ctrl.Add(@__ctrl7);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -378,21 +395,9 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.CssClass = "sms-gruplar";
             @__ctrl.HorizontalAlign = global::System.Web.UI.WebControls.HorizontalAlign.Center;
             this.@__BuildControl__control6(@__ctrl.Cells);
-            return @__ctrl;
-        }
-        
-        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
-        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
-            "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control15() {
-            global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
-            @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
-            @__ctrl.ApplyStyleSheetSkin(this.Page);
-            @__ctrl.CssClass = "text-end";
-            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -405,7 +410,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -418,7 +423,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
         
@@ -431,7 +436,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -444,7 +449,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
         
@@ -457,7 +462,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -470,7 +475,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
         
@@ -483,6 +488,19 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control23() {
+            global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.CssClass = "text-end";
+            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
@@ -490,41 +508,41 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control14(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
+        private void @__BuildControl__control15(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control15();
+            @__ctrl1 = this.@__BuildControl__control16();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control16();
+            @__ctrl2 = this.@__BuildControl__control17();
             @__ctrl.Add(@__ctrl2);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl3;
-            @__ctrl3 = this.@__BuildControl__control17();
+            @__ctrl3 = this.@__BuildControl__control18();
             @__ctrl.Add(@__ctrl3);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl4;
-            @__ctrl4 = this.@__BuildControl__control18();
+            @__ctrl4 = this.@__BuildControl__control19();
             @__ctrl.Add(@__ctrl4);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl5;
-            @__ctrl5 = this.@__BuildControl__control19();
+            @__ctrl5 = this.@__BuildControl__control20();
             @__ctrl.Add(@__ctrl5);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl6;
-            @__ctrl6 = this.@__BuildControl__control20();
+            @__ctrl6 = this.@__BuildControl__control21();
             @__ctrl.Add(@__ctrl6);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl7;
-            @__ctrl7 = this.@__BuildControl__control21();
+            @__ctrl7 = this.@__BuildControl__control22();
             @__ctrl.Add(@__ctrl7);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl8;
-            @__ctrl8 = this.@__BuildControl__control22();
+            @__ctrl8 = this.@__BuildControl__control23();
             @__ctrl.Add(@__ctrl8);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control13() {
+        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control14() {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
-            this.@__BuildControl__control14(@__ctrl.Cells);
+            this.@__BuildControl__control15(@__ctrl.Cells);
             return @__ctrl;
         }
         
@@ -536,7 +554,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl1 = this.@__BuildControl__control5();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control13();
+            @__ctrl2 = this.@__BuildControl__control14();
             @__ctrl.Add(@__ctrl2);
         }
         
@@ -549,7 +567,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             this.AyrintiTable = @__ctrl;
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "AyrintiTable";
-            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "table table-bordered table-hover table-striped table-sm ");
+            @__ctrl.CssClass = "sms-cizelge table table-bordered table-hover table-striped table-sm align-middle";
             this.@__BuildControl__control4(@__ctrl.Rows);
             return @__ctrl;
         }
@@ -562,7 +580,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl = new global::System.Web.UI.HtmlControls.HtmlGenericControl("div");
             this.SMSTableDiv = @__ctrl;
             @__ctrl.ID = "SMSTableDiv";
-            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "table");
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "table-responsive");
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                        "));
             global::System.Web.UI.WebControls.Table @__ctrl1;
@@ -575,7 +593,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control26() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control27() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -588,7 +606,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control27() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control28() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -601,7 +619,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control28() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control29() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -614,7 +632,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control29() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control30() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -627,7 +645,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control30() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control31() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -640,7 +658,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control31() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control32() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -653,49 +671,36 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control25(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
+        private void @__BuildControl__control26(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control26();
+            @__ctrl1 = this.@__BuildControl__control27();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control27();
+            @__ctrl2 = this.@__BuildControl__control28();
             @__ctrl.Add(@__ctrl2);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl3;
-            @__ctrl3 = this.@__BuildControl__control28();
+            @__ctrl3 = this.@__BuildControl__control29();
             @__ctrl.Add(@__ctrl3);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl4;
-            @__ctrl4 = this.@__BuildControl__control29();
+            @__ctrl4 = this.@__BuildControl__control30();
             @__ctrl.Add(@__ctrl4);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl5;
-            @__ctrl5 = this.@__BuildControl__control30();
+            @__ctrl5 = this.@__BuildControl__control31();
             @__ctrl.Add(@__ctrl5);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl6;
-            @__ctrl6 = this.@__BuildControl__control31();
+            @__ctrl6 = this.@__BuildControl__control32();
             @__ctrl.Add(@__ctrl6);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control24() {
+        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control25() {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.HorizontalAlign = global::System.Web.UI.WebControls.HorizontalAlign.Center;
-            this.@__BuildControl__control25(@__ctrl.Cells);
-            return @__ctrl;
-        }
-        
-        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
-        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
-            "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control34() {
-            global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
-            @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
-            @__ctrl.ApplyStyleSheetSkin(this.Page);
-            @__ctrl.CssClass = "text-end";
-            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            this.@__BuildControl__control26(@__ctrl.Cells);
             return @__ctrl;
         }
         
@@ -708,7 +713,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -721,7 +726,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
         
@@ -734,7 +739,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -747,7 +752,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
         
@@ -760,7 +765,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
             return @__ctrl;
         }
         
@@ -773,7 +778,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
         
@@ -786,6 +791,19 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "text-end";
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Adedi"));
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control42() {
+            global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.CssClass = "text-end";
+            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("Bağış Tutarı"));
             return @__ctrl;
         }
@@ -793,53 +811,53 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control33(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
+        private void @__BuildControl__control34(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control34();
+            @__ctrl1 = this.@__BuildControl__control35();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control35();
+            @__ctrl2 = this.@__BuildControl__control36();
             @__ctrl.Add(@__ctrl2);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl3;
-            @__ctrl3 = this.@__BuildControl__control36();
+            @__ctrl3 = this.@__BuildControl__control37();
             @__ctrl.Add(@__ctrl3);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl4;
-            @__ctrl4 = this.@__BuildControl__control37();
+            @__ctrl4 = this.@__BuildControl__control38();
             @__ctrl.Add(@__ctrl4);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl5;
-            @__ctrl5 = this.@__BuildControl__control38();
+            @__ctrl5 = this.@__BuildControl__control39();
             @__ctrl.Add(@__ctrl5);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl6;
-            @__ctrl6 = this.@__BuildControl__control39();
+            @__ctrl6 = this.@__BuildControl__control40();
             @__ctrl.Add(@__ctrl6);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl7;
-            @__ctrl7 = this.@__BuildControl__control40();
+            @__ctrl7 = this.@__BuildControl__control41();
             @__ctrl.Add(@__ctrl7);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl8;
-            @__ctrl8 = this.@__BuildControl__control41();
+            @__ctrl8 = this.@__BuildControl__control42();
             @__ctrl.Add(@__ctrl8);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control32() {
+        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control33() {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
-            this.@__BuildControl__control33(@__ctrl.Cells);
+            this.@__BuildControl__control34(@__ctrl.Cells);
             return @__ctrl;
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control23(System.Web.UI.WebControls.TableRowCollection @__ctrl) {
+        private void @__BuildControl__control24(System.Web.UI.WebControls.TableRowCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control24();
+            @__ctrl1 = this.@__BuildControl__control25();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control32();
+            @__ctrl2 = this.@__BuildControl__control33();
             @__ctrl.Add(@__ctrl2);
         }
         
@@ -853,7 +871,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "ExcelTable";
             ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "table table-bordered table-hover table-striped table-sm ");
-            this.@__BuildControl__control23(@__ctrl.Rows);
+            this.@__BuildControl__control24(@__ctrl.Rows);
             return @__ctrl;
         }
         
@@ -956,7 +974,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control45() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control46() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -968,7 +986,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control46() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control47() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -980,7 +998,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control47() {
+        private global::System.Web.UI.WebControls.TableHeaderCell @__BuildControl__control48() {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -992,26 +1010,26 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control44(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
+        private void @__BuildControl__control45(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control45();
+            @__ctrl1 = this.@__BuildControl__control46();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control46();
+            @__ctrl2 = this.@__BuildControl__control47();
             @__ctrl.Add(@__ctrl2);
             global::System.Web.UI.WebControls.TableHeaderCell @__ctrl3;
-            @__ctrl3 = this.@__BuildControl__control47();
+            @__ctrl3 = this.@__BuildControl__control48();
             @__ctrl.Add(@__ctrl3);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control43() {
+        private global::System.Web.UI.WebControls.TableHeaderRow @__BuildControl__control44() {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableHeaderRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
-            this.@__BuildControl__control44(@__ctrl.Cells);
+            this.@__BuildControl__control45(@__ctrl.Cells);
             return @__ctrl;
         }
         
@@ -1031,7 +1049,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control50() {
+        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control51() {
             global::System.Web.UI.WebControls.TableCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -1058,7 +1076,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control51() {
+        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control52() {
             global::System.Web.UI.WebControls.TableCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -1085,7 +1103,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control52() {
+        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control53() {
             global::System.Web.UI.WebControls.TableCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -1099,26 +1117,26 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control49(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
+        private void @__BuildControl__control50(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableCell @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control50();
+            @__ctrl1 = this.@__BuildControl__control51();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableCell @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control51();
+            @__ctrl2 = this.@__BuildControl__control52();
             @__ctrl.Add(@__ctrl2);
             global::System.Web.UI.WebControls.TableCell @__ctrl3;
-            @__ctrl3 = this.@__BuildControl__control52();
+            @__ctrl3 = this.@__BuildControl__control53();
             @__ctrl.Add(@__ctrl3);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableRow @__BuildControl__control48() {
+        private global::System.Web.UI.WebControls.TableRow @__BuildControl__control49() {
             global::System.Web.UI.WebControls.TableRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
-            this.@__BuildControl__control49(@__ctrl.Cells);
+            this.@__BuildControl__control50(@__ctrl.Cells);
             return @__ctrl;
         }
         
@@ -1143,7 +1161,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control55() {
+        private global::System.Web.UI.WebControls.TableCell @__BuildControl__control56() {
             global::System.Web.UI.WebControls.TableCell @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableCell();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
@@ -1157,35 +1175,35 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control54(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
+        private void @__BuildControl__control55(System.Web.UI.WebControls.TableCellCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableCell @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control55();
+            @__ctrl1 = this.@__BuildControl__control56();
             @__ctrl.Add(@__ctrl1);
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private global::System.Web.UI.WebControls.TableFooterRow @__BuildControl__control53() {
+        private global::System.Web.UI.WebControls.TableFooterRow @__BuildControl__control54() {
             global::System.Web.UI.WebControls.TableFooterRow @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.TableFooterRow();
             @__ctrl.ApplyStyleSheetSkin(this.Page);
-            this.@__BuildControl__control54(@__ctrl.Cells);
+            this.@__BuildControl__control55(@__ctrl.Cells);
             return @__ctrl;
         }
         
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
-        private void @__BuildControl__control42(System.Web.UI.WebControls.TableRowCollection @__ctrl) {
+        private void @__BuildControl__control43(System.Web.UI.WebControls.TableRowCollection @__ctrl) {
             global::System.Web.UI.WebControls.TableHeaderRow @__ctrl1;
-            @__ctrl1 = this.@__BuildControl__control43();
+            @__ctrl1 = this.@__BuildControl__control44();
             @__ctrl.Add(@__ctrl1);
             global::System.Web.UI.WebControls.TableRow @__ctrl2;
-            @__ctrl2 = this.@__BuildControl__control48();
+            @__ctrl2 = this.@__BuildControl__control49();
             @__ctrl.Add(@__ctrl2);
             global::System.Web.UI.WebControls.TableFooterRow @__ctrl3;
-            @__ctrl3 = this.@__BuildControl__control53();
+            @__ctrl3 = this.@__BuildControl__control54();
             @__ctrl.Add(@__ctrl3);
         }
         
@@ -1199,7 +1217,7 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "DuzenleTable";
             @__ctrl.CssClass = "table table-bordered table-striped";
-            this.@__BuildControl__control42(@__ctrl.Rows);
+            this.@__BuildControl__control43(@__ctrl.Rows);
             return @__ctrl;
         }
         
@@ -1307,6 +1325,24 @@ namespace NBYS_WebParts.SMSAylikBagisCizelgesi {
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
 <style>
+    .sms-cizelge {
+        font-variant-numeric: tabular-nums;
+    }
+    .sms-cizelge .sms-gruplar th {
+        background-color: #334b62;
+        color: #fff;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .sms-cizelge .sms-birim-bedeli {
+        width: 6.5em;
+        white-space: nowrap;
+        line-height: 1.3;
+    }
+    .sms-cizelge .fw-bold td {
+        background-color: #eaf0f5;
+        border-top: 2px solid #7990a3;
+    }
     .border-2 {
         border-width: 2px !important;
         font-weight: bold !important;
