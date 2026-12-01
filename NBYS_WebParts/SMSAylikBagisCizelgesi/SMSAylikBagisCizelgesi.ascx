@@ -7,6 +7,24 @@
 <%@ Register Tagprefix="WebPartPages" Namespace="Microsoft.SharePoint.WebPartPages" Assembly="Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c" %>
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="SMSAylikBagisCizelgesi.ascx.cs" Inherits="NBYS_WebParts.SMSAylikBagisCizelgesi.SMSAylikBagisCizelgesi" %>
 <style>
+    .sms-cizelge {
+        font-variant-numeric: tabular-nums;
+    }
+    .sms-cizelge .sms-gruplar th {
+        background-color: #334b62;
+        color: #fff;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .sms-cizelge .sms-birim-bedeli {
+        width: 6.5em;
+        white-space: nowrap;
+        line-height: 1.3;
+    }
+    .sms-cizelge .fw-bold td {
+        background-color: #eaf0f5;
+        border-top: 2px solid #7990a3;
+    }
     .border-2 {
         border-width: 2px !important;
         font-weight: bold !important;
@@ -44,15 +62,16 @@
                         <asp:Label CssClass="col-form-label col-3" runat="server" Font-Bold="True">Yıl :</asp:Label>
                         <asp:DropDownList ID="YilDDL" runat="server" CssClass="form-control col-6" OnSelectedIndexChanged="YilDDL_SelectedIndexChanged" AutoPostBack="true" Height="34px"></asp:DropDownList>
                     </div>
-                    <div id="SMSTableDiv" class="table" runat="server">
-                        <asp:Table ID="AyrintiTable" runat="server" class="table table-bordered table-hover table-striped table-sm ">
-                            <asp:TableHeaderRow HorizontalAlign="Center">
+                    <div id="SMSTableDiv" class="table-responsive" runat="server">
+                        <asp:Table ID="AyrintiTable" runat="server" CssClass="sms-cizelge table table-bordered table-hover table-striped table-sm align-middle">
+                            <asp:TableHeaderRow CssClass="sms-gruplar" HorizontalAlign="Center">
                                 <asp:TableHeaderCell RowSpan="2" >Aylar</asp:TableHeaderCell>
-                                <asp:TableHeaderCell RowSpan="2">Bir Adet SMS Bedeli (TL)</asp:TableHeaderCell>
+                                <asp:TableHeaderCell RowSpan="2" CssClass="sms-birim-bedeli">Bir Adet SMS<br />Bedeli (TL)</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Turkcell</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Vodafone</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Turk Telekom</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Toplam</asp:TableHeaderCell>
+                                <asp:TableHeaderCell RowSpan="2">İşlem</asp:TableHeaderCell>
                             </asp:TableHeaderRow>
                             <asp:TableHeaderRow>
                                 <asp:TableHeaderCell CssClass="text-end">Bağış Adedi</asp:TableHeaderCell>
