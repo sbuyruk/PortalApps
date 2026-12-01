@@ -48,6 +48,7 @@
                         <asp:Table ID="AyrintiTable" runat="server" class="table table-bordered table-hover table-striped table-sm ">
                             <asp:TableHeaderRow HorizontalAlign="Center">
                                 <asp:TableHeaderCell RowSpan="2" >Aylar</asp:TableHeaderCell>
+                                <asp:TableHeaderCell RowSpan="2">Bir Adet SMS Bedeli (TL)</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Turkcell</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Vodafone</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Turk Telekom</asp:TableHeaderCell>
@@ -69,6 +70,7 @@
                         <asp:Table ID="ExcelTable" runat="server" class="table table-bordered table-hover table-striped table-sm ">
                             <asp:TableHeaderRow HorizontalAlign="Center">
                                 <asp:TableHeaderCell RowSpan="2" >Aylar</asp:TableHeaderCell>
+                                <asp:TableHeaderCell RowSpan="2">Bir Adet SMS Bedeli (TL)</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Turkcell</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Vodafone</asp:TableHeaderCell>
                                 <asp:TableHeaderCell ColumnSpan="2" >Turk Telekom</asp:TableHeaderCell>
