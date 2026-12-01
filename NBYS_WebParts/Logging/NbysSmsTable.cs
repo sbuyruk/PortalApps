@@ -23,11 +23,13 @@ namespace NBYS_WebParts.Logging
             foreach (SMSAylikBagis item in rows.OrderBy(item => item.Ay))
             {
                 TableRow row = new TableRow { EnableViewState = false };
-                Add(row, new DateTime(year, item.Ay, 1).ToString("MMMM", culture), false);
+                DateTime month = new DateTime(year, item.Ay, 1);
+                decimal unitAmount = SMSAylikBagis.GetUnitAmount(month, item.SMSTutari);
+                Add(row, month.ToString("MMMM", culture), false);
                 long[] counts = { item.TurkcellSMSAdedi, item.VodafoneSMSAdedi, item.TurkTelekomSMSAdedi };
                 for (int index = 0; index < counts.Length; index++)
                 {
-                    decimal amount = counts[index] * item.SMSTutari;
+                    decimal amount = counts[index] * unitAmount;
                     totals[index] += counts[index];
                     amounts[index] += amount;
                     Add(row, counts[index].ToString(culture));
@@ -35,7 +37,7 @@ namespace NBYS_WebParts.Logging
                 }
                 long monthCount = counts.Sum();
                 Add(row, monthCount.ToString(culture));
-                Add(row, (monthCount * item.SMSTutari).ToString("N", culture));
+                Add(row, (monthCount * unitAmount).ToString("N", culture));
                 if (editControl != null)
                 {
                     TableCell cell = new TableCell();

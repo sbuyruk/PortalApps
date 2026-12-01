@@ -59,7 +59,8 @@ namespace Model.Services.NBYS
                     if (current.Any(existingMonth => existingMonth.Ay == month)) continue;
                     SMSAylikBagis item = new SMSAylikBagis
                     {
-                        Yil = year, Ay = month, DovizCinsi = ProjeConstants.DOVIZ_TL, SMSTutari = DefaultUnitAmount(year, month),
+                        Yil = year, Ay = month, DovizCinsi = ProjeConstants.DOVIZ_TL,
+                        SMSTutari = SMSAylikBagis.GetUnitAmount(new DateTime(year, month, 1)),
                         IslemTarihi = DateTime.Now, OlusturmaTarihi = DateTime.Now, Olusturan = context.UserLogin, Aciklama = string.Empty
                     };
                     repository.InsertMonth(item, transaction);
@@ -115,12 +116,5 @@ namespace Model.Services.NBYS
             return year >= 2019 && year <= DateTime.Today.Year;
         }
 
-        private static decimal DefaultUnitAmount(int year, int month)
-        {
-            DateTime date = new DateTime(year, month, 1);
-            if (date >= ProjeConstants.SMS_2024) return ProjeConstants.SMS_TUTAR_2024;
-            if (date >= ProjeConstants.SMS_2023) return ProjeConstants.SMS_TUTAR_2023;
-            return ProjeConstants.SMS_TUTAR_2022;
-        }
     }
 }
