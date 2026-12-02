@@ -36,6 +36,7 @@ namespace NBYS_WebParts.Logging
                 case NbysRegularWriteResult.NoCertificateWanted: warning = "Bağışçı belge istemiyor. Belge oluşturulmadı."; break;
                 case NbysRegularWriteResult.NotEligible: warning = "Belge yalnızca geçerli bir başlangıç tarihiyle 12 bağış ve katlarında oluşturulabilir."; break;
                 case NbysRegularWriteResult.NoDonation: warning = "İlgili bağış yılında nakit bağış hareketi bulunamadı. Bağış kayıtlarını kontrol edin."; break;
+                case NbysRegularWriteResult.MissingPeriodDonation: warning = "Yeni dönemde belge için yeterli sayıda düzenli bağış hareketi bulunamadı. Dönem başlangıcını ve hareketlerin bağış tipini kontrol edin."; break;
                 case NbysRegularWriteResult.Conflict: warning = "Eşleştirme veya bağlantı bilgileri değişmiş ya da tutarsız. Listeyi yenileyip kontrol edin; bağlı belgesi olan kaydı başka bağışçıya taşımayın."; break;
                 default: throw new InvalidOperationException("Düzenli bağış işlem sonucu tanınamadı.");
             }

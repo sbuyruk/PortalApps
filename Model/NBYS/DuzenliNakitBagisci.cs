@@ -11,6 +11,7 @@ namespace Model.NBYS
         public long TCKimlikNo { get; set; }
         public string BagisciAdi { get; set; }
         public int BagisAdedi { get; set; }
+        public int OncekiDonemBagisAdedi { get; set; }
         public decimal BagisToplami { get; set; }
         public DateTime BaslamaTarihi { get; set; }
         public DateTime BitisTarihi { get; set; }

@@ -46,7 +46,9 @@ Tek transaction'da bağışçı ve düzenli kayıt kilitlenip yeniden okunur. Ki
 
 Bağışçı + düzenli belge tanımı + KacinciBelge ile mevcut geçerli armağan aranır. Eski 0/NULL KacinciBelge=1 yorumu ve geçersiz belge filtresi korunur. Mevcut belge yeniden oluşturulmaz; düzenli kaydın armağan ve gerçek bağlı bağış kimliği gerekiyorsa aynı transaction'da düzeltilir. Mevcut belgeye bağlı gerçek bağış bulunamazsa eski/başka belgeye ait hareket kimliği korunmak yerine 0'a alınır. Aynı bağlantılar zaten doğruysa yeni yazma/audit yapılmaz.
 
-Yeni belgede mevcut bağış yılı hesabı korunur: BaslamaTarihi + (belge sırası-1)*12 ay ile bundan bir yıl sonraki tarih arasındaki son bağış alınır; bitiş mevcut kaynak gibi dahildir. Aynı tarihteki hareketlerde Id azalan sırası deterministik seçim sağlar. İlgili yılda bağış yoksa uyarı verilir ve hiçbir yazma yapılmaz.
+Kesintisiz bağışta belgeye, başlangıç tarihinden hesaplanan ilgili bağış yılındaki son hareket bağlanır. Dönem devrinde belge sırasını toplam bağış adedi belirler. Bağlanacak hareketin dönem içindeki sırası `BagisAdedi - OncekiDonemBagisAdedi` olarak hesaplanır. 12+12 için aynı bağışçının yeni başlangıç gününden itibaren `BagisTipi` değeri `Düzenli Bağış` olan nakit hareketleri tarih ve Id sırasına dizilir. İkinci belge bu hareketlerden 12'ncisine bağlanır. Yeterli düzenli hareket yoksa kullanıcı uyarılır.
+
+Excel'deki bağış adedi satırın başlangıç tarihinden itibaren o dönemin toplamıdır. Aynı başlangıçla tekrar yüklemede bu değer kayıtlı devre eklenir. Daha ileri bir başlangıç yeni dönem açar ve mevcut toplam devredilir. Daha eski başlangıçlı satır uyarıya ayrılır. Yeni dönemden önceki geçerli düzenli belgeler eski kayıtların devrini belirlemeye yardımcı olur. Belge geçmişi eksik olan eski bir kayıtta K sütununa `Önceki Dönem Bağış Adedi` başlığıyla doğrulanmış devir bir kez girilebilir. 12+12 için bağış adedi 12 ve devir 12 girilir. Sonraki yüklemelerde K sütunu boş bırakılabilir.
 
 Armağan INSERT, son bağışın ArmaganId UPDATE'i, düzenli kaydın ArmaganId/NakitBagisHareketId UPDATE'i ve bütün audit aynı transaction'dadır. Bağlantı/audit hatasında armağan dahil tamamı geri alınır. Eski SaveDuzenliBagisIfMissing'in bağımsız transaction'ı bu yeni yolda çağrılmaz. Bağışçı satırı ve armağan aralık kilitleri aynı belgeye eşzamanlı isteklerde çift üretimi önler; hedef ortamda ayrıca test edilmelidir.
 
@@ -58,7 +60,7 @@ Armağan INSERT, son bağışın ArmaganId UPDATE'i, düzenli kaydın ArmaganId/
 
 | Entity | Audit alanları |
 | --- | --- |
-| DuzenliNakitBagisci | BagisciId, BagisAdedi, BagisToplami, BaslamaTarihi, BitisTarihi, Tutar, Aktif, ArmaganId, NakitBagisHareketId |
+| DuzenliNakitBagisci | BagisciId, BagisAdedi, OncekiDonemBagisAdedi, BagisToplami, BaslamaTarihi, BitisTarihi, Tutar, Aktif, ArmaganId, NakitBagisHareketId |
 | Armagan | Mevcut izin listesi; ayrıca DuzenliBagis. KacinciBelge zaten izin listesindedir. |
 | NakitBagisHareket | Mevcut izin listesi; bu akışta değişen bağlantı ArmaganId'dir. |
 
@@ -79,7 +81,7 @@ Mevcut IKYS/TBYS/NBYS değerlerini koruyarak PortalLogging.EnabledWebParts liste
 
 `NBYS:DuzenliBagisciDosyaYuklemeWP;NBYS:DuzenliNakitBagisciListesiWP`
 
-NBYS projesinin tamamını EnabledProjects ile açmayın. Yeni migration yoktur; hedefte mevcut merkezi log/audit şeması ve izinleri bulunmalıdır. WSP yayını migration çalıştırmaz. **Utility, DAO, Model ve NBYS paketinin güncel çıktılarını birlikte yayımlayın**; yeni Excel okuyucu Utility'dedir. Üretilen ASCX dosyaları değiştirilmedi, kod üretimi gerekmez.
+NBYS paketini yayımlamadan önce hedef veritabanında `Database/Migrations/20261202_NbysDuzenliBagisDonemDevri.sql` betiğini çalıştırın. **Utility, DAO, Model ve NBYS paketinin güncel çıktılarını birlikte yayımlayın.** Loglama için mevcut merkezi log/audit şemasını ve WebPart bazlı ayarları kullanın.
 
 ## Kullanıcının Visual Studio 2026 / TEST kontrolü
 
@@ -95,5 +97,6 @@ NBYS projesinin tamamını EnabledProjects ile açmayın. Yeni migration yoktur;
 10. Yeni armağan yazıldıktan sonra bağış bağlantısını, düzenli kaydı veya audit'i kontrollü başarısız kılın. Armağan ve iki bağlantı/audit tamamen geri alınmalı; başarı görünmemeli. Teknik Error/SqlTrace kalmalı.
 11. Son bağışta mevcut normal armağan bağlantısı bulunan örnekte eski/yeni ArmaganId audit'ini ve eski armağan kaydının korunduğunu inceleyin. Önceden üretilmiş düzenli belgeye gerçek bağlı hareket bulunamıyorsa düzenli bağlantının 0'a alınmasını doğrulayın.
 12. Liste ay/yıl/durum/adet filtresi, detay modalı, eşleştirme ve düzenleme bağlantılarını kontrol edin. Commit sonrası liste hatasında tek sonuç+yenileme mesajı beklenir. Log kapalıyken transaction'lar sürmeli; merkezi ve eski çift kayıt oluşmamalı.
+13. İlk dönemde 12 bağışı olan bir bağışçının yeni başlangıç tarihli, 12 bağış içeren Excel satırını iki kez yükleyin. Her iki yüklemede listede toplam 24 görünmelidir. İlk belgenin kimliğini ve ona bağlı hareketi kaydedin. Yeni dönemde 11 düzenli hareket, bir tek seferlik hareket ve tipi boş bir hareket varken ikinci belge isteği uyarı vermelidir. 12. ve 13. düzenli hareketleri ekledikten sonra belgeyi oluşturun. Belge tarihini ve bağlı hareket kimliğini 12. düzenli hareketle karşılaştırın. İlk belgenin hareket bağlantısını ve tekrar tıklamada ikinci belgenin kimliğini kontrol edin.
 
 Codex build/test/debug çalıştırmadı ve veritabanına bağlanmadı. Kontroller kaynak/transaction incelemesi, repository imzaları, C# sembol/region dengesi, XML/Compile girdileri, audit/model alanları, UTF-8/BOM ve git diff ile sınırlıdır. Excel hesapları, hedef şema, eşzamanlılık ve rollback çalışma zamanı sonucu kullanıcı doğrulamasını bekler. Commit/push/PR/merge kullanıcıya aittir.

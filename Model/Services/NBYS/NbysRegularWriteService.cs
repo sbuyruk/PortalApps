@@ -14,7 +14,7 @@ using Utility.ProjeGlobal;
 
 namespace Model.Services.NBYS
 {
-    public enum NbysRegularWriteResult { Completed, ExistingCertificate, AlreadyMatched, NotFound, InvalidSelection, Inactive, NoCertificateWanted, NotEligible, NoDonation, Conflict }
+    public enum NbysRegularWriteResult { Completed, ExistingCertificate, AlreadyMatched, NotFound, InvalidSelection, Inactive, NoCertificateWanted, NotEligible, NoDonation, Conflict, MissingPeriodDonation }
 
     public sealed class NbysRegularImportResult
     {
@@ -55,6 +55,8 @@ namespace Model.Services.NBYS
                 result.InvalidWorkbook = true; return result;
             }
             if (rows == null || rows.Columns.Count < 10) { result.InvalidWorkbook = true; return result; }
+            // The Excel reader appends the zero-based column index to each header.
+            const string carryColumn = "Önceki Dönem Bağış Adedi_10";
             for (int index = 0; index < rows.Rows.Count; index++)
             {
                 try
@@ -69,11 +71,16 @@ namespace Model.Services.NBYS
                         || !Money(row[4], out identityValue) || identityValue < 0 || identityValue > long.MaxValue || decimal.Truncate(identityValue) != identityValue
                         || !StartDate(row[9], object.Equals(rows.ExtendedProperties["Excel.Date1904"], true), out start))
                     { result.InvalidRows.Add(index + 1); continue; }
+                    decimal carried = 0;
+                    if (rows.Columns.Contains(carryColumn) && (!Money(row[carryColumn], out carried) || carried < 0
+                        || carried > int.MaxValue || decimal.Truncate(carried) != carried))
+                    { result.InvalidRows.Add(index + 1); continue; }
                     DuzenliNakitBagisci input = new DuzenliNakitBagisci
                     {
                         Aciklama = Convert.ToString(row[0]).Replace("'", ""), BagisciAdi = Convert.ToString(row[1]).Trim(),
                         EPosta = Convert.ToString(row[2]).Trim(), Telefon = Convert.ToString(row[3], CultureInfo.InvariantCulture).Trim(), TCKimlikNo = (long)identityValue,
-                        Tutar = amount, BagisAdedi = (int)countValue, BagisToplami = total, BaslamaTarihi = start, Aktif = true
+                        Tutar = amount, BagisAdedi = (int)countValue, OncekiDonemBagisAdedi = (int)carried,
+                        BagisToplami = total, BaslamaTarihi = start, Aktif = true
                     };
                     bool created, unmatched;
                     NbysRegularWriteResult outcome = ImportRow(input, out created, out unmatched);
@@ -101,10 +108,22 @@ namespace Model.Services.NBYS
                 if (active.Count > 1) return NbysRegularWriteResult.Conflict;
                 DuzenliNakitBagisci current = active.FirstOrDefault() ?? new DuzenliNakitBagisci();
                 insert = current.Id == 0; missing = donor == null;
+                if (!insert && input.BaslamaTarihi.Date < current.BaslamaTarihi.Date) return NbysRegularWriteResult.Conflict;
+                int carried = current.OncekiDonemBagisAdedi;
+                if (!insert && current.BaslamaTarihi.Year >= 1901 && input.BaslamaTarihi.Date > current.BaslamaTarihi.Date)
+                    carried = current.BagisAdedi;
+                if (!missing && carried == 0)
+                    carried = repository.CertifiedDonationsBefore(donorId, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, input.BaslamaTarihi, transaction);
+                if (input.OncekiDonemBagisAdedi > 0)
+                {
+                    if (missing || (carried > 0 && carried != input.OncekiDonemBagisAdedi)) return NbysRegularWriteResult.Conflict;
+                    carried = input.OncekiDonemBagisAdedi;
+                }
                 current.BagisciId = donorId; current.TCKimlikNo = input.TCKimlikNo; current.BagisciAdi = input.BagisciAdi;
                 current.Tutar = input.Tutar; current.BaslamaTarihi = input.BaslamaTarihi; current.Aktif = true;
                 current.Telefon = input.Telefon; current.EPosta = input.EPosta; current.EslesmeBilgisi = match; current.Aciklama = input.Aciklama;
-                current.BagisAdedi = input.BagisAdedi; current.BagisToplami = input.BagisToplami;
+                current.OncekiDonemBagisAdedi = carried;
+                current.BagisAdedi = checked(carried + input.BagisAdedi); current.BagisToplami = input.BagisToplami;
                 Stamp(current);
                 repository.Save(current, "DuzenliNakitBagisci_Table", current.Id, transaction);
                 transaction.Complete();
@@ -141,9 +160,14 @@ namespace Model.Services.NBYS
                 if (regular == null) return NbysRegularWriteResult.NotFound;
                 if (!regular.Aktif) return NbysRegularWriteResult.Inactive;
                 if (regular.BagisciId == donorId) return NbysRegularWriteResult.AlreadyMatched;
-                if (regular.ArmaganId > 0 || regular.NakitBagisHareketId > 0) return NbysRegularWriteResult.Conflict;
+                if (regular.ArmaganId > 0 || regular.NakitBagisHareketId > 0 || regular.OncekiDonemBagisAdedi > 0) return NbysRegularWriteResult.Conflict;
                 if (Map<DuzenliNakitBagisci>(repository.ActiveForDonor(donorId, transaction)).Any(row => row.Id != regularId)) return NbysRegularWriteResult.Conflict;
                 regular.BagisciId = donorId;
+                if (regular.BaslamaTarihi.Year >= 1901)
+                {
+                    regular.OncekiDonemBagisAdedi = repository.CertifiedDonationsBefore(donorId, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, regular.BaslamaTarihi, transaction);
+                    regular.BagisAdedi = checked(regular.OncekiDonemBagisAdedi + regular.BagisAdedi);
+                }
                 regular.EslesmeBilgisi = "Kullanıcı tarafından eşleştirildi.";
                 Stamp(regular);
                 repository.Save(regular, "DuzenliNakitBagisci_Table", regular.Id, transaction);
@@ -178,12 +202,27 @@ namespace Model.Services.NBYS
                 else
                 {
                     if (regular.BaslamaTarihi.Year < 1901) return NbysRegularWriteResult.NotEligible;
-                    DateTime start;
-                    try { start = regular.BaslamaTarihi.AddMonths((number - 1) * 12); }
-                    catch (ArgumentOutOfRangeException) { return NbysRegularWriteResult.NotEligible; }
-                    if (start.Year >= 9999) return NbysRegularWriteResult.NotEligible;
-                    NakitBagisHareket donation = First<NakitBagisHareket>(repository.LastDonation(donor.Id, start, transaction));
-                    if (donation == null) return NbysRegularWriteResult.NoDonation;
+                    if (regular.OncekiDonemBagisAdedi == 0 && number > 1)
+                        regular.OncekiDonemBagisAdedi = repository.CertifiedDonationsBefore(donor.Id, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, regular.BaslamaTarihi, transaction);
+                    NakitBagisHareket donation;
+                    if (regular.OncekiDonemBagisAdedi > 0)
+                    {
+                        int position = regular.BagisAdedi - regular.OncekiDonemBagisAdedi;
+                        if (position <= 0) return NbysRegularWriteResult.NotEligible;
+                        donation = First<NakitBagisHareket>(repository.RegularDonationAtPosition(donor.Id, regular.BaslamaTarihi, position, transaction));
+                        if (donation == null) return NbysRegularWriteResult.MissingPeriodDonation;
+                        if (donation.ArmaganId > 0 && repository.IsValidRegularCertificate(donation.ArmaganId, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, transaction))
+                            return NbysRegularWriteResult.Conflict;
+                    }
+                    else
+                    {
+                        DateTime start;
+                        try { start = regular.BaslamaTarihi.AddMonths((number - 1) * 12); }
+                        catch (ArgumentOutOfRangeException) { return NbysRegularWriteResult.NotEligible; }
+                        if (start.Year >= 9999) return NbysRegularWriteResult.NotEligible;
+                        donation = First<NakitBagisHareket>(repository.LastDonation(donor.Id, start, transaction));
+                        if (donation == null) return NbysRegularWriteResult.NoDonation;
+                    }
                     string status = donor.Ulasilamiyor ? ProjeConstants.DURUM_ULASILAMADI : ProjeConstants.DURUM_GONDERILMEDI;
                     if (repository.HasRefundGift(donor.Id, ProjeConstants.DURUM_PARAIADE, transaction)) status = ProjeConstants.DURUM_DAHAONCEIADE;
                     gift = new Armagan
