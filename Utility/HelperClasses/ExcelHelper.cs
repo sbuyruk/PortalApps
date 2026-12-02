@@ -195,7 +195,7 @@ namespace Utility.HelperClasses
                 Cell headerCell = headerCells.FirstOrDefault(c => CellReferenceToIndex(c) == col);
                 if (hasTitle && headerCell != null)
                 {
-                    string cellValue = GetCellValue(spreadSheetDocument, headerCell);
+                    string cellValue = preserveNumbers ? GetTypedCellText(spreadSheetDocument, headerCell) : GetCellValue(spreadSheetDocument, headerCell);
                     dataTable.Columns.Add(cellValue.Equals("0") ? "Col_" + col : cellValue + "_" + col, preserveNumbers ? typeof(object) : typeof(string));
                 }
                 else
@@ -213,9 +213,7 @@ namespace Utility.HelperClasses
                     //SB bos hücreyi atlama sorununu düzeltmek için asagisi eklendi, üstteki satir kaldirildi
                     Cell cell = row.Descendants<Cell>().ElementAt(i);
                     int actualCellIndex = CellReferenceToIndex(cell);
-                    string cellValue = preserveNumbers && cell.DataType != null && cell.DataType.Value == CellValues.InlineString
-                        ? (cell.InlineString == null ? string.Empty : cell.InlineString.InnerText)
-                        : GetCellValue(spreadSheetDocument, cell);
+                    string cellValue = preserveNumbers ? GetTypedCellText(spreadSheetDocument, cell) : GetCellValue(spreadSheetDocument, cell);
                     decimal number;
                     if (preserveNumbers && (cell.DataType == null || cell.DataType.Value == CellValues.Number)
                         && decimal.TryParse(cellValue, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
@@ -276,6 +274,13 @@ namespace Utility.HelperClasses
 
             return dataTable;
         }
+        private static string GetTypedCellText(SpreadsheetDocument document, Cell cell)
+        {
+            if (cell.DataType != null && cell.DataType.Value == CellValues.InlineString)
+                return cell.InlineString == null ? string.Empty : cell.InlineString.InnerText;
+            return GetCellValue(document, cell);
+        }
+
         private static string GetCellValue(SpreadsheetDocument document, Cell cell)
         {
             string result = string.Empty;

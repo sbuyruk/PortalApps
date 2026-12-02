@@ -68,6 +68,19 @@ namespace DAO.Repositories.NBYS
             return Select(query, transaction);
         }
 
+        public int CertifiedDonationsBefore(int donorId, int definitionId, DateTime periodStart, SqlTransactionContext transaction)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT MAX(ISNULL(NULLIF(KacinciBelge,0),1)) AS BelgeSirasi
+                FROM Armagan_Table WITH (UPDLOCK, HOLDLOCK)
+                WHERE BagisciId=@DonorId AND ArmaganTanimId=@DefinitionId
+                    AND ISNULL(BelgeGecersizMi,0)<>1 AND Tarih >= '19010101' AND Tarih < @PeriodStart");
+            query.AddParameter("@DonorId", donorId);
+            query.AddParameter("@DefinitionId", definitionId);
+            query.AddParameter("@PeriodStart", periodStart.Date);
+            object number = Select(query, transaction).Rows[0]["BelgeSirasi"];
+            return number == DBNull.Value ? 0 : checked(Convert.ToInt32(number) * 12);
+        }
+
         public DataTable LastDonation(int donorId, DateTime start, SqlTransactionContext transaction)
         {
             // Preserve the existing inclusive donation-year interval.
@@ -86,6 +99,27 @@ namespace DAO.Repositories.NBYS
             query.AddParameter("@DonorId", donorId);
             query.AddParameter("@GiftId", giftId);
             return Select(query, transaction);
+        }
+
+        public DataTable RegularDonationAtPosition(int donorId, DateTime periodStart, int position, SqlTransactionContext transaction)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT * FROM NakitBagisHareket_Table WITH (UPDLOCK, HOLDLOCK)
+                WHERE BagisciId=@DonorId AND BagisTarihi>=@PeriodStart
+                    AND LTRIM(RTRIM(BagisTipi)) COLLATE Turkish_CI_AS = N'Düzenli Bağış'
+                ORDER BY BagisTarihi, Id OFFSET @Skip ROWS FETCH NEXT 1 ROW ONLY");
+            query.AddParameter("@DonorId", donorId);
+            query.AddParameter("@PeriodStart", periodStart.Date);
+            query.AddParameter("@Skip", position - 1);
+            return Select(query, transaction);
+        }
+
+        public bool IsValidRegularCertificate(int giftId, int definitionId, SqlTransactionContext transaction)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT Id FROM Armagan_Table WITH (UPDLOCK, HOLDLOCK)
+                WHERE Id=@GiftId AND ArmaganTanimId=@DefinitionId AND ISNULL(BelgeGecersizMi,0)<>1");
+            query.AddParameter("@GiftId", giftId);
+            query.AddParameter("@DefinitionId", definitionId);
+            return Select(query, transaction) != null;
         }
 
         public bool HasRefundGift(int donorId, string status, SqlTransactionContext transaction)

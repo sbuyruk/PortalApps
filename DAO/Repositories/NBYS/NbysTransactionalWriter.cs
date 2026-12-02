@@ -29,7 +29,7 @@ namespace DAO.Repositories.NBYS
                 case "Bagis_Table": fields = new[] { "ArmaganDurumu", "ArmaganTarihi" }; break;
                 case "SMSAylikBagis_Table": fields = new[] { "Yil", "Ay", "TurkcellSMSAdedi", "VodafoneSMSAdedi", "TurkTelekomSMSAdedi", "SMSTutari", "DovizCinsi", "IslemTarihi" }; break;
                 case "BagisaVesileOlanTesekkur_Table": fields = new[] { "BelgeTarihi" }; break;
-                case "DuzenliNakitBagisci_Table": fields = new[] { "BagisciId", "BagisAdedi", "BagisToplami", "BaslamaTarihi", "BitisTarihi", "Tutar", "Aktif", "ArmaganId", "NakitBagisHareketId" }; break;
+                case "DuzenliNakitBagisci_Table": fields = new[] { "BagisciId", "BagisAdedi", "OncekiDonemBagisAdedi", "BagisToplami", "BaslamaTarihi", "BitisTarihi", "Tutar", "Aktif", "ArmaganId", "NakitBagisHareketId" }; break;
                 case "FTKKisi_Table": fields = new[] { "Ili", "Ilcesi", "Vali", "Kaymakam", "FTKGorevi", "UyelikDurumu" }; break;
                 case "FTKIslem_Table": fields = new[] { "Ili", "Ilcesi", "BolgeId", "KurulusTarihi", "GuncellemeTarihi" }; break;
                 case "FTK_Table": fields = new[] { "FTKIslemId", "Ili", "Ilcesi", "BolgeId", "KurulusTarihi", "GuncellemeTarihi", "Sayac", "KisiId", "FTKGorevi" }; break;
