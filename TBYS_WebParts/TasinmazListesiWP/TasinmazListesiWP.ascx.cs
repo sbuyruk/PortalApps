@@ -295,6 +295,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
                             { data: 'Yuzolcumu' },
                             { data: 'ArsaPayi' },
                             { data: 'VakifHissesi' },
+                            { data: 'TapuTasinmazNo', type: 'string', visible: false, searchable: true, render: $.fn.dataTable.render.text() },
                         ],
                         'order': [[0, 'asc']],//Id Sirali
                         columnDefs:
@@ -438,6 +439,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
 
                 TasinmazListesiListItem tasinmazListesiListItem = new TasinmazListesiListItem();
                 tasinmazListesiListItem.Id = tasinmazId;
+                tasinmazListesiListItem.TapuTasinmazNo = row["TapuTasinmazNo"].ToString();
                 tasinmazListesiListItem.KullanimSekli = kullanimSekli;
                 tasinmazListesiListItem.MulkiyetSekli = mulkiyetSekli;
                 tasinmazListesiListItem.Ili = ili;
@@ -703,6 +705,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
         private class TasinmazListesiListItem
         {
             public string Id { get; set; }
+            public string TapuTasinmazNo { get; set; }
             public string KullanimSekli { get; set; }
             public string MulkiyetSekli { get; set; }
             public string Ili { get; set; }
