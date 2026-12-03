@@ -480,10 +480,10 @@ namespace TBYS_WebParts.TasinmazListesiWP {
                     "th>Ada No</th>\r\n                            <th>Pafta No</th>\r\n                 " +
                     "           <th>ParselNo</th>\r\n                            <th>Yüz Ölçümü</th>\r\n " +
                     "                           <th>Arsa Payı</th>\r\n                            <th>V" +
-                    "akıf Hissesi</th>\r\n                        </tr>\r\n                    </tfoot>\r\n" +
-                    "                    <tbody></tbody>\r\n                    \r\n                </tab" +
-                    "le>\r\n            </div>\r\n        </div>\r\n        <div class=\"card-footer\">\r\n    " +
-                    "        ");
+                    "akıf Hissesi</th>\r\n                            <th>Tapu Taşınmaz No</th>\r\n      " +
+                    "                  </tr>\r\n                    </tfoot>\r\n                    <tbod" +
+                    "y></tbody>\r\n                    \r\n                </table>\r\n            </div>\r\n" +
+                    "        </div>\r\n        <div class=\"card-footer\">\r\n            ");
             parameterContainer.Controls[7].RenderControl(@__w);
             @__w.Write("\r\n            ");
             parameterContainer.Controls[8].RenderControl(@__w);
