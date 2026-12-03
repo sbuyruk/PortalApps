@@ -80,6 +80,7 @@
                             <th>Yüz Ölçümü</th>
                             <th>Arsa Payı</th>
                             <th>Vakıf Hissesi</th>
+                            <th>Tapu Taşınmaz No</th>
                         </tr>
                     </tfoot>
                     <tbody></tbody>
