@@ -43,7 +43,7 @@ namespace DAO.Repositories.TBYS
 
         public DataTable SelectByTasinmazId(int tasinmazId)
         {
-            SqlQuery query = new SqlQuery("SELECT * FROM Bagis_Table WHERE TasinmazId=@TasinmazId");
+            SqlQuery query = new SqlQuery("SELECT TOP (1) * FROM Bagis_Table WHERE TasinmazId=@TasinmazId ORDER BY Id");
             query.AddParameter("@TasinmazId", tasinmazId);
             return db.SelectFromDb(query, "");
         }
@@ -143,6 +143,21 @@ namespace DAO.Repositories.TBYS
         public bool Update<T>(T entity, SqlTransactionContext transaction, PortalLogContext context)
         {
             return db.Update2Db(queryBuilder.BuildUpdate(entity, "Bagis_Table"), transaction, context);
+        }
+
+        public bool UpdateDonationDate(int id, int propertyId, DateTime? donationDate, DateTime changedAt,
+            string changedBy, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            SqlQuery query = new SqlQuery(@"UPDATE Bagis_Table
+                SET BagisTarihi=@BagisTarihi, BagisYili=COALESCE(YEAR(@BagisTarihi), BagisYili),
+                    DegistirmeTarihi=@ChangedAt, Degistiren=@ChangedBy
+                WHERE Id=@Id AND TasinmazId=@TasinmazId");
+            query.AddParameter("@Id", id);
+            query.AddParameter("@TasinmazId", propertyId);
+            query.AddParameter("@BagisTarihi", donationDate);
+            query.AddParameter("@ChangedAt", changedAt);
+            query.AddParameter("@ChangedBy", changedBy);
+            return db.Update2Db(query, transaction, context);
         }
 
         public bool Delete(int id, SqlTransactionContext transaction, PortalLogContext context)
