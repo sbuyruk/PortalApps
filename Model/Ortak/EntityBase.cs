@@ -55,6 +55,10 @@ namespace Model.Ortak
                                 {
                                     propertyInfos.SetValue(classObj, ConvertToDateTime(dataRow[dtField.Name]), null);
                                 }
+                                else if (propertyInfos.PropertyType == typeof(DateTime?) && !dataRow.IsNull(dtField.Name))
+                                {
+                                    propertyInfos.SetValue(classObj, ConvertToDateTime(dataRow[dtField.Name]), null);
+                                }
                                 else if (propertyInfos.PropertyType == typeof(int))
                                 {
                                     propertyInfos.SetValue(classObj, ConvertToInt(dataRow[dtField.Name]), null);

@@ -269,12 +269,22 @@ namespace DAO.Repositories.TBYS
 
         public int Insert<T>(T entity, SqlTransactionContext transaction, PortalLogContext context)
         {
-            return db.Insert(queryBuilder.BuildInsert(entity, "Tasinmaz_Table"), transaction, context);
+            SqlQuery query = queryBuilder.BuildInsert(entity, "Tasinmaz_Table");
+            SetTapuKayitTarihiParameterType(query);
+            return db.Insert(query, transaction, context);
         }
 
         public bool Update<T>(T entity, SqlTransactionContext transaction, PortalLogContext context)
         {
-            return db.Update2Db(queryBuilder.BuildUpdate(entity, "Tasinmaz_Table"), transaction, context);
+            SqlQuery query = queryBuilder.BuildUpdate(entity, "Tasinmaz_Table");
+            SetTapuKayitTarihiParameterType(query);
+            return db.Update2Db(query, transaction, context);
+        }
+
+        private static void SetTapuKayitTarihiParameterType(SqlQuery query)
+        {
+            var parameter = query.Parameters.Find(p => p.ParameterName == "@TapuKayitTarihi");
+            if (parameter != null) parameter.SqlDbType = SqlDbType.Date;
         }
 
         public bool UpdatePhotos(int id, IDictionary<string, string> photos, DateTime changedAt, string changedBy,

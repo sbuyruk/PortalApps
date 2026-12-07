@@ -127,6 +127,7 @@ namespace Model.TBYS
         public decimal BBBrutAlan { get; set; }
         public decimal BBNetAlan { get; set; }
         public DateTime TapuIslemTarihi { get; set; }
+        public DateTime? TapuKayitTarihi { get; set; }
         public string BBNitelik { get; set; }
         public string AnaTasinmazNitelik { get; set; }
         public int BagimsizBolumSayisi { get; set; } = 1;

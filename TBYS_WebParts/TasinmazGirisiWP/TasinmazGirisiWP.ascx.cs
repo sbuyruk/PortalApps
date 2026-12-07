@@ -10,6 +10,7 @@ using TBYS_WebParts.Logging;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Web.Script.Serialization;
 using System.Web.UI;
@@ -443,7 +444,26 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 AdaNoTxt.Text = tasinmaz.AdaNo;
                 ArsaPayiTxt.Text = tasinmaz.ArsaPayi;
                 EdinmeSekliDDL.SelectedValue = tasinmaz.EdinmeSekli;
-                BagisYiliTxt.Text = tasinmaz.BagisYili;
+                Bagis bagis = new BagisService(LoggingContext).GetByTasinmazId(tasinmaz.Id);
+                DateTime? bagisTarihi = bagis == null || bagis.BagisTarihi == DateTime.MinValue
+                    ? (DateTime?)null : bagis.BagisTarihi;
+                ViewState["BagisId"] = bagis == null ? (int?)null : bagis.Id;
+                ViewState["BagisTarihi"] = bagisTarihi;
+                BagisYiliTxt.Text = bagisTarihi.HasValue
+                    ? bagisTarihi.Value.Year.ToString(CultureInfo.InvariantCulture) : tasinmaz.BagisYili;
+                BagisYiliTxt.Attributes["data-kayitli-yil"] = tasinmaz.BagisYili ?? string.Empty;
+                if (bagisTarihi.HasValue)
+                {
+                    BagisYiliTxt.Attributes["data-onceki-yil"] = tasinmaz.BagisYili ?? string.Empty;
+                    BagisYiliTxt.Attributes["readonly"] = "readonly";
+                }
+                else
+                {
+                    BagisYiliTxt.Attributes.Remove("data-onceki-yil");
+                    BagisYiliTxt.Attributes.Remove("readonly");
+                }
+                BagisTarihiTxt.Text = bagisTarihi.HasValue
+                    ? bagisTarihi.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) : string.Empty;
                 CiltNoTxt.Text = tasinmaz.CiltNo;
                 CinsiTxt.Text = tasinmaz.Cinsi;
                 MuhasebeyeKayitliDegerTxt.Value = tasinmaz.MuhasebeyeKayitliDeger.ToString();
@@ -507,6 +527,8 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 BBBrutAlanTxt.Text = tasinmaz.BBBrutAlan.ToString();
                 BBNetAlanTxt.Text = tasinmaz.BBNetAlan.ToString();
                 TapuIslemTarihiTxt.Value = tasinmaz.TapuIslemTarihi.ConvertToDatetimeEmptyIfNull();
+                TapuKayitTarihiTxt.Text = tasinmaz.TapuKayitTarihi.HasValue
+                    ? tasinmaz.TapuKayitTarihi.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) : string.Empty;
                 BBNitelikTxt.Text = tasinmaz.BBNitelik;
                 AnaTasinmazNitelikTxt.Text = tasinmaz.AnaTasinmazNitelik;
                 BagimsizBolumSayisiTxt.Text = tasinmaz.BagimsizBolumSayisi.ToString();
@@ -532,7 +554,23 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             }
             return formDolduMu;
         }
-        private Tasinmaz SaveTasinmazData2Db()
+        private bool TryReadTapuKayitTarihi(out DateTime? tapuKayitTarihi)
+        {
+            tapuKayitTarihi = null;
+            string text = TapuKayitTarihiTxt.Text.Trim();
+            if (text.Length == 0) return true;
+
+            DateTime tarih;
+            if (!DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out tarih))
+            {
+                Messages.Error("Tapu kayıt tarihini gg.aa.yyyy biçiminde geçerli bir tarih olarak giriniz.");
+                return false;
+            }
+            tapuKayitTarihi = tarih;
+            return true;
+        }
+
+        private Tasinmaz SaveTasinmazData2Db(DateTime? tapuKayitTarihi)
         {
             Tasinmaz tasinmaz = new Tasinmaz();
             tasinmaz.AdaNo = AdaNoTxt.Text;
@@ -596,6 +634,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             tasinmaz.BBBrutAlan = BBBrutAlanTxt.Text.ConvertToDecimal();
             tasinmaz.BBNetAlan = BBNetAlanTxt.Text.ConvertToDecimal();
             tasinmaz.TapuIslemTarihi = TapuIslemTarihiTxt.Value.ConvertToDatetime();
+            tasinmaz.TapuKayitTarihi = tapuKayitTarihi;
             tasinmaz.BBNitelik = BBNitelikTxt.Text;
             tasinmaz.AnaTasinmazNitelik = AnaTasinmazNitelikTxt.Text;
             tasinmaz.BagimsizBolumSayisi = BagimsizBolumSayisiTxt.Text.ConvertToInt();
@@ -610,7 +649,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             TasinmazIdQS = tasinmaz.Id.ToString();
             return tasinmaz;
         }
-        private bool UpdateTasinmazData2Db(int tId)
+        private bool UpdateTasinmazData2Db(int tId, DateTime? bagisTarihi, DateTime? tapuKayitTarihi)
         {
             bool isSaved = false;
             Tasinmaz tasinmaz = new Tasinmaz();
@@ -679,6 +718,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 tasinmaz.BBBrutAlan = BBBrutAlanTxt.Text.ConvertToDecimal();
                 tasinmaz.BBNetAlan = BBNetAlanTxt.Text.ConvertToDecimal();
                 tasinmaz.TapuIslemTarihi = TapuIslemTarihiTxt.Value.ConvertToDatetime();
+                tasinmaz.TapuKayitTarihi = tapuKayitTarihi;
                 tasinmaz.ToplamMetrekare = ToplamMetrekareTxt.Text.ConvertToDecimal();
                 tasinmaz.BBNitelik = BBNitelikTxt.Text;
                 tasinmaz.AnaTasinmazNitelik = AnaTasinmazNitelikTxt.Text;
@@ -690,8 +730,11 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 tasinmaz.SatisPlani = SatisPlaniDDL.SelectedValue.ConvertToInt();
                 tasinmaz.SatisPlaniAciklama = SatisPlaniAciklamaTxt.Text;
 
+                DateTime? originalDate = (DateTime?)ViewState["BagisTarihi"];
+                int donationId = (int?)ViewState["BagisId"] ?? 0;
                 isSaved = new TasinmazService(LoggingContext).UpdateWithRelations(tasinmaz,
-                    synchronizeDonor: true, synchronizeInsurance: tasinmaz.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI);
+                    synchronizeDonor: true, synchronizeInsurance: tasinmaz.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI,
+                    expectedDonationId: donationId, originalDonationDate: originalDate, donationDate: bagisTarihi);
             }
 
             return isSaved;
@@ -709,7 +752,14 @@ namespace TBYS_WebParts.TasinmazGirisiWP
         {
             try
             {
-                Tasinmaz tasinmaz = SaveTasinmazData2Db();
+                if (!string.IsNullOrWhiteSpace(BagisTarihiTxt.Text))
+                {
+                    Messages.Error("Bağış tarihi girmek için önce taşınmazı kaydedip bir bağışçıyla ilişkilendiriniz.");
+                    return;
+                }
+                DateTime? tapuKayitTarihi;
+                if (!TryReadTapuKayitTarihi(out tapuKayitTarihi)) return;
+                Tasinmaz tasinmaz = SaveTasinmazData2Db(tapuKayitTarihi);
                 if (tasinmaz != null)
                 {
                     string newUrl = System.Web.HttpContext.Current.Request.Url.ToString();
@@ -732,7 +782,28 @@ namespace TBYS_WebParts.TasinmazGirisiWP
         {
             try
             {
-                if (UpdateTasinmazData2Db(TasinmazIdQS.ConvertToInt()))
+                DateTime? bagisTarihi = null;
+                string tarihMetni = BagisTarihiTxt.Text.Trim();
+                if (tarihMetni.Length > 0)
+                {
+                    if (ViewState["BagisId"] == null)
+                    {
+                        Messages.Error("Bağış tarihi girmek için önce taşınmazı bir bağışçıyla ilişkilendiriniz.");
+                        return;
+                    }
+                    DateTime tarih;
+                    if (!DateTime.TryParseExact(tarihMetni, "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out tarih) || tarih < System.Data.SqlTypes.SqlDateTime.MinValue.Value)
+                    {
+                        Messages.Error("Bağış tarihini gg.aa.yyyy biçiminde geçerli bir tarih olarak giriniz.");
+                        return;
+                    }
+                    bagisTarihi = tarih;
+                }
+
+                DateTime? tapuKayitTarihi;
+                if (!TryReadTapuKayitTarihi(out tapuKayitTarihi)) return;
+                if (UpdateTasinmazData2Db(TasinmazIdQS.ConvertToInt(), bagisTarihi, tapuKayitTarihi))
                 {
                     TasinmazDuzenle();
                     Messages.Success("Taşınmaz kaydı güncellendi.", 2000);
@@ -743,6 +814,10 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 }
             }
             catch (System.Threading.ThreadAbortException) { throw; }
+            catch (DBConcurrencyException)
+            {
+                Messages.Error("Bağış kaydı değişti. Sayfayı yenileyip tekrar deneyiniz.");
+            }
             catch (Exception error)
             {
                 TbysWebPartLog.ReportError(LoggingContext, "TBYS.TasinmazGirisiWP.UpdateBtn_Click", error);

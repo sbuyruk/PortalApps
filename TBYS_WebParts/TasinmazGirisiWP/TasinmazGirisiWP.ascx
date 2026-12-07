@@ -8,6 +8,37 @@
 <%@ Register TagPrefix="WebPartPages" Namespace="Microsoft.SharePoint.WebPartPages" Assembly="Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c" %>
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="TasinmazGirisiWP.ascx.cs" Inherits="TBYS_WebParts.TasinmazGirisiWP.TasinmazGirisiWP" %> 
 <script type="text/javascript">
+    function tasinmazBagisYiliniGoster(tarihKutusu) {
+        var yilKutusu = tarihKutusu.closest('.col').querySelector('[data-bagis-yili]');
+        var metin = tarihKutusu.value.trim();
+        if (!metin) {
+            if (yilKutusu.hasAttribute('data-onceki-yil')) {
+                yilKutusu.value = yilKutusu.getAttribute('data-onceki-yil');
+                yilKutusu.removeAttribute('data-onceki-yil');
+            }
+            yilKutusu.readOnly = false;
+            return;
+        }
+
+        var parcalar = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(metin);
+        if (!parcalar) return;
+        var gun = Number(parcalar[1]), ay = Number(parcalar[2]), yil = Number(parcalar[3]);
+        var tarih = new Date(yil, ay - 1, gun);
+        if (yil < 1753 || tarih.getFullYear() !== yil || tarih.getMonth() !== ay - 1 || tarih.getDate() !== gun) return;
+
+        if (!yilKutusu.hasAttribute('data-onceki-yil'))
+            yilKutusu.setAttribute('data-onceki-yil', yilKutusu.hasAttribute('data-kayitli-yil')
+                ? yilKutusu.getAttribute('data-kayitli-yil') : yilKutusu.value);
+        yilKutusu.value = parcalar[3];
+        yilKutusu.readOnly = true;
+    }
+
+    if (window.Sys && Sys.Application) {
+        Sys.Application.add_load(function () {
+            document.querySelectorAll('[data-bagis-tarihi]').forEach(tasinmazBagisYiliniGoster);
+        });
+    }
+
     function OpenSBIModal() {
         var myModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('SBIModalOnayDiv'));
         myModalInstance.show();
@@ -390,7 +421,11 @@
                                                     </div>
                                                     <div class="form-group m-0 ">
                                                         <label class="form-label fw-semibold" for="BagisYiliTxt">Bağış Yılı</label>
-                                                        <asp:TextBox ID="BagisYiliTxt" runat="server" CssClass="form-control" ToolTip="Bağış Yılı"></asp:TextBox>
+                                                        <asp:TextBox ID="BagisYiliTxt" runat="server" data-bagis-yili="true" CssClass="form-control" ToolTip="Bağış Yılı"></asp:TextBox>
+                                                    </div>
+                                                    <div class="form-group m-0 ">
+                                                        <asp:Label runat="server" AssociatedControlID="BagisTarihiTxt" CssClass="form-label fw-semibold" Text="Bağış Tarihi" />
+                                                        <asp:TextBox ID="BagisTarihiTxt" runat="server" data-bagis-tarihi="true" oninput="tasinmazBagisYiliniGoster(this)" onchange="tasinmazBagisYiliniGoster(this)" CssClass="form-control DateTimePickerV1 input-date" placeholder="gg.aa.yyyy" />
                                                     </div>
                                                     <div class="form-group m-0 ">
                                                         <label class="form-label fw-semibold" for="EnvantereGirisTarihiTxt">Env.Gir.Tar.</label>
@@ -404,6 +439,10 @@
                                                     <div class="form-group m-0 ">
                                                         <label class="form-label fw-semibold" for="TapuIslemTarihiTxt">Tapu İşlem Tarihi</label>
                                                         <input runat="server" type="text" id="TapuIslemTarihiTxt" name="TapuIslemTarihiTxt" class="form-control DateTimePickerV1 input-date" placeholder="gg.aa.yyyy" />
+                                                    </div>
+                                                    <div class="form-group m-0 ">
+                                                        <asp:Label runat="server" AssociatedControlID="TapuKayitTarihiTxt" CssClass="form-label fw-semibold" Text="Tapu Kayıt Tarihi" />
+                                                        <asp:TextBox ID="TapuKayitTarihiTxt" runat="server" CssClass="form-control DateTimePickerV1 input-date" placeholder="gg.aa.yyyy" />
                                                     </div>
 
                                                 </div>

@@ -410,12 +410,29 @@ namespace Model.Services.TBYS
 
         public bool UpdateWithRelations(Tasinmaz item, bool synchronizeDonor, bool synchronizeInsurance)
         {
+            return UpdateWithRelations(item, synchronizeDonor, synchronizeInsurance, null, null, null);
+        }
+
+        public bool UpdateWithRelations(Tasinmaz item, bool synchronizeDonor, bool synchronizeInsurance,
+            int? expectedDonationId, DateTime? originalDonationDate, DateTime? donationDate)
+        {
             return PortalLogContext.ExecuteForEntity(context, "Tasinmaz", () => item == null ? 0 : item.Id, () =>
             {
                 using (SqlTransactionContext transaction = new SqlTransactionContext())
                 {
                     RequireTransaction(transaction);
-                    if (item == null || item.Id <= 0 || repository.SelectById(item.Id, transaction, context) == null) return false;
+                    if (item == null || item.Id <= 0) return false;
+                    DataTable property = repository.SelectById(item.Id, transaction, context);
+                    if (property == null || property.Rows.Count == 0) return false;
+                    if (expectedDonationId.HasValue)
+                    {
+                        UpdateDonationDate(item.Id, expectedDonationId.Value, originalDonationDate, donationDate, transaction);
+                        if (donationDate.HasValue)
+                            item.BagisYili = donationDate.Value.Year.ToString(CultureInfo.InvariantCulture);
+                        else if (originalDonationDate.HasValue)
+                            item.BagisYili = property.Rows[0].IsNull("BagisYili") ? null
+                                : Convert.ToString(property.Rows[0]["BagisYili"], CultureInfo.InvariantCulture);
+                    }
                     if (synchronizeDonor) SynchronizeDonor(item, transaction);
                     if (!Update(item, transaction)) return false;
                     if (synchronizeInsurance) SynchronizeInsurance(item, transaction);
@@ -553,6 +570,30 @@ namespace Model.Services.TBYS
             });
         }
 
+        private void UpdateDonationDate(int propertyId, int donationId, DateTime? originalDate, DateTime? newDate,
+            SqlTransactionContext transaction)
+        {
+            DataTable previous = donationRepository.SelectByTasinmazId(propertyId, transaction, context);
+            DataRow row = previous == null || previous.Rows.Count == 0 ? null : previous.Rows[0];
+            if (row == null && donationId == 0 && !newDate.HasValue) return;
+            if (row == null || Convert.ToInt32(row["Id"]) != donationId || row.Field<DateTime?>("BagisTarihi") != originalDate)
+                throw new DBConcurrencyException("Bağış kaydı değişti. Sayfayı yenileyip tekrar deneyiniz.");
+
+            if (newDate == originalDate?.Date)
+            {
+                if (!newDate.HasValue || Convert.ToString(row["BagisYili"], CultureInfo.InvariantCulture)
+                    == newDate.Value.Year.ToString(CultureInfo.InvariantCulture)) return;
+                newDate = originalDate; // Preserve the time when only the stored year needs correction.
+            }
+
+            if (!donationRepository.UpdateDonationDate(donationId, propertyId, newDate, DateTime.Now,
+                UtilityHelper.GetCurrentUserName(), transaction, context))
+                throw new InvalidOperationException("Bağış tarihi güncellenemedi.");
+
+            DataTable saved = donationRepository.SelectById(donationId, transaction, context);
+            RecordRelationAudit("UPDATE", "Bagis", donationId, previous, saved, new[] { "BagisTarihi", "BagisYili" }, transaction);
+        }
+
         private bool SynchronizeDonor(Tasinmaz item, SqlTransactionContext transaction)
         {
             RequireTransaction(transaction);
@@ -601,8 +642,8 @@ namespace Model.Services.TBYS
             foreach (string field in new[] { "IlId", "IlceId", "SigortaDurumu", "MulkiyetSekli", "KiraDurumu", "EdinmeSekli",
                 "MuhasebeyeKayitliDeger", "TahminiRayicDegeri", "EmlakBeyanDegeri", "YaklasikPiyasaDegeri", "TapuTarihi",
                 "KullanimSekli", "EnvanterdeMi", "EnvantereGirisTarihi", "EnvanterdenCikmaSebebi", "EnvanterdenCikmaTarihi",
-                "EnvanterdenCikmaBedeli", "BagisciId", "Metrekare", "KirayaUygunluk", "KatMulkiyeti", "KatIrtifaki", "AltBolum",
-                "ToplamMetrekare", "ZeminHisse", "BBBrutAlan", "BBNetAlan", "TapuIslemTarihi", "BagimsizBolumSayisi", "MalikSayisi", "SatisPlani" })
+                "EnvanterdenCikmaBedeli", "BagisciId", "BagisYili", "Metrekare", "KirayaUygunluk", "KatMulkiyeti", "KatIrtifaki", "AltBolum",
+                "ToplamMetrekare", "ZeminHisse", "BBBrutAlan", "BBNetAlan", "TapuIslemTarihi", "TapuKayitTarihi", "BagimsizBolumSayisi", "MalikSayisi", "SatisPlani" })
             {
                 string oldValue = AuditValue(oldValues, field);
                 string newValue = AuditValue(current, field);
