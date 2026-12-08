@@ -253,51 +253,38 @@ namespace TBYS_WebParts.TasinmazListesiWP
             string tableString = @"
 
                 $(document).ready(function () {
-                    //// Setup - add a text input to each footer cell
-                    $('#CustomDataTable tfoot tr')
-                        .clone(true)
-                        .addClass('filters')
-                        .appendTo('#CustomDataTable thead');
-
-                      var table =  $('#CustomDataTable').DataTable({
-                        'initComplete': function (settings, json) {//tablo yüklendiginde
-                                var api = this.api();
-                                var row = api.row(function (idx, data, node) { //secilen satira gider
-                                    return data['Id'] == " + SecilenIdQS + @";
-                                });
-                                if (row.length > 0) {
-                                    row.select()
-                                        .show()
-                                        .draw(false);
-                                }
-                            },
+                    var liste = $('#CustomDataTable');
+                    if ($.fn.dataTable.isDataTable(liste[0])) {
+                        liste.DataTable().destroy();
+                    }
+                    liste.empty().DataTable({
                         data: " + jsonData + @",
                         columns: [
-                            { data: 'Id'},
-                            { data: 'Bolge'},
-                            { data: 'Bagisci' },
-                            { data: 'Adres',},
-                            { data: 'Ili',},
-                            { data: 'Ilcesi',},
-                            { data: 'MulkiyetSekli'},
-                            { data: 'Cinsi'},
-                            { data: 'KullanimSekli'},
-                            { data: 'BagisYili',},
-                            { data: 'BagisTarihi', type: 'string', render: function (data, type) {
+                            { data: 'Id', title: 'No' },
+                            { data: 'Bolge', title: 'Sorumlu Bölge' },
+                            { data: 'Bagisci', title: 'Bağışçı' },
+                            { data: 'Adres', title: 'Adres' },
+                            { data: 'Ili', title: 'İl' },
+                            { data: 'Ilcesi', title: 'İlçe' },
+                            { data: 'MulkiyetSekli', title: 'M. Şekli' },
+                            { data: 'Cinsi', title: 'Cinsi' },
+                            { data: 'KullanimSekli', title: 'K. Şekli' },
+                            { data: 'BagisYili', title: 'Bağış Yılı', name: 'BagisYili' },
+                            { data: 'BagisTarihi', title: 'Bağış Tarihi', type: 'string', render: function (data, type) {
                                 return type === 'sort' ? data.split('.').reverse().join('') : data;
                             } },
-                            { data: 'TasinmazKarti'},
-                            { data: 'Resimler'},
-                            { data: 'Duzenle' },
-                            { data: 'EmlakBeyanDegeri' },
-                            { data: 'TahminiRayicDegeri' },
-                            { data: 'AdaNo' },
-                            { data: 'ParselNo' },
-                            { data: 'PaftaNo' },
-                            { data: 'Yuzolcumu' },
-                            { data: 'ArsaPayi' },
-                            { data: 'VakifHissesi' },
-                            { data: 'TapuTasinmazNo', type: 'string', visible: false, searchable: true, render: $.fn.dataTable.render.text() },
+                            { data: 'TasinmazKarti', title: 'Taşınmaz Kartı' },
+                            { data: 'Resimler', title: 'Resimler' },
+                            { data: 'Duzenle', title: 'Düzenle' },
+                            { data: 'EmlakBeyanDegeri', title: 'Emlak Beyan Değeri' },
+                            { data: 'TahminiRayicDegeri', title: 'Tahmini Rayiç Değeri' },
+                            { data: 'AdaNo', title: 'Ada No' },
+                            { data: 'ParselNo', title: 'Parsel No' },
+                            { data: 'PaftaNo', title: 'Pafta No' },
+                            { data: 'Yuzolcumu', title: 'Yüz Ölçümü' },
+                            { data: 'ArsaPayi', title: 'Arsa Payı' },
+                            { data: 'VakifHissesi', title: 'Vakıf Hissesi' },
+                            { data: 'TapuTasinmazNo', title: 'Tapu Taşınmaz No', type: 'string', visible: false, searchable: true, render: $.fn.dataTable.render.text() },
                         ],
                         'order': [[0, 'asc']],//Id Sirali
                         columnDefs:
@@ -315,7 +302,6 @@ namespace TBYS_WebParts.TasinmazListesiWP
                         },
                         responsive: true,
                         dom: 'Bfrtip',
-                        destroy:true,
                         buttons: [
                             {
                                 extend: 'print',
@@ -341,58 +327,25 @@ namespace TBYS_WebParts.TasinmazListesiWP
                                     columns: ':visible'
                                 }
                             },
-                            , 'pageLength', 'colvis'
+                            'pageLength', 'colvis'
                         ],
                         initComplete: function () {
                             var api = this.api();
+                            var yil = api.column('BagisYili:name');
+                            $('<input>', { type: 'text', placeholder: 'Bağış Yılı', 'aria-label': 'Bağış Yılı' })
+                                .css('max-width', '80px')
+                                .appendTo(yil.header())
+                                .on('click keydown keypress keyup', function (e) { e.stopPropagation(); })
+                                .on('input', function () { yil.search(this.value, false, false).draw(); });
 
-                            // For each column
-                            api
-                                .columns([9])
-                                .eq(0)
-                                .each(function (colIdx) {
-                                    // Set the header cell to contain the input element
-                                    var cell = $('.filters th').eq(
-                                        $(api.column(colIdx).header()).index()
-                                    );
-                                    var title = $(cell).text();
-                                    $(cell).html('<input type=text style=\'max-width: 80px\' placeholder=' + title + ' />');
-
-                                    // On every keypress in this input
-                                    $(
-                                        'input',
-                                        $('.filters th').eq($(api.column(colIdx).header()).index())
-                                    )
-                                        .off('keyup change')
-                                        .on('change', function (e) {
-                                            // Get the search value
-                                            $(this).attr('title', $(this).val());
-                                            var regexr = '({search})'; //$(this).parents('th').find('select').val();
-
-                                            var cursorPosition = this.selectionStart;
-                                            // Search the column for that value
-                                            api
-                                                .column(colIdx)
-                                                .search(
-                                                    this.value != ''
-                                                        ? regexr.replace('{search}', '(((' + this.value + ')))')
-                                                        : '',
-                                                    this.value != '',
-                                                    this.value == ''
-                                                )
-                                                .draw();
-                                        })
-                                        .on('keyup', function (e) {
-                                            e.stopPropagation();
-
-                                            $(this).trigger('change');
-                                            $(this)
-                                                .focus()[0]
-                                                .setSelectionRange(cursorPosition, cursorPosition);
-                                        });
-                                });
-                            table.columns.adjust().draw();
-                        },
+                            var secilenId = " + SecilenIdQS.ConvertToInt() + @";
+                            if (secilenId > 0) {
+                                var row = api.row(function (idx, data) { return Number(data.Id) === secilenId; });
+                                if (row.any() && typeof row.select === 'function' && typeof row.show === 'function') {
+                                    row.select().show().draw(false);
+                                }
+                            }
+                        }
                     });
 
 

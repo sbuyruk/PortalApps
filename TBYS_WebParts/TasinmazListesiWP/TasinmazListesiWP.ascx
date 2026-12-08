@@ -16,9 +16,6 @@
     thead {
         display: table-header-group;
     }
-    tfoot {
-        display: none;
-    }
 </style>
 
 <script type="text/javascript">
@@ -55,35 +52,6 @@
                             </div>
             <div class="form-group">
                 <table id="CustomDataTable" class="table table-striped row-border" width="100%">
-                    <thead>
-                    </thead>
-                    <tfoot> 
-                        <tr >
-                            <th>No</th>
-                            <th>Sorumlu Bölge</th>
-                            <th>Bagışçı</th>
-                            <th>Adres</th>
-                            <th>İl</th>
-                            <th>İlçe</th>
-                            <th>M. Şekli</th>
-                            <th>Cinsi</th>
-                            <th>K. Şekli</th>
-                            <th>"Bagış Yılı"</th>
-                            <th>Bağış Tarihi</th>
-                            <th>Taşınmaz Kartı</th>
-                            <th>Resimler</th>
-                            <th>Düzenle</th>
-                            <th>Emlak Beyan Değeri</th>
-                            <th>Tahmini Rayiç Değeri</th>
-                            <th>Ada No</th>
-                            <th>Pafta No</th>
-                            <th>ParselNo</th>
-                            <th>Yüz Ölçümü</th>
-                            <th>Arsa Payı</th>
-                            <th>Vakıf Hissesi</th>
-                            <th>Tapu Taşınmaz No</th>
-                        </tr>
-                    </tfoot>
                     <tbody></tbody>
                     
                 </table>
