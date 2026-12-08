@@ -69,6 +69,7 @@
                             <th>Cinsi</th>
                             <th>K. Şekli</th>
                             <th>"Bagış Yılı"</th>
+                            <th>Bağış Tarihi</th>
                             <th>Taşınmaz Kartı</th>
                             <th>Resimler</th>
                             <th>Düzenle</th>
