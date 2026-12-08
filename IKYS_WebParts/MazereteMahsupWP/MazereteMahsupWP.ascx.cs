@@ -16,6 +16,8 @@ namespace IKYS_WebParts.MazereteMahsupWP
     [ToolboxItemAttribute(false)]
     public partial class MazereteMahsupWP : WebPart
     {
+        private const string EksikBaslangicTarihiUyarisi = "Başlangıç tarihi eksik olduğu için izin dönemi oluşturulamadı. Mahsup yapılamaz.";
+
         private PortalLogContext LoggingContext { get { return PortalLogContext.FromCurrentRequest("IKYS", "MazereteMahsupWP"); } }
         private void ReportError(string operation, Exception error)
         {
@@ -211,7 +213,11 @@ namespace IKYS_WebParts.MazereteMahsupWP
                 }
                 if (ucretli == null)
                     ucretli = service.CreateForPersonel(personel, ProjeConstants.IZINTIPI_UCRETLI_INT, today, CurrentUserName, transaction, context);
-                if (ucretli == null) throw new InvalidOperationException("Ücretli izin dönemi oluşturulamadı.");
+                if (ucretli == null)
+                {
+                    Messages.Error(EksikBaslangicTarihiUyarisi);
+                    return false;
+                }
 
                 IzinHareket hareket = new IzinHareket();
                 hareket.BaslangicTarihi = ucretli.BaslangicTarihi;
@@ -267,7 +273,7 @@ namespace IKYS_WebParts.MazereteMahsupWP
                 throw new InvalidOperationException("Mahsup kaydı oluşturulamadı.");
         }
 
-        private void DonemleriHazirla(int personelId, DateTime tarih, out IzinDonem ucretli, out IzinDonem mazeret)
+        private bool TryDonemleriHazirla(int personelId, DateTime tarih, out IzinDonem ucretli, out IzinDonem mazeret)
         {
             PortalLogContext context = LoggingContext;
             using (SqlTransactionContext transaction = new SqlTransactionContext())
@@ -279,11 +285,13 @@ namespace IKYS_WebParts.MazereteMahsupWP
                 mazeret = service.GetByIzinTarihi(personel.Id, ProjeConstants.IZINTIPI_MAZERET_INT, tarih, transaction, context);
                 if (ucretli == null)
                     ucretli = service.CreateForPersonel(personel, ProjeConstants.IZINTIPI_UCRETLI_INT, tarih, CurrentUserName, transaction, context);
+                if (ucretli == null) return false;
                 if (mazeret == null)
                     mazeret = service.CreateForPersonel(personel, ProjeConstants.IZINTIPI_MAZERET_INT, tarih, CurrentUserName, transaction, context);
-                if (ucretli == null || mazeret == null)
-                    throw new InvalidOperationException("Personelin izin dönemleri hazırlanamadı.");
+                if (mazeret == null) return false;
+
                 transaction.Complete();
+                return true;
             }
         }
 
@@ -331,7 +339,18 @@ namespace IKYS_WebParts.MazereteMahsupWP
                 row.Controls.Add(adiSoyadiCell);
                 IzinDonem ucretliIzinDonemi;
                 IzinDonem mazeretIzinDonemi;
-                DonemleriHazirla(personelId, DateTime.Now, out ucretliIzinDonemi, out mazeretIzinDonemi);
+                if (!TryDonemleriHazirla(personelId, DateTime.Now, out ucretliIzinDonemi, out mazeretIzinDonemi))
+                {
+                    row.Cells.Add(new TableCell
+                    {
+                        Text = EksikBaslangicTarihiUyarisi,
+                        ColumnSpan = isForExcel ? 5 : 7,
+                        CssClass = "text-danger"
+                    });
+                    IzinTable.Rows.Add(row);
+                    continue;
+                }
+
                 string ucretliIzinDonemiStr = string.Empty;
                 string izinHakki = string.Empty;
                 string kullanilanIzin = string.Empty;
