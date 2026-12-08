@@ -69,7 +69,7 @@ namespace DAO.Repositories.TBYS
             string regionFilter = bolgeId == allRegion || bolgeId == headquarters ? string.Empty : " AND E.Id=@BolgeId ";
             SqlQuery query = new SqlQuery(@"
                 SELECT ROW_NUMBER() OVER(ORDER BY T.Id) AS Sirano, T.Id, T.Id TasinmazId, D.IlceAdi +'/'+C.IlAdi IliIlcesi,E.KisaAdi Bolge,
-                    T.*,
+                    T.*, A.BagisTarihi AS BagisKayitTarihi,
                     B.Adi+' '+B.Soyadi Bagisci, B.Id BagisciId, B.Sag_vefat
                 FROM Tasinmaz_Table T
                     LEFT JOIN Bagis_Table A ON A.TasinmazId=T.Id

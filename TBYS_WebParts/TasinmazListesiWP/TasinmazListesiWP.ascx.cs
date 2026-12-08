@@ -249,8 +249,8 @@ namespace TBYS_WebParts.TasinmazListesiWP
         {
             string duzenleGorunsun = string.IsNullOrEmpty(AuthQS) || !AuthQS.Equals(ProjeConstants.TBYS_YETKILI_BIRIM) ||
                 (BolgeIdQS != ProjeConstants.HEPSI_INT && BolgeIdQS != ProjeConstants.BOLGE_GENELMUDURLUK_INT )
-                ? "{ targets:11, visible:false},"
-                : "{ targets:11, visible:true},";
+                ? "{ targets:12, visible:false},"
+                : "{ targets:12, visible:true},";
             string tableString = @"
 
                 $(document).ready(function () {
@@ -284,6 +284,9 @@ namespace TBYS_WebParts.TasinmazListesiWP
                             { data: 'Cinsi'},
                             { data: 'KullanimSekli'},
                             { data: 'BagisYili',},
+                            { data: 'BagisTarihi', type: 'string', render: function (data, type) {
+                                return type === 'sort' ? data.split('.').reverse().join('') : data;
+                            } },
                             { data: 'TasinmazKarti'},
                             { data: 'Resimler'},
                             { data: 'Duzenle' },
@@ -301,8 +304,8 @@ namespace TBYS_WebParts.TasinmazListesiWP
                         columnDefs:
                             [
                             " + duzenleGorunsun + @"
-                            { 'visible': false, targets: [13,14,15,16,17,18,19,20]},
-                            {  targets : [13,14],className: 'dt-body-right'},
+                            { 'visible': false, targets: [14,15,16,17,18,19,20,21]},
+                            {  targets : [14,15],className: 'dt-body-right'},
                             { width: '15%', targets: 2 },
                             { width: '20%', targets: 3 }
                             ],
@@ -455,6 +458,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
                 }
                 tasinmazListesiListItem.Bagisci = bagisci;
                 tasinmazListesiListItem.BagisYili = bagisYili.Trim();
+                tasinmazListesiListItem.BagisTarihi = row["BagisKayitTarihi"].ConvertToDatetimeEmptyIfNull();
 
                 tasinmazListesiListItem.TasinmazKarti = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZ_KARTI + "?SenderApp=TL&TasinmazId=" + tasinmazId + " class='btn btn-outline-info'>Tasinmaz Karti</a>";
                 tasinmazListesiListItem.Resimler = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZ_RESIMLER + "?TasinmazId=" + tasinmazId + " class='btn btn-outline-info'>Resimler/Belgeler</a>";
@@ -713,6 +717,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
             public string Adres { get; set; }
             public string Bagisci { get; set; }
             public string BagisYili { get; set; }
+            public string BagisTarihi { get; set; }
             public string TasinmazKarti { get; set; }
             public string Resimler { get; set; }
             public string Duzenle { get; set; }
