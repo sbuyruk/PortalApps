@@ -31,7 +31,13 @@ namespace DAO.Repositories.TBYS
         public DataTable SelectAllCountBagisAdediByBolge(int bolgeId, int allRegion, int headquarters)
         {
             string filter = bolgeId == allRegion || bolgeId == headquarters ? string.Empty : " WHERE E.Id=@BolgeId ";
-            SqlQuery q = new SqlQuery(@"SELECT A.Id TasinmazBagisciId,A.Adi,A.Soyadi,A.Sag_vefat,A.Adi+' '+A.Soyadi AdiSoyadi,COUNT(B.Id) ToplamBagisAdedi,C.IlAdi,D.IlceAdi,D.IlceAdi+'-'+C.IlAdi IlIlce,E.KisaAdi Bolge,E.Id BagisciBolgeId FROM TasinmazBagisci_Table A LEFT JOIN Bagis_Table B ON B.BagisciId=A.Id AND B.Envanterde=1 LEFT JOIN Il_Table C ON C.Id=A.IlId LEFT JOIN Ilce_Table D ON D.Id=A.IlceId LEFT JOIN Bolge_Table E ON E.Id=C.BolgeId LEFT JOIN Tasinmaz_Table F ON F.Id=B.TasinmazId AND F.EnvanterdeMi=1 " + filter + @" GROUP BY A.Id,A.Adi,A.Soyadi,A.Sag_vefat,C.IlAdi,D.IlceAdi,E.KisaAdi,E.Id ORDER BY A.Adi,A.Soyadi");
+            SqlQuery q = new SqlQuery(@"SELECT A.Id TasinmazBagisciId,A.Adi,A.Soyadi,A.Sag_vefat,A.Adi+' '+A.Soyadi AdiSoyadi,COUNT(B.Id) ToplamBagisAdedi,C.IlAdi,D.IlceAdi,D.IlceAdi+'-'+C.IlAdi IlIlce,E.KisaAdi Bolge,E.Id BagisciBolgeId,
+                CAST(CASE WHEN EXISTS (SELECT 1 FROM TasinmazTaahhut_Table T WHERE T.BagisciId=A.Id) THEN 1 ELSE 0 END AS bit) AS TaahhutVar
+                FROM TasinmazBagisci_Table A
+                LEFT JOIN Bagis_Table B ON B.BagisciId=A.Id AND B.Envanterde=1
+                LEFT JOIN Il_Table C ON C.Id=A.IlId
+                LEFT JOIN Ilce_Table D ON D.Id=A.IlceId
+                LEFT JOIN Bolge_Table E ON E.Id=C.BolgeId " + filter + @" GROUP BY A.Id,A.Adi,A.Soyadi,A.Sag_vefat,C.IlAdi,D.IlceAdi,E.KisaAdi,E.Id ORDER BY A.Adi,A.Soyadi");
             if (!string.IsNullOrEmpty(filter)) q.AddParameter("@BolgeId", bolgeId);
             return db.SelectFromDb(q, "");
         }
