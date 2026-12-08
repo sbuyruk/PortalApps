@@ -158,12 +158,19 @@ namespace DAO.Repositories.TBYS
         }
         public DataTable SelectAllInventoryReport()
         {
+            return SelectAllInventoryReport(includeDonationAndRegistryDates: false);
+        }
+        public DataTable SelectAllInventoryReport(bool includeDonationAndRegistryDates)
+        {
+            string dateColumns = includeDonationAndRegistryDates
+                ? "CONVERT(char(10), NULLIF(A.BagisTarihi, '19000101'), 104) AS BagisTarihi, CONVERT(char(10), T.TapuKayitTarihi, 104) AS [Tapu Kaydı Tarihi],"
+                : string.Empty;
             return db.SelectFromDb(new SqlQuery(@"
                 SELECT ROW_NUMBER() OVER(ORDER BY T.Id) AS Sirano,E.KisaAdi AS SorumluBolge,B.Adi+' '+B.Soyadi AS Bagisci,B.Sag_vefat,
                     T.Adres,D.IlceAdi AS Ilcesi,C.IlAdi AS Ili,T.Mahalle,T.Koy,T.Cadde,T.Sokak,T.Mevki,T.Giris,T.Blok,
                     T.AdaNo,T.ParselNo,T.PaftaNo,T.Yuzolcumu,T.ArsaPayi,T.VakifHissesi,T.YevmiyeNo,T.CiltNo,T.SahifeNo,
                     T.KullanimSekli,T.AnaTasinmazNitelik,T.BBNitelik,T.TapuTasinmazNo,T.Cinsi,T.MulkiyetSekli,T.KirayaUygunluk,T.KiraDurumu,
-                    T.EdinmeSekli,T.BagisYili,T.Nitelik,T.BulunduguKat,T.BagimsizBolumNo,T.TamHisse,T.HisseMiktariPay,T.HisseMiktariPayda,
+                    T.EdinmeSekli,T.BagisYili," + dateColumns + @"T.Nitelik,T.BulunduguKat,T.BagimsizBolumNo,T.TamHisse,T.HisseMiktariPay,T.HisseMiktariPayda,
                     T.ToplamKatSayisi,T.InsaYili,T.Metrekare,T.ToplamMetrekare,T.ProjeM2,T.ZeminTipi,T.ZeminHisse,T.BBBrutAlan,T.BBNetAlan,T.EnvantereGirisTarihi,
                     IIF(T.KatMulkiyeti=1,'Kat Mülkiyeti Var','Kat Mülkiyeti Yok') KatMulkiyeti,
                     IIF(T.KatIrtifaki=1,'Kat Irtifaki Var','Kat Irtifaki Yok') KatIrtifaki,

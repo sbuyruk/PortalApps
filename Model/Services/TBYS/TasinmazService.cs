@@ -99,6 +99,7 @@ namespace Model.Services.TBYS
         public string GetOutOfInventoryListAsJson() { return new Tasinmaz().ToJSON(repository.SelectOutOfInventoryList(false)); }
         public DataTable GetOutOfInventoryList() { return repository.SelectOutOfInventoryList(true); }
         public DataTable GetAllInventoryReport() { return repository.SelectAllInventoryReport(); }
+        public DataTable GetInventoryListExcelReport() { return repository.SelectAllInventoryReport(includeDonationAndRegistryDates: true); }
         public DataTable GetAllOutOfInventoryReport() { return repository.SelectAllOutOfInventoryReport(); }
         public DataTable GetSalesList() { return repository.SelectSalesList(); }
 
