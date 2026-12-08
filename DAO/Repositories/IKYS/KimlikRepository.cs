@@ -54,6 +54,13 @@ namespace DAO.Repositories.IKYS
         public DataTable SelectByTcKimlikNo(string kimlikNo) { SqlQuery q = new SqlQuery("SELECT * FROM Kimlik_Table WHERE TCKimlikNo=@TCKimlikNo ORDER BY Id"); q.AddParameter("@TCKimlikNo", kimlikNo); return db.SelectFromDb(q, ""); }
         public DataTable SelectByTcKimlikNo(string kimlikNo, PortalLogContext context)
         { SqlQuery q = new SqlQuery("SELECT * FROM Kimlik_Table WHERE TCKimlikNo=@TCKimlikNo ORDER BY Id"); q.AddParameter("@TCKimlikNo", kimlikNo); return PortalSqlReadExecutor.Select(q, context, "Kimlik.SelectByTcKimlikNo"); }
+        public DataTable SelectByTcKimlikNo(string kimlikNo, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            if (transaction == null) throw new ArgumentNullException("transaction");
+            var query = new SqlQuery("SELECT * FROM Kimlik_Table WITH (UPDLOCK,HOLDLOCK) WHERE TCKimlikNo=@TCKimlikNo ORDER BY Id");
+            query.AddParameter("@TCKimlikNo", kimlikNo);
+            return PortalSqlReadExecutor.Select(query, context, "Kimlik.SelectByTcKimlikNo", transaction);
+        }
         public DataTable SelectAllFromKimlik() { return db.SelectFromDb(new SqlQuery("SELECT * FROM KIMLIK_BILGILERI"), ""); }
 
         public DataTable SelectById(int id, PortalLogContext context)

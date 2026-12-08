@@ -49,16 +49,19 @@ namespace Model.Services.IKYS
 
         public Personel GetByUserName(string userName)
         {
+            if (string.IsNullOrWhiteSpace(userName)) return null;
             return MapSingle(repository.SelectByUserName(userName));
         }
         public Personel GetByUserName(string userName, PortalLogContext context)
         {
+            if (string.IsNullOrWhiteSpace(userName)) return null;
             return MapSingle(repository.SelectByUserName(userName, context));
         }
         public Personel GetByUserName(string userName, SqlTransactionContext transaction, PortalLogContext context)
         {
             if (transaction == null) throw new ArgumentNullException("transaction");
             if (context == null) throw new ArgumentNullException("context");
+            if (string.IsNullOrWhiteSpace(userName)) return null;
             return MapSingle(repository.SelectByUserName(userName, transaction, context));
         }
         public bool TryRecordWebPartOpened(PortalLogContext context) { return new PortalLogRepository().TryRecordWebPartOpened(context); }
@@ -111,12 +114,30 @@ namespace Model.Services.IKYS
         }
         public bool Update(Personel item, SqlTransactionContext transaction, PortalLogContext context)
         {
+            return Update(item, transaction, context, false);
+        }
+
+        internal bool UpdateMatchedAccount(Personel item, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            return Update(item, transaction, context, true);
+        }
+
+        private bool Update(Personel item, SqlTransactionContext transaction, PortalLogContext context, bool matching)
+        {
             if (transaction == null) throw new ArgumentNullException("transaction");
             if (context == null) throw new ArgumentNullException("context");
             if (item == null || item.Id <= 0) return false;
             Personel old = MapSingle(repository.SelectById(item.Id, transaction, context));
+            if (old == null) return false;
+            if (!matching && !string.Equals(old.KullaniciAdi, item.KullaniciAdi, StringComparison.Ordinal))
+            {
+                // The former-personnel form also saves this entity. Only matching owns a managed login.
+                if (PersonelAdRepository.IsManaged(item.Id, transaction)) return false;
+                var owner = GetByUserName(item.KullaniciAdi, transaction, context);
+                if (owner != null && owner.Id != item.Id) return false;
+            }
             item.DegistirmeTarihi = DateTime.Now; item.Degistiren = UtilityHelper.GetCurrentUserName();
-            if (old == null || !repository.Update(item, transaction, context)) return false;
+            if (!repository.Update(item, transaction, context)) return false;
             int auditId = new PortalLogRepository().RecordAudit(context, "UPDATE", "Personel", item.Id.ToString(CultureInfo.InvariantCulture), transaction);
             RecordChanges(old, item, auditId, transaction);
             return true;

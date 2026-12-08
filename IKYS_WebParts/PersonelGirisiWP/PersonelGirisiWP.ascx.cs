@@ -3,6 +3,7 @@ using Model.IKYS;
 using Model.Ortak;
 using Model.Services.IKYS;
 using DAO.Ortak;
+using DAO.Repositories.IKYS;
 using Model.Services.Ortak;
 using System;
 using System.Collections.Generic;
@@ -324,10 +325,6 @@ namespace IKYS_WebParts.PersonelGirisiWP
         }
         private void OpenPersonelDuzenle()
         {
-            // Name-based username suggestions are only needed when creating personnel.
-            // Avoid a blur-triggered postback consuming the first save click while editing.
-            AdiTxt.AutoPostBack = false;
-            SoyadiTxt.AutoPostBack = false;
             SaveBtn.Visible = false;
             PersonelListesiBtn.Visible = true;
             PersonelIdLbl.Visible = true;
@@ -349,6 +346,7 @@ namespace IKYS_WebParts.PersonelGirisiWP
             }
             FillPersonel2Form(personel);
             PersonelTipiAyarlari(true);
+            ShowAdStatus(personel.Id);
 
         }
         private void FillPersonel2Form(Personel personel)
@@ -583,6 +581,7 @@ namespace IKYS_WebParts.PersonelGirisiWP
             CepTelefonuTxt.Text = iletsimBilgileri.CepTelefonu;
             CepTelefonu2Txt.Text = iletsimBilgileri.CepTelefonu2;
             InternetEPostaTxt.Text = iletsimBilgileri.InternetEPosta;
+            ViewState["DisplayedInternetEmail"] = InternetEPostaTxt.Text;
             OzelEPostaTxt.Text = iletsimBilgileri.OzelEPosta;
             PlakaTxt.Text = iletsimBilgileri.Plaka;
         }
@@ -1634,7 +1633,10 @@ namespace IKYS_WebParts.PersonelGirisiWP
                 }
                 if (updated) NotifyInformationSystems(personel, notificationSubject);
                 if (updated)
+                {
+                    ViewState["DisplayedInternetEmail"] = InternetEPostaTxt.Text;
                     Messages.Success("İletişim bilgileri güncellendi.");
+                }
                 else
                     Messages.Error("İletişim bilgileri güncellenemedi.");
             });
@@ -1659,7 +1661,7 @@ namespace IKYS_WebParts.PersonelGirisiWP
             personel.Adi = AdiTxt.Text;
             personel.Soyadi = SoyadiTxt.Text;
             personel.SicilNo = SicilNoTxt.Text.ConvertToInt();
-            personel.KullaniciAdi = KullaniciAdiTxt.Text;
+            personel.KullaniciAdi = string.Empty;
             personel.Asker_sivil = AskerSivilDDL.SelectedValue.ConvertToInt();
             personel.Tahsili = TahsiliDDL.SelectedValue.ConvertToInt();
             personel.Tipi = PersonelTipiDDL.SelectedItem.Value.ConvertToInt();
@@ -1677,7 +1679,12 @@ namespace IKYS_WebParts.PersonelGirisiWP
             personel.Adi = AdiTxt.Text;
             personel.Soyadi = SoyadiTxt.Text;
             personel.SicilNo = SicilNoTxt.Text.ConvertToInt();
-            personel.KullaniciAdi = KullaniciAdiTxt.Text;
+            if (!KullaniciAdiTxt.ReadOnly)
+            {
+                string name = KullaniciAdiTxt.Text.Trim();
+                if (name.Length == 0) { Messages.Error("Kullanıcı adı boş bırakılamaz."); return false; }
+                personel.KullaniciAdi = name;
+            }
             personel.Asker_sivil = AskerSivilDDL.SelectedValue.ConvertToInt();
             personel.Tahsili = TahsiliDDL.SelectedValue.ConvertToInt();
             personel.Tipi = PersonelTipiDDL.SelectedItem.Value.ConvertToInt();
@@ -1873,6 +1880,9 @@ namespace IKYS_WebParts.PersonelGirisiWP
             item.EvTelefonu = EvTelefonuTxt.Text;
             item.Ili = IkametIliDDL.SelectedItem.Value;
             item.Ilcesi = IkametIlcesiDDL.SelectedItem.Value.ConvertToInt();
+            // An older open form must not erase an AD address when saving an unrelated contact field.
+            if (string.Equals(InternetEPostaTxt.Text, ViewState["DisplayedInternetEmail"] as string, StringComparison.Ordinal))
+                InternetEPostaTxt.Text = oldEmail;
             item.InternetEPosta = InternetEPostaTxt.Text;
             item.OzelEPosta = OzelEPostaTxt.Text;
             item.PersonelId = personel.Id;
@@ -1912,41 +1922,29 @@ namespace IKYS_WebParts.PersonelGirisiWP
             try
             {
                 if (!KadroHariciKurumGecerliMi(PersonelTipiDDL.SelectedValue.ConvertToInt())) return;
-                //Girilen TC numarasi kayitli mi kontrol et
-                Kimlik kimlik = new Kimlik();
-                string kimlikNo = TCKimlikNoTxt.Text;
-                //kimlikNo = string.IsNullOrEmpty(kimlikNo) ? "" : kimlikNo.Trim();
-
+                string kimlikNo = TCKimlikNoTxt.Text.Trim();
                 PortalLogContext context = LoggingContext;
-                kimlik = new KimlikService().GetByTcKimlikNo(kimlikNo, context);
-                if (kimlik == null)//Kayitli degilse
+                Personel personel;
+                IsBilgileri isb;
+                using (var transaction = new SqlTransactionContext())
                 {
-                    Personel personel;
-                    IsBilgileri isb;
-                    using (SqlTransactionContext transaction = new SqlTransactionContext())
+                    if (new KimlikService().GetByTcKimlikNo(kimlikNo, transaction, context) != null)
                     {
-                        personel = PersonelSave(transaction, context);
-                        kimlik = KimlikSave(personel, kimlikNo, transaction, context);
-                        isb = IsBilgileriSave(personel, transaction, context);
-                        IletisimBilgileriSave(personel, transaction, context);
-                        transaction.Complete();
+                        Messages.Error("Bu T.C. kimlik numarasıyla kayıtlı bir personel var.");
+                        return;
                     }
-
-                    NotifyInformationSystems(personel, "Yeni personel girişi");
-
-                    //Aile, Egitim, Kurs,IsTecrube   tablolari ayrica save edilecek
-
-                    //hataya düsmediyse kayit tamam
-                    //Per düzenleme olarak tekrar aç, açinca mesaj ver
-                    SenderAppQS = isb.CalismaDurumu == ProjeConstants.PER_AYRILDI_INT ? "EPL" : SenderAppQS;
-                    RedirectToPage(ProjeConstants.PAGE_PERSONEL_EDIT + "?Mesaj=true&PersonelId=" + personel.Id + "&DestinationApp=PerD&SenderApp=" + SenderAppQS);
-
+                    personel = PersonelSave(transaction, context);
+                    KimlikSave(personel, kimlikNo, transaction, context);
+                    isb = IsBilgileriSave(personel, transaction, context);
+                    IletisimBilgileriSave(personel, transaction, context);
+                    PersonelAdRepository.Start(personel.Id, transaction);
+                    transaction.Complete();
                 }
-                else
-                {
-                    Messages.Error(kimlikNo + " TCNumarasi zaten kayitli");
-                }
-
+                try { PersonelAdService.SendPendingMail(personel.Id, false, context); }
+                catch (System.Threading.ThreadAbortException) { throw; }
+                catch (Exception error) { PortalTechnicalLog.WriteError(context, "PersonelAd.ItMail", error); }
+                SenderAppQS = isb.CalismaDurumu == ProjeConstants.PER_AYRILDI_INT ? "EPL" : SenderAppQS;
+                RedirectToPage(ProjeConstants.PAGE_PERSONEL_EDIT + "?Mesaj=true&PersonelId=" + personel.Id + "&DestinationApp=PerD&SenderApp=" + SenderAppQS);
             }
             catch (System.Threading.ThreadAbortException) { throw; }
             catch (Exception ex)
@@ -2052,6 +2050,11 @@ namespace IKYS_WebParts.PersonelGirisiWP
                 personel = new PersonelService().GetById(PersonelIdQS.ConvertToInt(), LoggingContext);
                 if (personel != null)
                 {
+                    if (string.IsNullOrWhiteSpace(personel.KullaniciAdi) && PersonelAdRepository.Read(personel.Id, LoggingContext) != null)
+                    {
+                        Messages.Warning("Fotoğraf, AD hesabı eşleştirildikten sonra kullanıcı adıyla kaydedilebilir.");
+                        return;
+                    }
                     string fotostr = string.IsNullOrEmpty(personel.KullaniciAdi) ? personel.Adi.ReplaceTrChars().Substring(0, 1) + personel.Soyadi.ReplaceTrChars() : personel.KullaniciAdi.ReplaceTrChars();
                     saveImageFiles2SP(fotostr);
                 }
@@ -2160,52 +2163,92 @@ namespace IKYS_WebParts.PersonelGirisiWP
             }
 
         }
-        protected void AdiTxt_TextChanged(object sender, EventArgs e)
+        private void ShowAdStatus(int id)
         {
-            if (String.IsNullOrEmpty(DestinationAppQS) || String.Equals(DestinationAppQS, ""))
+            AdHesapDDL.Visible = AdEsleBtn.Visible = ItBildirBtn.Visible = false;
+            AdHesapDDL.Items.Clear();
+            var context = LoggingContext;
+            DataRow row = PersonelAdRepository.Read(id, context);
+            KullaniciAdiTxt.ReadOnly = row != null;
+            AdDurumuLbl.Visible = row != null;
+            if (row == null) return;
+            KullaniciAdiTxt.Text = Convert.ToString(row["KullaniciAdi"]);
+            bool hasLogin = !string.IsNullOrWhiteSpace(KullaniciAdiTxt.Text);
+            xFileUpload.Enabled = ResmiKaydetBtn.Enabled = hasLogin;
+            if (!hasLogin)
             {
-                if (!string.IsNullOrEmpty(AdiTxt.Text) && !string.IsNullOrEmpty(SoyadiTxt.Text))
-                {
-                    string adiRaw = AdiTxt.Text.Trim();
-                    string adiInitials = string.Empty;
-                    string[] parts = adiRaw.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                    foreach (string part in parts)
-                    {
-                        string cleaned = UtilityHelper.ReplaceTurkishChars(part).Trim();
-                        if (!string.IsNullOrEmpty(cleaned))
-                            adiInitials += cleaned.Substring(0, 1).ToLower();
-                    }
-
-                    string soyadi = UtilityHelper.ReplaceTurkishChars(SoyadiTxt.Text.Trim().ToLower());
-                    string kullanici = (adiInitials.Length > 0 ? adiInitials : "") + soyadi;
-                    KullaniciAdiTxt.Text = kullanici;
-                    InternetEPostaTxt.Text = kullanici + "@tskgv.org.tr";
-                }
+                DisplayImage.ImageUrl = "../PersonelResimleri/_t/personel_jpg.jpg";
+                ResmiKaydetBtn.ToolTip = "Fotoğraf, AD hesabı eşleştirildikten sonra kullanıcı adıyla kaydedilebilir.";
             }
+            var state = (AdHesapDurumu)(byte)row["AdHesapDurumu"];
+            if (state == AdHesapDurumu.Eslestirildi)
+            {
+                AdDurumuLbl.Text = "AD hesabı eşleştirildi.";
+                DisplayImage.ImageUrl = "../" + ProjeConstants.RESIMLER_PERSONEL + "/" +
+                    Uri.EscapeDataString(KullaniciAdiTxt.Text.ReplaceTrChars()) + ".jpg";
+                ResmiKaydetBtn.ToolTip = string.Empty;
+                return;
+            }
+            if (state == AdHesapDurumu.ItBildirimiBekleniyor || state == AdHesapDurumu.ItOnayiBekleniyor)
+            {
+                bool notified = state == AdHesapDurumu.ItOnayiBekleniyor;
+                AdDurumuLbl.Text = notified ? "Bilgi Sistemlerine bildirim gönderildi. AD hesabının açılması bekleniyor."
+                    : "Personel kaydedildi. Bilgi Sistemleri bildirimi gönderilmeyi bekliyor.";
+                ItBildirBtn.Visible = !notified && PersonelAdService.IsAuthorized(true, context);
+                return;
+            }
+            AdDurumuLbl.Text = "Bilgi Sistemleri hesap açılışını onayladı. IKYS eşleştirmesi bekleniyor.";
+            if (!PersonelAdService.IsAuthorized(true, context)) return;
+            var accounts = PersonelAdService.Available(context);
+            if (accounts.Count == 0)
+            {
+                AdDurumuLbl.Text = "Eşleştirilebilecek etkin AD hesabı bulunamadı. Listeyi yenilemek için sayfayı yeniden açın.";
+                return;
+            }
+            AdHesapDDL.Items.Add(new ListItem("AD hesabı seçiniz", ""));
+            foreach (var account in accounts)
+                AdHesapDDL.Items.Add(new ListItem(account.Label, account.UserName));
+            AdHesapDDL.Visible = AdEsleBtn.Visible = true;
         }
-        protected void SoyadiTxt_TextChanged(object sender, EventArgs e)
+
+        protected void ItBildirBtn_Click(object sender, EventArgs e)
         {
-            if (String.IsNullOrEmpty(DestinationAppQS) || String.Equals(DestinationAppQS, ""))
+            ExecutePersonelAction("PersonelAd.ItMail", () =>
             {
-                if (!string.IsNullOrEmpty(AdiTxt.Text) && !string.IsNullOrEmpty(SoyadiTxt.Text))
+                var context = LoggingContext;
+                if (!Microsoft.SharePoint.Utilities.SPUtility.ValidateFormDigest() || !PersonelAdService.IsAuthorized(true, context))
                 {
-                    string adiRaw = AdiTxt.Text.Trim();
-                    string adiInitials = string.Empty;
-                    string[] parts = adiRaw.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                    foreach (string part in parts)
-                    {
-                        string cleaned = UtilityHelper.ReplaceTurkishChars(part).Trim();
-                        if (!string.IsNullOrEmpty(cleaned))
-                            adiInitials += cleaned.Substring(0, 1).ToLower();
-                    }
-
-                    string soyadi = UtilityHelper.ReplaceTurkishChars(SoyadiTxt.Text.Trim()).ToLower();
-                    string kullanici = (adiInitials.Length > 0 ? adiInitials : "") + soyadi;
-                    KullaniciAdiTxt.Text = kullanici;
-                    InternetEPostaTxt.Text = kullanici + "@tskgv.org.tr";
+                    Messages.Error("Bildirim gönderme yetkisi doğrulanamadı.");
+                    return;
                 }
-            }
+                int id = PersonelIdQS.ConvertToInt();
+                PersonelAdService.SendPendingMail(id, false, context);
+                ShowAdStatus(id);
+            });
+        }
 
+        protected void AdEsleBtn_Click(object sender, EventArgs e)
+        {
+            ExecutePersonelAction("PersonelAd.Match", () =>
+            {
+                string selected = AdHesapDDL.SelectedValue;
+                if (string.IsNullOrWhiteSpace(selected))
+                {
+                    Messages.Warning("Eşleştirmek için bir AD hesabı seçiniz.");
+                    return;
+                }
+                int id = PersonelIdQS.ConvertToInt();
+                if (Microsoft.SharePoint.Utilities.SPUtility.ValidateFormDigest() &&
+                    PersonelAdService.Match(id, selected, LoggingContext))
+                {
+                    var contact = new IletisimBilgileriService().GetByPersonelId(id, LoggingContext);
+                    InternetEPostaTxt.Text = contact == null ? string.Empty : contact.InternetEPosta;
+                    ViewState["DisplayedInternetEmail"] = InternetEPostaTxt.Text;
+                    Messages.Success("AD hesabı personelle eşleştirildi.");
+                }
+                else Messages.Warning("Eşleştirme yapılamadı. Yetkinizi ve seçilen hesabın durumunu kontrol edin.");
+                ShowAdStatus(id);
+            });
         }
 
         protected void BirimDDL_SelectedIndexChanged(object sender, EventArgs e)
