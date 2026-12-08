@@ -24,7 +24,7 @@
         document.getElementById('<%= TasinmazEkleNowBtn.ClientID%>').click();
     }
 </script>
-<div class="container col-xl">
+<div class="container-fluid px-0">
     <asp:UpdatePanel ID="TableUpdatePanel" runat="server">
         <ContentTemplate>
             <div class="card shadow">
@@ -37,8 +37,8 @@
                     </h3>
                 </div>
                 <div class="card-body">
-                    <div class="table">
-                        <asp:Table ID="BagisTasinmazLarTable" runat="server" class="table">
+                    <div class="table-responsive">
+                        <asp:Table ID="BagisTasinmazLarTable" runat="server" CssClass="table w-100" style="min-width: 75rem;">
                         </asp:Table>
                     </div>
                 </div>
