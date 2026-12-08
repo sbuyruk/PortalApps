@@ -216,8 +216,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
         }
         private DataTable GetDataListDT()
         {
-            Tasinmaz tasinmaz = new Tasinmaz();
-            DataTable dataTable = new TasinmazService(LoggingContext).SelectAllReturnDataTable();
+            DataTable dataTable = new TasinmazService(LoggingContext).GetInventoryListExcelReport();
             SatisPlaniKolonunuDisplayAdinaCevir(dataTable);
             return dataTable;
         }
