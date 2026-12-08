@@ -245,7 +245,7 @@ namespace TBYS_WebParts.TasinmazBagisciKartiWP
             TableHeaderRow headerRow = new TableHeaderRow();
             headerRow.CssClass = "table-dark";
             TableHeaderCell TabloBaslikCell = new TableHeaderCell();
-            TabloBaslikCell.ColumnSpan = 4;
+            TabloBaslikCell.ColumnSpan = 5;
             TabloBaslikCell.Text = "Bağışlanan Taşınmazlar";
             headerRow.Controls.Add(TabloBaslikCell);
             TableHeaderRow headerRow1 = new TableHeaderRow();
@@ -269,6 +269,7 @@ namespace TBYS_WebParts.TasinmazBagisciKartiWP
             kullanimCell.Text = "Mülkiyet Şekli/Kira Durumu";
 
             //headerRow1.Controls.Add(siranoCell);
+            headerRow1.Controls.Add(new TableHeaderCell { Text = "Bağış Tarihi" });
             headerRow1.Controls.Add(cinsiCell);
             headerRow1.Controls.Add(iliCell);
             headerRow1.Controls.Add(adresCell);
@@ -318,6 +319,12 @@ namespace TBYS_WebParts.TasinmazBagisciKartiWP
                     //SiraNoCell.Text = sira;
                     //row.Controls.Add(SiraNoCell);
 
+                    row.Controls.Add(new TableCell
+                    {
+                        Text = dataRow["BagisTarihi"].ConvertToDatetimeEmptyIfNull(),
+                        CssClass = satirCssClass
+                    });
+
                     TableCell CinsiCell = new TableCell();
                     CinsiCell.Text = cinsi + " / " +kullanimSekli;
                     CinsiCell.CssClass = satirCssClass;
@@ -350,7 +357,7 @@ namespace TBYS_WebParts.TasinmazBagisciKartiWP
                 TableFooterRow footerRow = new TableFooterRow();
                 footerRow.CssClass = "table-dark";
                 TableCell tahminiRayicCell = new TableCell();
-                tahminiRayicCell.ColumnSpan = 4;
+                tahminiRayicCell.ColumnSpan = 5;
             tahminiRayicCell.Text = "Tahmini Rayiç Bedelleri Toplamı : " + new BagisService(LoggingContext).GetSumTahminiRayicByBagisciId(bagisci.Id).ReturnZeroIfNull().ConvertToDecimal().ToString("N", culturInfo);
                 footerRow.Controls.Add(tahminiRayicCell);
                 TasinmazTable.Controls.Add(footerRow);

@@ -219,6 +219,7 @@ namespace TBYS_WebParts.BagisciBagislariWP
             silCell.Text = "Sil";
 
             th.Controls.Add(siranoCell);
+            th.Controls.Add(new TableHeaderCell { Text = "Bağış Tarihi" });
             th.Controls.Add(kullanimSekliCell);
             th.Controls.Add(cinsiCell);
             th.Controls.Add(iliCell);
@@ -275,6 +276,12 @@ namespace TBYS_WebParts.BagisciBagislariWP
                     SiraNoCell.Text = sira;
                     SiraNoCell.CssClass = satirCssClass;
                     row.Controls.Add(SiraNoCell);
+
+                    row.Controls.Add(new TableCell
+                    {
+                        Text = dataRow["BagisTarihi"].ConvertToDatetimeEmptyIfNull(),
+                        CssClass = satirCssClass
+                    });
 
                     TableCell KullanimSekliCell = new TableCell();
                     KullanimSekliCell.Text = kullanimSekli;

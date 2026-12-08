@@ -87,7 +87,7 @@ namespace DAO.Repositories.TBYS
                     A.Id TasinmazId,A.TahminiRayicDegeri,A.Cinsi,A.KullanimSekli,A.Adres,
                     A.MulkiyetSekli,A.KiraDurumu,A.EmlakBeyanDegeri,A.TahminiRayicDegeri" + envanterColumns + @",
                     B.Id BagisId,B.BagisYili,
-                    D.IlceAdi +'-'+C.IlAdi IlIlce
+                    D.IlceAdi +'-'+C.IlAdi IlIlce,B.BagisTarihi
                 FROM Bagis_Table B
                 INNER JOIN Tasinmaz_Table A ON A.Id=B.TasinmazId
                 LEFT JOIN Il_Table C ON C.IlAdi=A.Ili
