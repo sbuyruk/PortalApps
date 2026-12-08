@@ -224,9 +224,12 @@ namespace TBYS_WebParts.TasinmazBagisciListesiWP
         {
 
             DataTable dataTable = GetBagisciData();
-            List<string> bagisciBilgiFormuDosyalari = UtilityHelper.GetFileNameListFromSharePointLib(ProjeConstants.PATH_TBYS_URL, ProjeConstants.TBYSBELGELERI_LIB, ProjeConstants.DOSYA_BAGISBILGIVETALEP_FORMU, LoggingContext);
-            List<string> bagisciTaahhutFormuDosyalari = UtilityHelper.GetFileNameListFromSharePointLib(ProjeConstants.PATH_TBYS_URL, ProjeConstants.TBYSBELGELERI_LIB, ProjeConstants.DOSYA_TAAHHUT_FORMU, LoggingContext);
-            List<TasinmazBagisciListItem> list = new List<TasinmazBagisciListItem>();
+            var list = new List<TasinmazBagisciListItem>(dataTable.Rows.Count);
+            if (dataTable.Rows.Count == 0) return list;
+
+            var formDosyalari = new HashSet<string>(UtilityHelper.GetFileNameListFromSharePointLib(
+                ProjeConstants.PATH_TBYS_URL, ProjeConstants.TBYSBELGELERI_LIB, ".pdf", LoggingContext), StringComparer.Ordinal);
+            string belgelerUrl = UtilityHelper.TbysBelgelerURLGetir();
             foreach (DataRow row in dataTable.Rows)
             {
                 int tasinmazBagisciId = row["TasinmazBagisciId"].ReturnZeroIfNull().ConvertToInt();
@@ -251,10 +254,12 @@ namespace TBYS_WebParts.TasinmazBagisciListesiWP
 
                 tasinmazBagisciListItem.TasinmazBagisciKarti = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZBAGISCI_KARTI + "?SenderApp=TBL&BagisciId=" + tasinmazBagisciId + " class='btn btn-outline-info'>Bağışçı Kartı</a>";
 
-                tasinmazBagisciListItem.BagisciBilgiFormu = FormLinkiGetir(bagisciBilgiFormuDosyalari, ProjeConstants.DOSYA_BAGISBILGIVETALEP_FORMU,tasinmazBagisciId.ToString(), "Bağışçı Bilgi ve Talep Formu", "btn btn-outline-secondary");
-                tasinmazBagisciListItem.TaahhutFormu = FormLinkiGetir(bagisciTaahhutFormuDosyalari, ProjeConstants.DOSYA_TAAHHUT_FORMU,tasinmazBagisciId.ToString(), "Taahhüt Formu", "btn btn-outline-secondary");
+                tasinmazBagisciListItem.BagisciBilgiFormu = FormLinkiGetir(formDosyalari, belgelerUrl, ProjeConstants.DOSYA_BAGISBILGIVETALEP_FORMU,tasinmazBagisciId.ToString(), "Bağışçı Bilgi ve Talep Formu", "btn btn-outline-secondary");
+                tasinmazBagisciListItem.TaahhutFormu = FormLinkiGetir(formDosyalari, belgelerUrl, ProjeConstants.DOSYA_TAAHHUT_FORMU,tasinmazBagisciId.ToString(), "Taahhüt Formu", "btn btn-outline-secondary");
 
-                tasinmazBagisciListItem.Taahhutler = TaahhutModalGoster(tasinmazBagisciId);
+                tasinmazBagisciListItem.Taahhutler = (bool)row["TaahhutVar"]
+                    ? "<a href=# onclick=OpenModalTaahhut(" + tasinmazBagisciId + "); class='btn btn-outline-secondary'>Taahhütler</a>"
+                    : string.Empty;
 
                 if (isEditable)
                 {
@@ -354,14 +359,13 @@ namespace TBYS_WebParts.TasinmazBagisciListesiWP
             });";
             return tableString;
         }
-        private string FormLinkiGetir(List<string> list, string form,string tasinmazBagisciId, string linkText, string classString)
+        private string FormLinkiGetir(HashSet<string> formDosyalari, string belgelerUrl, string form, string tasinmazBagisciId, string linkText, string classString)
         {
             string belgePdfLink = string.Empty;
             string dosyaAdi = form + tasinmazBagisciId + ".pdf";
-            string dosyaUrl = UtilityHelper.TbysBelgelerURLGetir() + "/" + dosyaAdi;
-            bool dosyaVarMi = list.Contains(dosyaAdi);
-            if (dosyaVarMi)
+            if (formDosyalari.Contains(dosyaAdi))
             {
+                string dosyaUrl = belgelerUrl + "/" + dosyaAdi;
                 belgePdfLink = @"<a class='"+classString+"' data-fancybox data-type=pdf data-width=960 data-height=720 href=" + dosyaUrl + @">"+linkText+"</a>";
             }
             return belgePdfLink;
@@ -420,7 +424,9 @@ namespace TBYS_WebParts.TasinmazBagisciListesiWP
             GridView GridView1 = new GridView();
             GridView1.AllowPaging = false;
 
-            GridView1.DataSource = GetBagisciData();
+            DataTable bagiscilar = GetBagisciData();
+            bagiscilar.Columns.Remove("TaahhutVar");
+            GridView1.DataSource = bagiscilar;
             GridView1.DataBind();
 
             Page.Response.Clear();
@@ -479,18 +485,6 @@ namespace TBYS_WebParts.TasinmazBagisciListesiWP
             public bool Secildi { get; set; }
         }
         #region Modal
-        private string TaahhutModalGoster(int bagisciId)
-        {
-
-            string retval = string.Empty;
-            TasinmazTaahhut tt = new TasinmazTaahhut();
-            List<TasinmazTaahhut> ttlist = new Model.Services.TBYS.TasinmazTaahhutService(LoggingContext).GetByBagisciId(bagisciId);
-            if (ttlist.Count > 0)
-            {
-                retval = "<a href=# onclick=OpenModalTaahhut(" + bagisciId + "); class=\'btn btn-outline-secondary \'> Taahhütler</a>";
-            }
-            return retval;
-        }
         private void TaahhutTableHeaders()
         {
             TaahhutTable.Rows.Clear();
