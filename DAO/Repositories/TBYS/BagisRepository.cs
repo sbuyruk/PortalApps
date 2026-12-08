@@ -81,7 +81,9 @@ namespace DAO.Repositories.TBYS
             string inventoryFilter = includeSatisVsDahil
                 ? "AND (A.EnvanterdeMi=1 OR (A.EnvanterdeMi=0 AND A.EnvanterdenCikmaSebebi IN (" + sebepInClause + ")))"
                 : "AND A.EnvanterdeMi=1";
-            string envanterColumns = includeSatisVsDahil ? ",A.EnvanterdeMi,A.EnvanterdenCikmaSebebi" : string.Empty;
+            string envanterColumns = includeSatisVsDahil
+                ? ",A.EnvanterdeMi,A.EnvanterdenCikmaSebebi,A.YaklasikPiyasaDegeri,COALESCE(C.IlAdi+'-'+D.IlceAdi,C.IlAdi,D.IlceAdi) AS IlVeIlce"
+                : string.Empty;
             SqlQuery query = new SqlQuery(@"
                 SELECT ROW_NUMBER() OVER (ORDER BY A.Id,B.BagisTarihi) AS Sirano,
                     A.Id TasinmazId,A.TahminiRayicDegeri,A.Cinsi,A.KullanimSekli,A.Adres,

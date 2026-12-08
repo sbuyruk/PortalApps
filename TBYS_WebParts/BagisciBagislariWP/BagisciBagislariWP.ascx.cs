@@ -185,143 +185,47 @@ namespace TBYS_WebParts.BagisciBagislariWP
         }
         private void BagisTasinmazLarTableHeaders()
         {
-            BagisTasinmazLarTable.Rows.Clear();
-            TableHeaderRow th = new TableHeaderRow();
-
-            TableCell siranoCell = new TableCell();
-            siranoCell.Text = "Sıra no";
-
-            TableCell cinsiCell = new TableCell();
-            cinsiCell.Text = "Cinsi";
-
-            TableCell kullanimSekliCell = new TableCell();
-            kullanimSekliCell.Text = "Kullanım Şekli";
-
-            TableCell iliCell = new TableCell();
-            iliCell.Text = "İl-İlçe";
-
-            TableCell adresCell = new TableCell();
-            adresCell.Text = "Adres";
-
-            TableCell mulkiyetCell = new TableCell();
-            mulkiyetCell.Text = "Mülkiyet Şekli";
-
-            TableCell kullanimCell = new TableCell();
-            kullanimCell.Text = "Kira Durumu";
-
-            TableCell emlakBeyanDegeriCell = new TableCell();
-            emlakBeyanDegeriCell.Text = "Emlak Beyan Değeri";
-
-            TableCell tahminiRayicDegeriCell = new TableCell();
-            tahminiRayicDegeriCell.Text = "Tahmini Rayiç Değeri";
-
-            TableCell silCell = new TableCell();
-            silCell.Text = "Sil";
-
-            th.Controls.Add(siranoCell);
-            th.Controls.Add(new TableHeaderCell { Text = "Bağış Tarihi" });
-            th.Controls.Add(kullanimSekliCell);
-            th.Controls.Add(cinsiCell);
-            th.Controls.Add(iliCell);
-            th.Controls.Add(adresCell);
-            th.Controls.Add(mulkiyetCell);
-            th.Controls.Add(kullanimCell);
-            th.Controls.Add(emlakBeyanDegeriCell);
-            th.Controls.Add(tahminiRayicDegeriCell);
-            th.Controls.Add(silCell);
-            BagisTasinmazLarTable.Controls.Add(th);
-
+            UtilityHelper.SetTableHeaders(BagisTasinmazLarTable, new[]
+            {
+                "Sıra No", "İl-İlçe", "Adres", "Mülkiyet Şekli", "Cinsi", "Kullanım Şekli", "Kira Durumu",
+                "Bağış Tarihi", "Emlak Beyan Değeri", "Tahmini Rayiç Değeri", "Yaklaşık Piyasa Değeri", "Sil"
+            });
         }
         private void BagisciTasinmazlarTablosunuDoldur(TasinmazBagisci bagisci)
         {
             TitleLbl.Text = bagisci.Adi + " " + bagisci.Soyadi + " Tarafından Yapılan Bağışlar";
 
-            Bagis bagis = new Bagis();
             DataTable dataTable = new BagisService(LoggingContext).GetSatisVsDahilTasinmazByBagisciId(bagisci.Id);
             if (dataTable != null)
             {
-                BagisTasinmazLarTable.Rows.Clear();
                 BagisTasinmazLarTableHeaders();
                 foreach (DataRow dataRow in dataTable.Rows)
                 {
                     string bagisIdStr = dataRow["BagisId"].ToString();
                     string tasinmazIdStr = dataRow["TasinmazId"].ToString();
                     string sira = dataRow["Sirano"].ToString();
-                    string cinsi = dataRow["Cinsi"].ToString();
-                    string ilIlce = dataRow["IlIlce"].ToString();
-                    string adres = dataRow["Adres"].ToString();
-                    string mulkiyetSekli = dataRow["MulkiyetSekli"].ToString();
-                    string kiraDurumu = dataRow["KiraDurumu"].ToString();
-                    string kullanimSekli = dataRow["KullanimSekli"].ToString();
-                    string emlakBeyanDegeri = dataRow["EmlakBeyanDegeri"].ReturnZeroIfNull().ConvertToDecimal().ToString("N", culturInfo);
-                    string tahminiRayicDegeri = dataRow["TahminiRayicDegeri"].ReturnZeroIfNull().ConvertToDecimal().ToString("N", culturInfo);
-
-                    Tasinmaz satirTasinmazi = new Tasinmaz();
-                    satirTasinmazi = new TasinmazService(LoggingContext).Select(tasinmazIdStr.ConvertToInt());
-                    if (satirTasinmazi != null && satirTasinmazi.EnvanterdeMi == 0)
-                    {
-                        kiraDurumu = satirTasinmazi.EnvanterdenCikmaSebebi;
-                    }
-
-                    bool envanterdenCikmis = satirTasinmazi != null && satirTasinmazi.EnvanterdeMi == 0;
+                    bool envanterdenCikmis = dataRow["EnvanterdeMi"].ConvertToInt() == 0;
                     string satirCssClass = envanterdenCikmis ? "text-body-secondary" : string.Empty;
-
-                    TableRow row = new TableRow();
-                    if (envanterdenCikmis)
+                    string kiraDurumu = envanterdenCikmis ? dataRow["EnvanterdenCikmaSebebi"].ToString() : dataRow["KiraDurumu"].ToString();
+                    TableRow row = new TableRow { CssClass = satirCssClass };
+                    string[] degerler =
                     {
-                        row.CssClass = satirCssClass;
+                        sira,
+                        dataRow["IlVeIlce"].ToString(),
+                        dataRow["Adres"].ToString(),
+                        dataRow["MulkiyetSekli"].ToString(),
+                        dataRow["Cinsi"].ToString(),
+                        dataRow["KullanimSekli"].ToString(),
+                        kiraDurumu,
+                        dataRow["BagisTarihi"].ConvertToDatetimeEmptyIfNull(),
+                        dataRow["EmlakBeyanDegeri"].ReturnZeroIfNull().ConvertToDecimal().ToString("N", culturInfo),
+                        dataRow["TahminiRayicDegeri"].ReturnZeroIfNull().ConvertToDecimal().ToString("N", culturInfo),
+                        dataRow["YaklasikPiyasaDegeri"].ReturnZeroIfNull().ConvertToDecimal().ToString("N", culturInfo)
+                    };
+                    foreach (string deger in degerler)
+                    {
+                        row.Cells.Add(new TableCell { Text = System.Web.HttpUtility.HtmlEncode(deger), CssClass = satirCssClass });
                     }
-
-                    TableCell SiraNoCell = new TableCell();
-                    SiraNoCell.Text = sira;
-                    SiraNoCell.CssClass = satirCssClass;
-                    row.Controls.Add(SiraNoCell);
-
-                    row.Controls.Add(new TableCell
-                    {
-                        Text = dataRow["BagisTarihi"].ConvertToDatetimeEmptyIfNull(),
-                        CssClass = satirCssClass
-                    });
-
-                    TableCell KullanimSekliCell = new TableCell();
-                    KullanimSekliCell.Text = kullanimSekli;
-                    KullanimSekliCell.CssClass = satirCssClass;
-                    row.Controls.Add(KullanimSekliCell);
-
-                    TableCell CinsiCell = new TableCell();
-                    CinsiCell.Text = cinsi;
-                    CinsiCell.CssClass = satirCssClass;
-                    row.Controls.Add(CinsiCell);
-
-                    TableCell IlICell = new TableCell();
-                    IlICell.Text = ilIlce;
-                    IlICell.CssClass = satirCssClass;
-                    row.Controls.Add(IlICell);
-
-                    TableCell AdresCell = new TableCell();
-                    AdresCell.Text = adres;
-                    AdresCell.CssClass = satirCssClass;
-                    row.Controls.Add(AdresCell);
-
-                    TableCell MulkiyetCell = new TableCell();
-                    MulkiyetCell.Text = mulkiyetSekli;
-                    MulkiyetCell.CssClass = satirCssClass;
-                    row.Controls.Add(MulkiyetCell);
-
-                    TableCell KullanimCell = new TableCell();
-                    KullanimCell.Text = kiraDurumu;
-                    KullanimCell.CssClass = satirCssClass;
-                    row.Controls.Add(KullanimCell);
-
-                    TableCell EmlakBeyanDegeriCell = new TableCell();
-                    EmlakBeyanDegeriCell.Text = emlakBeyanDegeri;
-                    EmlakBeyanDegeriCell.CssClass = satirCssClass;
-                    row.Controls.Add(EmlakBeyanDegeriCell);
-
-                    TableCell TahminiRayicDegeriCell = new TableCell();
-                    TahminiRayicDegeriCell.Text = tahminiRayicDegeri;
-                    TahminiRayicDegeriCell.CssClass = satirCssClass;
-                    row.Controls.Add(TahminiRayicDegeriCell);
 
                     TableCell CikarCell = new TableCell();
                     LinkButton CikarBtn = new LinkButton();
