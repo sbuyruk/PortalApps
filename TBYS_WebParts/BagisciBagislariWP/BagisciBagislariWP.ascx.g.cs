@@ -207,7 +207,8 @@ namespace TBYS_WebParts.BagisciBagislariWP {
             @__ctrl.TemplateControl = this;
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "BagisTasinmazLarTable";
-            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "table");
+            @__ctrl.CssClass = "table w-100";
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("style", "min-width: 75rem;");
             return @__ctrl;
         }
         
@@ -364,8 +365,8 @@ namespace TBYS_WebParts.BagisciBagislariWP {
             global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl1;
             @__ctrl1 = this.@__BuildControlCardHeader();
             @__parser.AddParsedSubObject(@__ctrl1);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                <div class=\"card-body\">\r\n                    <div class=\"table\"" +
-                        ">\r\n                        "));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                <div class=\"card-body\">\r\n                    <div class=\"table-" +
+                        "responsive\">\r\n                        "));
             global::System.Web.UI.WebControls.Table @__ctrl2;
             @__ctrl2 = this.@__BuildControlBagisTasinmazLarTable();
             @__parser.AddParsedSubObject(@__ctrl2);
@@ -514,7 +515,7 @@ namespace TBYS_WebParts.BagisciBagislariWP {
             @__w.Write("\').value = tasinmazId;\r\n        document.getElementById(\'");
                          @__w.Write( TasinmazEkleNowBtn.ClientID);
 
-            @__w.Write("\').click();\r\n    }\r\n</script>\r\n<div class=\"container col-xl\">\r\n    ");
+            @__w.Write("\').click();\r\n    }\r\n</script>\r\n<div class=\"container-fluid px-0\">\r\n    ");
             parameterContainer.Controls[0].RenderControl(@__w);
             @__w.Write("\r\n</div>");
         }
