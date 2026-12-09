@@ -64,6 +64,11 @@ namespace Model.Services.TBYS
                 throw;
             }
         }
+        public DataTable GetBagisciBagisYilVeTarihleri()
+        {
+            return repository.SelectBagisciBagisYilVeTarihleri();
+        }
+
         public DataTable GetByBagisciIdGroupByKullanimSekli(int bagisciId) {
             try
             {

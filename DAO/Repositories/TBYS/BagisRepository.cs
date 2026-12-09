@@ -48,10 +48,22 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(query, "");
         }
 
+        public DataTable SelectBagisciBagisYilVeTarihleri()
+        {
+            SqlQuery query = new SqlQuery(@"
+                SELECT DISTINCT B.BagisciId, T.BagisYili, B.BagisTarihi
+                FROM Bagis_Table B
+                    INNER JOIN Tasinmaz_Table T ON T.Id=B.TasinmazId
+                WHERE B.BagisciId IS NOT NULL
+                ORDER BY B.BagisciId, B.BagisTarihi");
+            return db.SelectFromDb(query, "");
+        }
+
         public DataTable SelectByBagisciIdGroupByKullanimSekli(int bagisciId)
         {
             SqlQuery query = new SqlQuery(@"
-                SELECT B.KullanimSekli,COUNT(A.Id) Adet,B.Ili, SUM(B.TahminiRayicDegeri) TahminiRayic
+                SELECT B.KullanimSekli,COUNT(A.Id) Adet,B.Ili, SUM(B.TahminiRayicDegeri) TahminiRayic,
+                    SUM(NULLIF(B.YaklasikPiyasaDegeri, 0)) AS YaklasikPiyasaDegeri
                 FROM Bagis_Table A
                     INNER JOIN Tasinmaz_Table B ON B.Id=A.TasinmazId
                 WHERE A.BagisciId=@BagisciId

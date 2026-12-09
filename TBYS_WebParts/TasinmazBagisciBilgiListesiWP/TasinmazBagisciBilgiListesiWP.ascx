@@ -16,8 +16,15 @@
     function setDataSet(myset) {
         myjsons = myset;
     }
+    function etiketIcinBagiscilariSec(button) {
+        var ids = [];
+        if (jQuery.fn.dataTable.isDataTable('#CustomDataTable')) {
+            ids = jQuery('#CustomDataTable').DataTable().rows({ search: 'applied' }).data().pluck('BagisciId').toArray();
+        }
+        jQuery(button).siblings('input[type="hidden"]').val(ids.join(','));
+    }
     var myjsons = [{
-        "Sirano": "", "Bolge": "", "AdiSoyadi": "", "Meslegi": "", "Adres": "", "IlceIl": "", "Telefon": "", "Talepleri": "", "Bagislari": "", "TahminiRayic": ""
+        "Sirano": "", "Bolge": "", "AdiSoyadi": "", "Meslegi": "", "SagVefat": "", "Adres": "", "IlceIl": "", "Telefon": "", "BagisYili": "", "BagisTarihi": "", "Talepleri": "", "Bagislari": "", "TahminiRayic": "", "YaklasikPiyasaDegeri": null
     }];
     jQuery(document).ready(function () {
 
@@ -32,9 +39,17 @@
                 { data: "Adres" },
                 { data: "IlceIl" },
                 { data: "Telefon" },
+                { data: "BagisYili", name: "BagisYili", className: "all", render: jQuery.fn.dataTable.render.text() },
+                { data: "BagisTarihi", type: "string", render: function (data, type) {
+                    return type === "sort" ? data.split(", ")[0].split(".").reverse().join("") : data;
+                } },
                 { data: "Talepleri" },
                 { data: "Bagislari" },
                 { data: "TahminiRayic", "className": "text-end" },
+                { data: "YaklasikPiyasaDegeri", className: "text-end", type: "num", render: function (data, type) {
+                    if (type === "sort" || type === "type") return data;
+                    return data == null ? "Ekspertiz Yapılmadı" : jQuery.fn.dataTable.render.number(".", ",", 2).display(data);
+                } }
             
             ],
             columnDefs: [
@@ -73,8 +88,16 @@
                         columns: ':visible'
                     }
                 },
-                , 'pageLength', "colvis"
-            ]
+                'pageLength', "colvis"
+            ],
+            initComplete: function () {
+                var yil = this.api().column('BagisYili:name');
+                jQuery('<input>', { type: 'text', placeholder: 'Bağış Yılı', 'aria-label': 'Bağış Yılı' })
+                    .css('max-width', '80px')
+                    .appendTo(yil.header())
+                    .on('click keydown keypress keyup', function (e) { e.stopPropagation(); })
+                    .on('input', function () { yil.search(this.value, false, false).draw(); });
+            }
         });
     });
 </script>
@@ -94,14 +117,14 @@
                     <asp:DropDownList ID="SagVefatDDL" runat="server" class="form-control" Height="34px" AutoPostBack="true" OnSelectedIndexChanged="SagVefatDDL_SelectedIndexChanged"></asp:DropDownList>
                 </div>
             </div>
-            <asp:UpdatePanel ID="upPanel" runat="server">
+            <asp:UpdatePanel ID="upPanel" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
                     <div class="form-group">
                 <table id="CustomDataTable" class="table small table-striped row-border" width="100%">
 
                     <thead>
                         <tr>
-                            <th colspan="10" Id="BaslikTH" runat ="server" class="text-center fw-bold">Bağışçı Listesi</th>
+                            <th colspan="13" Id="BaslikTH" runat ="server" class="text-center fw-bold">Bağışçı Listesi</th>
                         </tr>
                         <tr>
                             <%--<th>Sıra</th>--%>
@@ -111,10 +134,13 @@
                             <th>Sağ/Vefat</th>
                             <th>Adresi</th>
                             <th>İlçesi/İli</th>
-                            <th>Telefon1</th>
+                            <th>Telefon</th>
+                            <th>Bağış Yılı</th>
+                            <th>Bağış Tarihi</th>
                             <th>Talepleri</th>
                             <th>Bağışları</th>
                             <th>Tahmini Rayiç</th>
+                            <th>Yaklaşık Piyasa Değeri</th>
                         </tr>
                     </thead>
                 </table>
@@ -134,6 +160,20 @@
         </div>
 
         <div class="card-footer">
+            <asp:UpdatePanel ID="EtiketPanel" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <asp:Label runat="server" AssociatedControlID="EtiketAdediDDL" Text="Etiket Adedi" />
+                    <asp:DropDownList ID="EtiketAdediDDL" runat="server" CssClass="form-select d-inline-block w-auto">
+                        <asp:ListItem Value="1">1'er Adet</asp:ListItem>
+                        <asp:ListItem Value="3">3'er Adet</asp:ListItem>
+                        <asp:ListItem Value="21">1'er Sayfa</asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:HiddenField ID="EtiketBagisciIdleri" runat="server" EnableViewState="false" />
+                    <asp:LinkButton ID="AdresEtiketiBtn" runat="server" CssClass="btn btn-outline-success" Text="Adres Etiketi Oluştur"
+                        CausesValidation="false" OnClientClick="etiketIcinBagiscilariSec(this);" OnClick="AdresEtiketiBtn_Click" />
+                    <asp:HyperLink ID="AdresEtiketLnk" runat="server" CssClass="btn-link m-3" Visible="false" />
+                </ContentTemplate>
+            </asp:UpdatePanel>
         </div>
     </div>
 </div>
