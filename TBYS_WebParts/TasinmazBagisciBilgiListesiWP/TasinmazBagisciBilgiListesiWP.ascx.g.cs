@@ -71,6 +71,26 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
             "artCodeGenerator", "18.0.0.0")]
         protected global::System.Web.UI.UpdateProgress updateProgress;
         
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.DropDownList EtiketAdediDDL;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.HiddenField EtiketBagisciIdleri;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.LinkButton AdresEtiketiBtn;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.HyperLink AdresEtiketLnk;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.UpdatePanel EtiketPanel;
+        
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebPartCodeGenerator", "18.0.0.0")]
         public static implicit operator global::System.Web.UI.TemplateControl(TasinmazBagisciBilgiListesiWP target) 
         {
@@ -104,7 +124,7 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Taşınmaz Bağışçılara Ait Bilgiler";
+            @__ctrl.Text = "Taşınmaz Bağışçılara Ait BilgilerX";
             return @__ctrl;
         }
         
@@ -160,7 +180,7 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
             @__ctrl = new global::System.Web.UI.HtmlControls.HtmlTableCell("th");
             this.BaslikTH = @__ctrl;
             @__ctrl.TemplateControl = this;
-            @__ctrl.ColSpan = 10;
+            @__ctrl.ColSpan = 13;
             @__ctrl.ID = "BaslikTH";
             ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "text-center fw-bold");
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
@@ -190,10 +210,13 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
                             <th>Sağ/Vefat</th>
                             <th>Adresi</th>
                             <th>İlçesi/İli</th>
-                            <th>Telefon1</th>
+                            <th>Telefon</th>
+                            <th>Bağış Yılı</th>
+                            <th>Bağış Tarihi</th>
                             <th>Talepleri</th>
                             <th>Bağışları</th>
                             <th>Tahmini Rayiç</th>
+                            <th>Yaklaşık Piyasa Değeri</th>
                         </tr>
                     </thead>
                 </table>
@@ -210,6 +233,7 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
             this.upPanel = @__ctrl;
             @__ctrl.ContentTemplate = new System.Web.UI.CompiledTemplateBuilder(new System.Web.UI.BuildTemplateMethod(this.@__BuildControl__control2));
             @__ctrl.ID = "upPanel";
+            @__ctrl.UpdateMode = global::System.Web.UI.UpdatePanelUpdateMode.Conditional;
             return @__ctrl;
         }
         
@@ -239,39 +263,223 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.Label @__BuildControl__control5() {
+            global::System.Web.UI.WebControls.Label @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.Label();
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.AssociatedControlID = "EtiketAdediDDL";
+            @__ctrl.Text = "Etiket Adedi";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.ListItem @__BuildControl__control7() {
+            global::System.Web.UI.WebControls.ListItem @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.ListItem();
+            @__ctrl.Value = "1";
+            @__ctrl.Text = "1\'er Adet";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.ListItem @__BuildControl__control8() {
+            global::System.Web.UI.WebControls.ListItem @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.ListItem();
+            @__ctrl.Value = "3";
+            @__ctrl.Text = "3\'er Adet";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.ListItem @__BuildControl__control9() {
+            global::System.Web.UI.WebControls.ListItem @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.ListItem();
+            @__ctrl.Value = "21";
+            @__ctrl.Text = "1\'er Sayfa";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private void @__BuildControl__control6(System.Web.UI.WebControls.ListItemCollection @__ctrl) {
+            global::System.Web.UI.WebControls.ListItem @__ctrl1;
+            @__ctrl1 = this.@__BuildControl__control7();
+            @__ctrl.Add(@__ctrl1);
+            global::System.Web.UI.WebControls.ListItem @__ctrl2;
+            @__ctrl2 = this.@__BuildControl__control8();
+            @__ctrl.Add(@__ctrl2);
+            global::System.Web.UI.WebControls.ListItem @__ctrl3;
+            @__ctrl3 = this.@__BuildControl__control9();
+            @__ctrl.Add(@__ctrl3);
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.DropDownList @__BuildControlEtiketAdediDDL() {
+            global::System.Web.UI.WebControls.DropDownList @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.DropDownList();
+            this.EtiketAdediDDL = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "EtiketAdediDDL";
+            @__ctrl.CssClass = "form-select d-inline-block w-auto";
+            this.@__BuildControl__control6(@__ctrl.Items);
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.HiddenField @__BuildControlEtiketBagisciIdleri() {
+            global::System.Web.UI.WebControls.HiddenField @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.HiddenField();
+            this.EtiketBagisciIdleri = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ID = "EtiketBagisciIdleri";
+            @__ctrl.EnableViewState = false;
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.LinkButton @__BuildControlAdresEtiketiBtn() {
+            global::System.Web.UI.WebControls.LinkButton @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.LinkButton();
+            this.AdresEtiketiBtn = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "AdresEtiketiBtn";
+            @__ctrl.CssClass = "btn btn-outline-success";
+            @__ctrl.Text = "Adres Etiketi Oluştur";
+            @__ctrl.CausesValidation = false;
+            @__ctrl.OnClientClick = "etiketIcinBagiscilariSec(this);";
+            @__ctrl.Click -= new System.EventHandler(this.AdresEtiketiBtn_Click);
+            @__ctrl.Click += new System.EventHandler(this.AdresEtiketiBtn_Click);
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.HyperLink @__BuildControlAdresEtiketLnk() {
+            global::System.Web.UI.WebControls.HyperLink @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.HyperLink();
+            this.AdresEtiketLnk = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "AdresEtiketLnk";
+            @__ctrl.CssClass = "btn-link m-3";
+            @__ctrl.Visible = false;
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private void @__BuildControl__control4(System.Web.UI.Control @__ctrl) {
+            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.Label @__ctrl1;
+            @__ctrl1 = this.@__BuildControl__control5();
+            @__parser.AddParsedSubObject(@__ctrl1);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.DropDownList @__ctrl2;
+            @__ctrl2 = this.@__BuildControlEtiketAdediDDL();
+            @__parser.AddParsedSubObject(@__ctrl2);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.HiddenField @__ctrl3;
+            @__ctrl3 = this.@__BuildControlEtiketBagisciIdleri();
+            @__parser.AddParsedSubObject(@__ctrl3);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl4;
+            @__ctrl4 = this.@__BuildControlAdresEtiketiBtn();
+            @__parser.AddParsedSubObject(@__ctrl4);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.HyperLink @__ctrl5;
+            @__ctrl5 = this.@__BuildControlAdresEtiketLnk();
+            @__parser.AddParsedSubObject(@__ctrl5);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                "));
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.UpdatePanel @__BuildControlEtiketPanel() {
+            global::System.Web.UI.UpdatePanel @__ctrl;
+            @__ctrl = new global::System.Web.UI.UpdatePanel();
+            this.EtiketPanel = @__ctrl;
+            @__ctrl.ContentTemplate = new System.Web.UI.CompiledTemplateBuilder(new System.Web.UI.BuildTemplateMethod(this.@__BuildControl__control4));
+            @__ctrl.ID = "EtiketPanel";
+            @__ctrl.UpdateMode = global::System.Web.UI.UpdatePanelUpdateMode.Conditional;
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         private void @__BuildControlTree(global::TBYS_WebParts.TasinmazBagisciBilgiListesiWP.TasinmazBagisciBilgiListesiWP @__ctrl) {
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n\r\n<script type=\"text/javascript\">\r\n    //excele export ettikten donup sonra kal" +
                         "masın diye\r\n    function setFormSubmitToFalse() {\r\n        setTimeout(function (" +
                         ") { _spFormOnSubmitCalled = false; }, 3000);\r\n        return true;\r\n    }\r\n    f" +
-                        "unction setDataSet(myset) {\r\n        myjsons = myset;\r\n    }\r\n    var myjsons = " +
-                        "[{\r\n        \"Sirano\": \"\", \"Bolge\": \"\", \"AdiSoyadi\": \"\", \"Meslegi\": \"\", \"Adres\": " +
-                        "\"\", \"IlceIl\": \"\", \"Telefon\": \"\", \"Talepleri\": \"\", \"Bagislari\": \"\", \"TahminiRayic" +
-                        "\": \"\"\r\n    }];\r\n    jQuery(document).ready(function () {\r\n\r\n        jQuery(\'#Cus" +
-                        "tomDataTable\').DataTable({\r\n            data: myjsons,\r\n            columns: [\r\n" +
-                        "                //{ data: \"Sirano\" },\r\n                { data: \"Bolge\" },\r\n     " +
-                        "           { data: \"AdiSoyadi\" },\r\n                { data: \"Meslegi\" },\r\n       " +
-                        "         { data: \"SagVefat\" },\r\n                { data: \"Adres\" },\r\n            " +
-                        "    { data: \"IlceIl\" },\r\n                { data: \"Telefon\" },\r\n                {" +
-                        " data: \"Talepleri\" },\r\n                { data: \"Bagislari\" },\r\n                {" +
-                        " data: \"TahminiRayic\", \"className\": \"text-end\" },\r\n            \r\n            ],\r" +
-                        "\n            columnDefs: [\r\n                \r\n                { width: 15, targe" +
-                        "ts: 1 }],\r\n            \'order\': [[1, \'asc\']],//sort Bolge\r\n            \"language" +
-                        "\": {\r\n                \"url\": \"http://tskgv-portal/OrtakBelgeler/Turkish.txt\",\r\n " +
-                        "               \"decimal\": \",\",\r\n                \"thousands\": \".\"\r\n            }," +
-                        "\r\n            responsive: true,\r\n            dom: \'Bfrtip\',\r\n            buttons" +
-                        ": [\r\n                {\r\n                    extend: \'print\',\r\n                  " +
-                        "  exportOptions: {\r\n                        columns: \':visible\'\r\n               " +
-                        "     }\r\n                },\r\n                {\r\n                    extend: \'exce" +
-                        "l\',\r\n                    exportOptions: {\r\n                        columns: \':vi" +
-                        "sible\'\r\n                    }\r\n                },\r\n                {\r\n          " +
-                        "          extend: \'pdf\',\r\n                    exportOptions: {\r\n                " +
-                        "        columns: \':visible\'\r\n                    }\r\n                },\r\n        " +
-                        "        {\r\n                    extend: \'copy\',\r\n                    exportOption" +
-                        "s: {\r\n                        columns: \':visible\'\r\n                    }\r\n      " +
-                        "          },\r\n                , \'pageLength\', \"colvis\"\r\n            ]\r\n        }" +
-                        ");\r\n    });\r\n</script>\r\n<div class=\"col-xl\">\r\n    <div class=\"card shadow\">\r\n   " +
-                        "     <div class=\"card-header \">\r\n            "));
+                        "unction setDataSet(myset) {\r\n        myjsons = myset;\r\n    }\r\n    function etike" +
+                        "tIcinBagiscilariSec(button) {\r\n        var ids = [];\r\n        if (jQuery.fn.data" +
+                        "Table.isDataTable(\'#CustomDataTable\')) {\r\n            ids = jQuery(\'#CustomDataT" +
+                        "able\').DataTable().rows({ search: \'applied\' }).data().pluck(\'BagisciId\').toArray" +
+                        "();\r\n        }\r\n        jQuery(button).siblings(\'input[type=\"hidden\"]\').val(ids." +
+                        "join(\',\'));\r\n    }\r\n    var myjsons = [{\r\n        \"Sirano\": \"\", \"Bolge\": \"\", \"Ad" +
+                        "iSoyadi\": \"\", \"Meslegi\": \"\", \"SagVefat\": \"\", \"Adres\": \"\", \"IlceIl\": \"\", \"Telefon" +
+                        "\": \"\", \"BagisYili\": \"\", \"BagisTarihi\": \"\", \"Talepleri\": \"\", \"Bagislari\": \"\", \"Ta" +
+                        "hminiRayic\": \"\", \"YaklasikPiyasaDegeri\": null\r\n    }];\r\n    jQuery(document).rea" +
+                        "dy(function () {\r\n\r\n        jQuery(\'#CustomDataTable\').DataTable({\r\n            " +
+                        "data: myjsons,\r\n            columns: [\r\n                //{ data: \"Sirano\" },\r\n " +
+                        "               { data: \"Bolge\" },\r\n                { data: \"AdiSoyadi\" },\r\n     " +
+                        "           { data: \"Meslegi\" },\r\n                { data: \"SagVefat\" },\r\n        " +
+                        "        { data: \"Adres\" },\r\n                { data: \"IlceIl\" },\r\n               " +
+                        " { data: \"Telefon\" },\r\n                { data: \"BagisYili\", name: \"BagisYili\", c" +
+                        "lassName: \"all\", render: jQuery.fn.dataTable.render.text() },\r\n                {" +
+                        " data: \"BagisTarihi\", type: \"string\", render: function (data, type) {\r\n         " +
+                        "           return type === \"sort\" ? data.split(\", \")[0].split(\".\").reverse().joi" +
+                        "n(\"\") : data;\r\n                } },\r\n                { data: \"Talepleri\" },\r\n   " +
+                        "             { data: \"Bagislari\" },\r\n                { data: \"TahminiRayic\", \"cl" +
+                        "assName\": \"text-end\" },\r\n                { data: \"YaklasikPiyasaDegeri\", classNa" +
+                        "me: \"text-end\", type: \"num\", render: function (data, type) {\r\n                  " +
+                        "  if (type === \"sort\" || type === \"type\") return data;\r\n                    retu" +
+                        "rn data == null ? \"Ekspertiz Yapılmadı\" : jQuery.fn.dataTable.render.number(\".\"," +
+                        " \",\", 2).display(data);\r\n                } }\r\n            \r\n            ],\r\n    " +
+                        "        columnDefs: [\r\n                \r\n                { width: 15, targets: 1" +
+                        " }],\r\n            \'order\': [[1, \'asc\']],//sort Bolge\r\n            \"language\": {\r" +
+                        "\n                \"url\": \"http://tskgv-portal/OrtakBelgeler/Turkish.txt\",\r\n      " +
+                        "          \"decimal\": \",\",\r\n                \"thousands\": \".\"\r\n            },\r\n   " +
+                        "         responsive: true,\r\n            dom: \'Bfrtip\',\r\n            buttons: [\r\n" +
+                        "                {\r\n                    extend: \'print\',\r\n                    exp" +
+                        "ortOptions: {\r\n                        columns: \':visible\'\r\n                    " +
+                        "}\r\n                },\r\n                {\r\n                    extend: \'excel\',\r\n" +
+                        "                    exportOptions: {\r\n                        columns: \':visible" +
+                        "\'\r\n                    }\r\n                },\r\n                {\r\n               " +
+                        "     extend: \'pdf\',\r\n                    exportOptions: {\r\n                     " +
+                        "   columns: \':visible\'\r\n                    }\r\n                },\r\n             " +
+                        "   {\r\n                    extend: \'copy\',\r\n                    exportOptions: {\r" +
+                        "\n                        columns: \':visible\'\r\n                    }\r\n           " +
+                        "     },\r\n                \'pageLength\', \"colvis\"\r\n            ],\r\n            ini" +
+                        "tComplete: function () {\r\n                var yil = this.api().column(\'BagisYili" +
+                        ":name\');\r\n                jQuery(\'<input>\', { type: \'text\', placeholder: \'Bağış " +
+                        "Yılı\', \'aria-label\': \'Bağış Yılı\' })\r\n                    .css(\'max-width\', \'80p" +
+                        "x\')\r\n                    .appendTo(yil.header())\r\n                    .on(\'click" +
+                        " keydown keypress keyup\', function (e) { e.stopPropagation(); })\r\n              " +
+                        "      .on(\'input\', function () { yil.search(this.value, false, false).draw(); })" +
+                        ";\r\n            }\r\n        });\r\n    });\r\n</script>\r\n<div class=\"col-xl\">\r\n    <di" +
+                        "v class=\"card shadow\">\r\n        <div class=\"card-header \">\r\n            "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl1;
             @__ctrl1 = this.@__BuildControlCloseBtn();
             @__parser.AddParsedSubObject(@__ctrl1);
@@ -301,8 +509,11 @@ namespace TBYS_WebParts.TasinmazBagisciBilgiListesiWP {
             global::System.Web.UI.UpdateProgress @__ctrl7;
             @__ctrl7 = this.@__BuildControlupdateProgress();
             @__parser.AddParsedSubObject(@__ctrl7);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n        </div>\r\n\r\n        <div class=\"card-footer\">\r\n        </div>\r\n    </div>" +
-                        "\r\n</div>\r\n"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n        </div>\r\n\r\n        <div class=\"card-footer\">\r\n            "));
+            global::System.Web.UI.UpdatePanel @__ctrl8;
+            @__ctrl8 = this.@__BuildControlEtiketPanel();
+            @__parser.AddParsedSubObject(@__ctrl8);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n        </div>\r\n    </div>\r\n</div>\r\n"));
         }
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
