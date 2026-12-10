@@ -33,7 +33,7 @@ namespace IKYS_WebParts.PersonelGirisiWP
                     OnayDurumu.Text = "Personel bağlantısı değişti. Bildirimdeki bağlantıyı yeniden açın.";
                     return;
                 }
-                if (!PersonelAdService.IsAuthorized(false, context))
+                if (!PersonelAdService.IsAuthorized(context))
                 {
                     OnayDurumu.Text = "Bu işlem için Bilgi Sistemleri onay yetkisi gerekiyor.";
                     return;
@@ -51,13 +51,13 @@ namespace IKYS_WebParts.PersonelGirisiWP
             string who = row["Adi"] + " " + row["Soyadi"] + " (Sicil No: " + row["SicilNo"] + "). ";
             var state = (AdHesapDurumu)(byte)row["AdHesapDurumu"];
             if (state == AdHesapDurumu.Eslestirildi) OnayDurumu.Text = who + "AD hesabı eşleştirildi.";
-            else if (state == AdHesapDurumu.EslemeBekleniyor) OnayDurumu.Text = who + "Hesap açılışı onaylandı. IKYS yetkilisine bildirim gönderildi.";
+            else if (state == AdHesapDurumu.EslemeBekleniyor) OnayDurumu.Text = who + "Hesap açılışı onaylandı. Eşleştirme bağlantısı Bilgi Sistemlerine gönderildi.";
             else
             {
                 bool confirmed = state == AdHesapDurumu.IkysBildirimiBekleniyor;
-                OnayDurumu.Text = who + (confirmed ? "Onay kaydedildi. IKYS bildirimi bekliyor." :
+                OnayDurumu.Text = who + (confirmed ? "Onay kaydedildi. Eşleştirme bildirimi gönderilmeyi bekliyor." :
                     "Bu personelin AD hesabını açtıysanız onaylayabilirsiniz.");
-                OnayBtn.Text = confirmed ? "IKYS bildirimini gönder" : "AD hesabını açtığımı onaylıyorum";
+                OnayBtn.Text = confirmed ? "Eşleştirme bildirimini gönder" : "AD hesabını açtığımı onaylıyorum";
                 OnayBtn.Visible = true;
             }
         }

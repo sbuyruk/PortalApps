@@ -2194,11 +2194,11 @@ namespace IKYS_WebParts.PersonelGirisiWP
                 bool notified = state == AdHesapDurumu.ItOnayiBekleniyor;
                 AdDurumuLbl.Text = notified ? "Bilgi Sistemlerine bildirim gönderildi. AD hesabının açılması bekleniyor."
                     : "Personel kaydedildi. Bilgi Sistemleri bildirimi gönderilmeyi bekliyor.";
-                ItBildirBtn.Visible = !notified && PersonelAdService.IsAuthorized(true, context);
+                ItBildirBtn.Visible = !notified && PersonelAdService.IsAuthorized(context);
                 return;
             }
-            AdDurumuLbl.Text = "Bilgi Sistemleri hesap açılışını onayladı. IKYS eşleştirmesi bekleniyor.";
-            if (!PersonelAdService.IsAuthorized(true, context)) return;
+            AdDurumuLbl.Text = "Bilgi Sistemleri hesap açılışını onayladı. AD hesabının personelle eşleştirilmesi bekleniyor.";
+            if (!PersonelAdService.IsAuthorized(context)) return;
             var accounts = PersonelAdService.Available(context);
             if (accounts.Count == 0)
             {
@@ -2216,7 +2216,7 @@ namespace IKYS_WebParts.PersonelGirisiWP
             ExecutePersonelAction("PersonelAd.ItMail", () =>
             {
                 var context = LoggingContext;
-                if (!Microsoft.SharePoint.Utilities.SPUtility.ValidateFormDigest() || !PersonelAdService.IsAuthorized(true, context))
+                if (!Microsoft.SharePoint.Utilities.SPUtility.ValidateFormDigest() || !PersonelAdService.IsAuthorized(context))
                 {
                     Messages.Error("Bildirim gönderme yetkisi doğrulanamadı.");
                     return;

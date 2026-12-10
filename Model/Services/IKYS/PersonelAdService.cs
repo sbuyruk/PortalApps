@@ -31,21 +31,25 @@ namespace Model.Services.IKYS
     public static class PersonelAdService
     {
         private const string Domain = "TSKGV";
-        private const string IkysGroup = "IkysAdEslemeMailGrubu";
-        private const string PersonnelGroup = "IkysPersonelAdGrubu";
+        private const string PersonnelGroup = "izinonaymailgrubu";
         private const string ConfirmationPath = "/_layouts/15/IKYS_WebParts/PersonelAdOnay.aspx";
 
-        // Consume principals inside the impersonation scope and dispose directory handles as we go.
-        private static IEnumerable<PersonelAdAccount> ReadGroup(string key, PortalLogContext context)
+        private static IEnumerable<PersonelAdAccount> ReadInformationSystemsGroup(PortalLogContext context)
         {
-            string setting = UtilityHelper.ParametreDegeriSorgula(key, context);
-            if (string.IsNullOrWhiteSpace(setting)) throw new InvalidOperationException("AD grup parametresi eksik: " + key);
-            string name = setting.Split('@')[0].Trim();
+            string setting = UtilityHelper.ParametreDegeriSorgula(ProjeConstants.PARAM_BILGISISTEM_MAILGRUBU, context);
+            if (string.IsNullOrWhiteSpace(setting))
+                throw new InvalidOperationException("Bilgi Sistemleri grubu tanımlanmamış.");
+            return ReadGroup(setting.Split('@')[0].Trim());
+        }
+
+        // Consume principals inside the impersonation scope and dispose directory handles as we go.
+        private static IEnumerable<PersonelAdAccount> ReadGroup(string name)
+        {
             using (HostingEnvironment.Impersonate())
             using (var domain = new PrincipalContext(ContextType.Domain, Domain))
             using (var group = GroupPrincipal.FindByIdentity(domain, IdentityType.SamAccountName, name))
             {
-                if (group == null) throw new InvalidOperationException("Tanımlı AD grubu bulunamadı: " + key);
+                if (group == null) throw new InvalidOperationException("Tanımlı AD grubu bulunamadı: " + name);
                 using (var members = group.GetMembers(true))
                 {
                     foreach (Principal member in members)
@@ -62,7 +66,7 @@ namespace Model.Services.IKYS
             }
         }
 
-        public static bool IsAuthorized(bool forIkys, PortalLogContext context)
+        public static bool IsAuthorized(PortalLogContext context)
         {
             const string windowsClaim = "i:0#.w|";
             string login = context.UserLogin;
@@ -70,7 +74,7 @@ namespace Model.Services.IKYS
                 login = login.Substring(windowsClaim.Length);
             if (!login.StartsWith(Domain + "\\", StringComparison.OrdinalIgnoreCase)) return false;
             string name = login.Substring(Domain.Length + 1);
-            return ReadGroup(forIkys ? IkysGroup : ProjeConstants.PARAM_BILGISISTEM_MAILGRUBU, context)
+            return ReadInformationSystemsGroup(context)
                 .Any(user => string.Equals(user.UserName, name, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -81,15 +85,15 @@ namespace Model.Services.IKYS
             if (assigned != null)
                 foreach (DataRow row in assigned.Rows)
                     names.Add(Convert.ToString(row["KullaniciAdi"]).Trim());
-            return ReadGroup(PersonnelGroup, context).Where(a => !names.Contains(a.UserName))
+            return ReadGroup(PersonnelGroup).Where(a => !names.Contains(a.UserName))
                 .OrderBy(a => a.DisplayName, StringComparer.CurrentCultureIgnoreCase).ThenBy(a => a.UserName).ToList();
         }
 
         public static bool Match(int id, string selectedUserName, PortalLogContext context)
         {
-            if (string.IsNullOrWhiteSpace(selectedUserName) || !IsAuthorized(true, context)) return false;
+            if (string.IsNullOrWhiteSpace(selectedUserName) || !IsAuthorized(context)) return false;
             // Read AD again on POST, before opening the SQL transaction.
-            var account = ReadGroup(PersonnelGroup, context).FirstOrDefault(a =>
+            var account = ReadGroup(PersonnelGroup).FirstOrDefault(a =>
                 string.Equals(a.UserName, selectedUserName, StringComparison.OrdinalIgnoreCase));
             if (account == null) return false;
             var personnel = new PersonelService();
@@ -115,7 +119,7 @@ namespace Model.Services.IKYS
 
         public static void Confirm(int id, PortalLogContext context)
         {
-            if (!IsAuthorized(false, context)) throw new UnauthorizedAccessException("Onay yetkiniz bulunmuyor.");
+            if (!IsAuthorized(context)) throw new UnauthorizedAccessException("Onay yetkiniz bulunmuyor.");
             using (var transaction = new SqlTransactionContext())
             {
                 PersonelAdRepository.Confirm(id, transaction);
@@ -140,8 +144,7 @@ namespace Model.Services.IKYS
                 "\">" + action + "</a></p>";
             if (!forIkys)
                 body += IKYSOrtak.PersonelBilgileriTablosunuOlustur(new PersonelItem(context) { PersonelId = id }, subject);
-            string key = forIkys ? IkysGroup : ProjeConstants.PARAM_BILGISISTEM_MAILGRUBU;
-            string to = string.Join(";", ReadGroup(key, context).Select(a => a.Email)
+            string to = string.Join(";", ReadInformationSystemsGroup(context).Select(a => a.Email)
                 .Where(email => !string.IsNullOrWhiteSpace(email)).Distinct(StringComparer.OrdinalIgnoreCase));
             string smtp = UtilityHelper.ParametreDegeriSorgula(ProjeConstants.PARAM_SMTP_ADRESI_LBL, context);
             // Concurrent requests compete for the same transition; an SMTP failure rolls it back.
