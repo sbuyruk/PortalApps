@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ProjectItem Type="Microsoft.VisualStudio.SharePoint.WebPart" DefaultFile="PersonelGirisiWP.ascx" SupportedTrustLevels="All" SupportedDeploymentScopes="Site" xmlns="http://schemas.microsoft.com/VisualStudio/2010/SharePointTools/SharePointProjectItemModel">
   <Files>
+    <ProjectItemFile Source="PersonelAdOnay.aspx" Target="LAYOUTS\IKYS_WebParts\" Type="TemplateFile" />
     <ProjectItemFile Source="Elements.xml" Target="PersonelGirisiWP\" Type="ElementManifest" />
     <ProjectItemFile Source="PersonelGirisiWP.webpart" Target="PersonelGirisiWP\" Type="ElementFile" />
   </Files>

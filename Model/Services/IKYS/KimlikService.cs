@@ -79,6 +79,8 @@ namespace Model.Services.IKYS
         public Kimlik GetByTcKimlikNo(string kimlikNo) { return Map(repository.SelectByTcKimlikNo(kimlikNo)); }
         public Kimlik GetByTcKimlikNo(string kimlikNo, PortalLogContext context)
         { return Map(repository.SelectByTcKimlikNo(kimlikNo, context)); }
+        public Kimlik GetByTcKimlikNo(string kimlikNo, SqlTransactionContext transaction, PortalLogContext context)
+        { return Map(repository.SelectByTcKimlikNo(kimlikNo, transaction, context)); }
         public DataTable GetAllFromKimlik() { return repository.SelectAllFromKimlik(); }
         private static void RecordChanges(Kimlik old, Kimlik current, int auditId, SqlTransactionContext transaction)
         {

@@ -190,7 +190,7 @@ namespace Model.Ortak
                     throw new InvalidOperationException("Bildirim için izin talebi bulunamadı.");
                 if (izinTalep != null)
                 {
-                    string userto = personel.KullaniciAdi + "@tskgv.org.tr";
+                    string userto = string.IsNullOrWhiteSpace(personel.KullaniciAdi) ? null : personel.KullaniciAdi + "@tskgv.org.tr";
                     string from = "ikys@tskgv.org.tr";
                     string bastarBittar = izinTalep.BaslangicTarihi.ConvertToDatetimeEmptyIfNull() + "-" + izinTalep.BitisTarihi.ConvertToDatetimeEmptyIfNull();
                     //  string izintipi=izinTalep.IzinTipi?Pr
@@ -368,7 +368,7 @@ namespace Model.Ortak
             return sb;
         }
 
-        private static StringBuilder PersonelBilgileriTablosunuOlustur(PersonelItem personelItem, string baslik)
+        internal static StringBuilder PersonelBilgileriTablosunuOlustur(PersonelItem personelItem, string baslik)
         {
             System.Text.StringBuilder sb = new StringBuilder();
             sb.Append(@"
@@ -400,26 +400,29 @@ namespace Model.Ortak
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.Append("<th>Adi Soyadi</th>");
-            sb.Append("<td>" + personelItem.PersonelBilgileri.Adi + " " + personelItem.PersonelBilgileri.Soyadi + "</td>");
+            var personel = personelItem.PersonelBilgileri;
+            var iletisim = personelItem.IletisimBilgileri;
+            var isBilgileri = personelItem.IsBilgileriItem;
+            sb.Append("<td>" + WebUtility.HtmlEncode(personel.Adi + " " + personel.Soyadi) + "</td>");
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.Append("<th>Kullanici Adi</th>");
-            sb.Append("<td>" + personelItem.PersonelBilgileri.KullaniciAdi + "</td>");
+            sb.Append("<td>" + WebUtility.HtmlEncode(personel.KullaniciAdi) + "</td>");
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.Append("<th>E-Posta</th>");
-            sb.Append("<td>" + personelItem.IletisimBilgileri.InternetEPosta + "</td>");
+            sb.Append("<td>" + WebUtility.HtmlEncode(iletisim?.InternetEPosta) + "</td>");
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.Append("<th>Telefon</th>");
-            sb.Append("<td>" + personelItem.IletisimBilgileri.CepTelefonu + "</td>");
+            sb.Append("<td>" + WebUtility.HtmlEncode(iletisim?.CepTelefonu) + "</td>");
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.Append("<th>Birimi</th>");
-            sb.Append("<td>" + personelItem.IsBilgileriItem.Birim?.Adi + "</td>");
+            sb.Append("<td>" + WebUtility.HtmlEncode(isBilgileri.Birim?.Adi) + "</td>");
             sb.Append("</tr>");
             sb.Append("<th>Ünvani</th>");
-            sb.Append("<td>" + personelItem.IsBilgileriItem.Unvan?.Adi + "</td>");
+            sb.Append("<td>" + WebUtility.HtmlEncode(isBilgileri.Unvan?.Adi) + "</td>");
             sb.Append("</tr>");
 
 
@@ -460,7 +463,7 @@ namespace Model.Ortak
                 if (izinTalep != null)
                 {
                     //EPostayi hazirla
-                    string to = personel.KullaniciAdi + "@tskgv.org.tr";
+                    string to = string.IsNullOrWhiteSpace(personel.KullaniciAdi) ? null : personel.KullaniciAdi + "@tskgv.org.tr";
                     string from = "ikys@tskgv.org.tr";
                     string bastarBittar = izinTalep.BaslangicTarihi.ConvertToDatetimeEmptyIfNull() + "-" + izinTalep.BitisTarihi.ConvertToDatetimeEmptyIfNull();
                     //  string izintipi=izinTalep.IzinTipi?Pr
@@ -481,7 +484,8 @@ namespace Model.Ortak
                     }
                     //Izin sahibine eposta gönder
                     string smtpAdresi = UtilityHelper.ParametreDegeriSorgula(ProjeConstants.PARAM_SMTP_ADRESI_LBL, context);
-                    MailHelper.EPostaGonderVeyaHataVer(from, to, subject, body, smtpAdresi ?? ProjeConstants.PARAM_ALTERNATIVE_SMTP_IP_ADRESI);
+                    if (!string.IsNullOrWhiteSpace(to))
+                        MailHelper.EPostaGonderVeyaHataVer(from, to, subject, body, smtpAdresi ?? ProjeConstants.PARAM_ALTERNATIVE_SMTP_IP_ADRESI);
 
                     //IKYS Onay grubuna eposta gönder
                     to = "izinonaymailgrubu@tskgv.org.tr";

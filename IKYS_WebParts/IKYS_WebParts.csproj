@@ -352,6 +352,9 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>MazeretIzinTalepListesiWP.ascx</DependentUpon>
     </Compile>
+    <Compile Include="PersonelGirisiWP\PersonelAdOnay.aspx.cs">
+      <DependentUpon>PersonelAdOnay.aspx</DependentUpon>
+    </Compile>
     <Compile Include="PersonelGirisiWP\PersonelGirisiWP.ascx.cs">
       <DependentUpon>PersonelGirisiWP.ascx</DependentUpon>
     </Compile>
@@ -865,6 +868,7 @@
       <LastGenOutput>MazeretIzinTalepListesiWP.ascx.g.cs</LastGenOutput>
     </Content>
     <Content Include="PersonelGirisiWP\Elements.xml" />
+    <Content Include="PersonelGirisiWP\PersonelAdOnay.aspx" />
     <Content Include="PersonelGirisiWP\PersonelGirisiWP.ascx">
       <Generator>SharePointWebPartCodeGenerator</Generator>
       <LastGenOutput>PersonelGirisiWP.ascx.g.cs</LastGenOutput>

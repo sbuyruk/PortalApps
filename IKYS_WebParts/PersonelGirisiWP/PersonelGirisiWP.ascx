@@ -168,12 +168,12 @@
                                             <div class="form-group m-0">
                                                 <label class="form-label fw-semibold" for="AdiTxt">Adı</label>
                                                 <asp:RequiredFieldValidator runat="server" ControlToValidate="AdiTxt" ForeColor="Red" ErrorMessage="Zorunlu Alan"> </asp:RequiredFieldValidator>
-                                                <asp:TextBox ID="AdiTxt" runat="server" CssClass="form-control" ToolTip="Adı" type="text" ClientIDMode="Static" OnTextChanged="AdiTxt_TextChanged" AutoPostBack="True" ></asp:TextBox>
+                                                <asp:TextBox ID="AdiTxt" runat="server" CssClass="form-control" ToolTip="Adı" type="text" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                             <div class="form-group m-0">
                                                 <label class="form-label fw-semibold" for="SoyadiTxt">Soyadı</label>
                                                 <asp:RequiredFieldValidator runat="server" ControlToValidate="SoyadiTxt" ForeColor="Red" ErrorMessage="Zorunlu Alan"> </asp:RequiredFieldValidator>
-                                                <asp:TextBox ID="SoyadiTxt" runat="server" CssClass="form-control" ToolTip="Soyadı" type="text" ClientIDMode="Static" OnTextChanged="SoyadiTxt_TextChanged" AutoPostBack="True"></asp:TextBox>
+                                                <asp:TextBox ID="SoyadiTxt" runat="server" CssClass="form-control" ToolTip="Soyadı" type="text" ClientIDMode="Static"></asp:TextBox>
                                             </div>
                                             <div class="row">
                                                 <div class="col">
@@ -250,8 +250,11 @@
                                             </div>
                                             <div class="form-group m-0">
                                                 <label class="form-label fw-semibold" for="KullaniciAdiTxt">Kullanıcı Adı</label>
-                                                <asp:TextBox ID="KullaniciAdiTxt" runat="server" CssClass="form-control" ToolTip="Bilgisayar Kullanıcı Adı" type="text"></asp:TextBox>
-                                                <asp:RequiredFieldValidator runat="server" ControlToValidate="KullaniciAdiTxt" ForeColor="Red" ErrorMessage="Zorunlu Alan"> </asp:RequiredFieldValidator>
+                                                <asp:TextBox ID="KullaniciAdiTxt" runat="server" CssClass="form-control" ReadOnly="true" ToolTip="Bilgisayar Kullanıcı Adı" type="text"></asp:TextBox>
+                                                <asp:Label ID="AdDurumuLbl" runat="server" Text="AD hesabı, Bilgi Sistemleri onayından sonra eşleştirilecektir." />
+                                                <asp:DropDownList ID="AdHesapDDL" runat="server" CssClass="form-select" aria-label="Eşleşmemiş AD hesapları" Visible="false" />
+                                                <asp:Button ID="AdEsleBtn" runat="server" CssClass="btn btn-outline-primary" Text="Eşleştir ve kaydet" Visible="false" CausesValidation="false" OnClick="AdEsleBtn_Click" />
+                                                <asp:Button ID="ItBildirBtn" runat="server" CssClass="btn btn-outline-secondary" Text="Bilgi Sistemleri bildirimini gönder" Visible="false" CausesValidation="false" OnClick="ItBildirBtn_Click" />
                                             </div>
                                         </div>
                                     </div>

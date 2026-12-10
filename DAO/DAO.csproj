@@ -104,6 +104,7 @@
     <Compile Include="Repositories\Ortak\PortalLogReadRepository.cs" />
     <Compile Include="Repositories\Ortak\OrtakParametreRepository.cs" />
     <Compile Include="Repositories\IKYS\PersonelRepository.cs" />
+    <Compile Include="Repositories\IKYS\PersonelAdRepository.cs" />
     <Compile Include="Repositories\IKYS\IzinTalepRepository.cs" />
     <Compile Include="Repositories\IKYS\MahsupRepository.cs" />
     <Compile Include="Repositories\IKYS\MaasHareketRepository.cs" />
