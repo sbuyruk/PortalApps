@@ -124,7 +124,7 @@
                     href="">
                     <i class="fa fa-book" aria-hidden="true"></i>
                 </a>
-                <asp:Label CssClass="form-label fw-semibold  btn-outline-success mb-1" ID="TitleLbl" runat="server" Text="Personel Girişi"></asp:Label>
+                <asp:Label CssClass="form-label fw-semibold  btn-outline-success mb-1" ID="TitleLbl" runat="server" Text="Personel GirişiX"></asp:Label>
                 <asp:Label CssClass="form-label fw-semibold text-white" ID="PersonelIdLbl" Visible="false" runat="server"></asp:Label>
             </h3>
         </div>
