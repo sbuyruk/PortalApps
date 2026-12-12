@@ -147,11 +147,12 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP
 
                 if (kiraci != null)
                 {
+                    KiraciIdQS = kiraci.Id.ToString();
                     bool isKiraciLoaded = KiraciBilgileriniDoldur(kiraci);
-                    EnableOdemeSozlesmeBtns(KiraciIdQS);
+                    EnableOdemeSozlesmeBtns(kiraci.Id);
                     if (isKiraciLoaded)
                     {
-                        OdemeleriHesaplaOdemePlaniniGuncelle(kiraci.Id);
+                        BakiyeleriHesaplaBtn.Visible = true;
                         SozlesmelerTablosunuDoldur(kiraci.Id);
                     }
                 }
@@ -191,34 +192,31 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP
             }
             return dataFilledToModal;
         }
-        private void EnableOdemeSozlesmeBtns(string kiraciId)
+        private void EnableOdemeSozlesmeBtns(int kiraciId)
         {
-            Kiraci kiraci = new Kiraci();
-            kiraci = new Model.Services.TBYS.KiraciService(LoggingContext).GetById(KiraciIdQS.ConvertToInt());
-            if (kiraci != null)//bu kiraci varsa
-            {
+            KiraSozlesme sozlesme = new Model.Services.TBYS.KiraSozlesmeService(LoggingContext).GetActiveByKiraciId(kiraciId);
+            KiraKartiBtn.Visible = sozlesme != null;
+            bool planVar = sozlesme != null && new Model.Services.TBYS.OdemePlaniService(LoggingContext).Exists(sozlesme.Id);
+            OdemePlaniGoruntuleBtn.Visible = planVar;
+            OdemePlaniBtn.Visible = planVar;
+        }
 
-                KiraSozlesme kiraSozlesme = new KiraSozlesme();
-                kiraSozlesme = new Model.Services.TBYS.KiraSozlesmeService(LoggingContext).GetActiveByKiraciId(kiraci.Id);
-                if (kiraSozlesme != null) //bu sozlesme varsa
-                {
-                    KiraKartiBtn.Visible = true;
-                    OdemePlaniGoruntuleBtn.Visible = false;
-                    OdemePlaniBtn.Visible = false;
-                    OdemePlani odemePlani = new OdemePlani();
-                    bool odemePlaniVarMi = new Model.Services.TBYS.OdemePlaniService(LoggingContext).Exists(kiraSozlesme.Id);
-                    if (odemePlaniVarMi)
-                    {
-                        OdemePlaniGoruntuleBtn.Visible = true;
-                        OdemePlaniBtn.Visible = true;
-                    }
-                }
-                else
-                {
-                    KiraKartiBtn.Visible = false;
-                }
+        protected void BakiyeleriHesaplaBtn_Click(object sender, EventArgs e)
+        {
+            int kiraciId = KiraciIdQS.ConvertToInt();
+            try
+            {
+                OdemeleriHesaplaOdemePlaniniGuncelle(kiraciId);
+                SozlesmelerTablosunuDoldur(kiraciId);
+                Messages.Success("Kiracının bakiyeleri yeniden hesaplandı.", 2000);
+            }
+            catch (Exception error)
+            {
+                if (error is System.Threading.ThreadAbortException) throw;
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.KiraBakiyeDevriWP.BakiyeleriHesaplaBtn_Click", error);
             }
         }
+
         private void OdemeleriHesaplaOdemePlaniniGuncelle(int kiraciId)
         {
             using (SqlTransactionContext transaction = new SqlTransactionContext())
@@ -435,8 +433,9 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP
             try
             {
                 KiraSozlesme item = new Model.Services.TBYS.KiraSozlesmeService(LoggingContext).GetById(paramSozlesmeIdLbl.Value.ConvertToInt());
-                if (item == null) throw new InvalidOperationException("Sözleşme bulunamadı.");
-                bool changed = new KiraBakiyeDevriOtomatik(LoggingContext).DevirAl(item);
+                if (item == null || item.KiraciId != KiraciIdQS.ConvertToInt())
+                    throw new InvalidOperationException("Kiracının sözleşmesi bulunamadı.");
+                bool changed = new KiraBakiyeDevriOtomatik(LoggingContext).DevirAl(item, kaynakBakiyeyiGuncelle: true);
                 SozlesmelerTablosunuDoldur(item.KiraciId);
                 if (changed)
                     Messages.Success("Devir alma işlemi tamamlandı.", 2000);
