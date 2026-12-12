@@ -116,7 +116,12 @@ namespace Model.Ortak
             {
                 if (odemePlani.Sira == 0 || odemePlani.VadeBasTar > kiraSozlesme.SozBitTar) continue;
                 YasalFaiz yasalFaiz = new YasalFaizService(context).GetByYearMonth(odemePlani.VadeBasTar.Year, odemePlani.VadeBasTar.Month, transaction);
-                if (yasalFaiz == null) throw new InvalidOperationException("İlgili dönem için yasal faiz oranı bulunamadı.");
+                if (yasalFaiz == null)
+                {
+                    throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture,
+                        "{0:MM/yyyy} dönemi için yasal faiz kaydı bulunamadı. Dosya no: {1}, sözleşme ID: {2}.",
+                        odemePlani.VadeBasTar, kiraSozlesme.DosyaNo, kiraSozlesme.Id));
+                }
                 faizOrani = yasalFaiz.FaizOrani <= 0 ? faizOrani : yasalFaiz.FaizOrani;
                 decimal borc = -odemePlani.KiraBedeli;
                 odemePlani.OdenenTutar = new Model.Services.TBYS.OdemeService(context).GetSumBySozlesmeIdOdemePlaniId(kiraSozlesme.Id, odemePlani.Id, transaction);
