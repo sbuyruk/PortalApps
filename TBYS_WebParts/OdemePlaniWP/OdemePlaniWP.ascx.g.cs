@@ -281,7 +281,7 @@ namespace TBYS_WebParts.OdemePlaniWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Ödeme Planı";
+            @__ctrl.Text = "Ödeme Planı ";
             return @__ctrl;
         }
         
