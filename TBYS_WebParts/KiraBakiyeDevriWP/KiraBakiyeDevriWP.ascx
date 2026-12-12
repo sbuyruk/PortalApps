@@ -87,6 +87,8 @@
 
                     </div>
                     <div class="form-group">
+                        <p>Tabloda son kaydedilen bakiyeler gösterilir. Devir sırasında önceki sözleşmenin bakiyesi yeniden hesaplanır.</p>
+                        <asp:Button ID="BakiyeleriHesaplaBtn" runat="server" CssClass="btn btn-outline-secondary" Text="Bakiyeleri Yeniden Hesapla" Visible="false" OnClick="BakiyeleriHesaplaBtn_Click" />
                         <table id="CustomDataTable" class="table table-striped row-border" width="100%">
                             <thead>
                                 <tr>
@@ -158,5 +160,8 @@
                 </div>
             </div>
         </ContentTemplate>
+        <Triggers>
+            <asp:PostBackTrigger ControlID="BakiyeleriHesaplaBtn" />
+        </Triggers>
     </asp:UpdatePanel>
 </div>

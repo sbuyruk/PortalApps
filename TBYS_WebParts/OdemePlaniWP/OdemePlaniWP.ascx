@@ -115,7 +115,7 @@
                     <asp:LinkButton ID="KiraciKartiBtn" CssClass="btn btn-outline-secondary float-end" runat="server" Text="Kira Kartı" OnClick="KiraciKartiBtn_Click" />
                     <asp:LinkButton ID="OdemePlaniListBtn" CssClass="btn btn-outline-secondary float-end" runat="server" Text="Ödeme Planları" OnClick="OdemePlaniListBtn_Click" />
                     <asp:LinkButton ID="KiraciAylikOdemeBtn" CssClass="btn btn-outline-secondary float-end" runat="server" Text="Aylık Ödemeler" OnClick="KiraciAylikOdemeBtn_Click" />
-                    <asp:LinkButton ID="BakiyeDevirBtn" CssClass="btn btn-outline-secondary float-end" runat="server" Text="Bakiye Devir İşlemleri" OnClick="BakiyeDevirBtn_Click" />
+                    <asp:HyperLink ID="BakiyeDevirLink" CssClass="btn btn-outline-secondary float-end" runat="server" Text="Bakiye Devir İşlemleri" Visible="false" />
                 </div>
             </div>
             <%--Modal: Odemelerin Listesi--%>

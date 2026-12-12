@@ -42,6 +42,11 @@ namespace Model.TBYS
 
         public bool DevirAl(KiraSozlesme item)
         {
+            return DevirAl(item, kaynakBakiyeyiGuncelle: false);
+        }
+
+        public bool DevirAl(KiraSozlesme item, bool kaynakBakiyeyiGuncelle)
+        {
             if (item == null) return false;
             using (SqlTransactionContext transaction = new SqlTransactionContext())
             {
@@ -51,6 +56,8 @@ namespace Model.TBYS
                 if (current == null) return false;
                 KiraSozlesme previous = contracts.GetPreviousByTenant(current.KiraciId, current.SozBasTar, transaction);
                 if (previous == null) return false;
+                if (kaynakBakiyeyiGuncelle && !TBYSOrtak.BakiyeBorcHesapla(previous, context, transaction))
+                    throw new InvalidOperationException("Önceki sözleşmenin bakiyesi güncellenemedi.");
                 List<OdemePlani> previousPlans = plans.GetBySozlesmeId(previous.Id, transaction);
                 if (previousPlans.Count == 0) return false;
                 OdemePlani last = previousPlans.Last();
@@ -63,7 +70,11 @@ namespace Model.TBYS
                 bool contractChanged = current.DevirAnaPara != principal
                     || current.DevirFaizTutari != interest || current.DevirFaizliBakiye != balance;
                 bool planChanged = carry.AnaPara != principal || carry.FaizTutari != interest || carry.FaizliBakiye != balance;
-                if (!contractChanged && !planChanged) return false;
+                if (!contractChanged && !planChanged)
+                {
+                    transaction.Complete();
+                    return false;
+                }
                 if (contractChanged)
                 {
                     current.DevirAnaPara = principal;
@@ -81,8 +92,11 @@ namespace Model.TBYS
                         throw new InvalidOperationException("Ödeme planının devir satırı güncellenemedi.");
                 }
                 foreach (KiraSozlesme contract in contracts.GetAllByKiraciId(current.KiraciId, transaction).OrderBy(x => x.SozBasTar))
+                {
+                    if (kaynakBakiyeyiGuncelle && contract.Id == previous.Id) continue;
                     if (!TBYSOrtak.BakiyeBorcHesapla(contract, context, transaction))
                         throw new InvalidOperationException("Kiracının ödeme planları güncellenemedi.");
+                }
                 transaction.Complete();
             }
             return true;
