@@ -164,6 +164,9 @@ namespace TBYS_WebParts.OdemePlaniWP
                         AdiLbl.Text = KiraciGetir(kiraSozlesme.KiraciId) + "( Sözleşme : " + kiraSozlesme.SozBasTar.ConvertToDatetimeEmptyIfNull() + " - " + kiraSozlesme.SozBitTar.ConvertToDatetimeEmptyIfNull() + ")";
                         if (string.IsNullOrEmpty(KiraciIdQS))
                             KiraciIdQS = kiraSozlesme.KiraciId.ToString();
+                        BakiyeDevirLink.NavigateUrl = new Uri(Page.Request.Url,
+                            ProjeConstants.PAGE_KIRA_BAKIYEDEVRI + "?KiraciId=" + kiraSozlesme.KiraciId).PathAndQuery;
+                        BakiyeDevirLink.Visible = true;
                         if (!Page.IsPostBack)
                         {
                             TBYSOrtak.BakiyeBorcHesapla(kiraSozlesme, LoggingContext);
@@ -473,10 +476,6 @@ namespace TBYS_WebParts.OdemePlaniWP
             }
 
             RedirectToPage(ProjeConstants.PAGE_KIRACI_AYLIKODEME + "?KiraciId=" + KiraciIdQS + "&SecilenAy=" + ay + "&SecilenYil=" + yil);
-        }
-        protected void BakiyeDevirBtn_Click(object sender, EventArgs e)
-        {
-            RedirectToPage(ProjeConstants.PAGE_KIRA_BAKIYEDEVRI + "?KiraciId=" + KiraciIdQS);
         }
         protected void OdemePlaniEkleBtn_Click(object sender, EventArgs e)
         {
