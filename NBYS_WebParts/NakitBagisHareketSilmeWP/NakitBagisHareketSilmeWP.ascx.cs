@@ -6,6 +6,7 @@ using Model.Services.Ortak;
 using Model.Services.NBYS;
 using System;
 using System.ComponentModel;
+using System.Data;
 using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -137,9 +138,17 @@ namespace NBYS_WebParts.NakitBagisHareketSilmeWP
         }
         private string BagisHareketListesiJson()
         {
-            NakitBagisHareket nbh = new NakitBagisHareket();
-            var json = new NakitBagisHareketService(LoggingContext).ListByDurumTarihJson(AyDDL.SelectedItem.Value, SecilenYilQS, ProjeConstants.IL_HEPSI);
-            return json;
+            DataTable bagislar = new NakitBagisHareketService(LoggingContext).ListByDurumTarih(
+                AyDDL.SelectedValue, SecilenYilQS, ProjeConstants.IL_HEPSI);
+            if (bagislar == null) return "[]";
+
+            DateTime ilkSilinebilirTarih = NbysDonationWriteService.EarliestDeletableDonationDate;
+            bagislar.Columns.Add("Silinebilir", typeof(bool));
+            foreach (DataRow bagis in bagislar.Rows)
+            {
+                bagis["Silinebilir"] = (DateTime)bagis["BagisTarihi"] >= ilkSilinebilirTarih;
+            }
+            return new NakitBagisHareket().ToJSON(bagislar);
         }
         private void TabloOlustur()
         {
@@ -182,11 +191,8 @@ namespace NBYS_WebParts.NakitBagisHareketSilmeWP
                     {
                     targets: 7,
                     render: function(data, type, row, meta) {
-                        var today = moment();
-                        var isLinkVisible =today.diff(row.BagisTarihi, 'days') <= 240; // 240 günden eski kayitlar için linki gizle
-
-                        if (isLinkVisible) {
-                            return '<a href=""#"" onclick=""CallButtonClick(' + data + ');"" class=""btn btn-outline-danger"">Kayit Sil</a>';
+                        if (row.Silinebilir) {
+                            return '<a href=""#"" onclick=""CallButtonClick(' + data + ');"" class=""btn btn-outline-danger"">Kayıt Sil</a>';
                         } else {
                             return 'Silme süresi dolmuş';
                         }
@@ -245,16 +251,11 @@ namespace NBYS_WebParts.NakitBagisHareketSilmeWP
         }
         private void YilDDLDoldur()
         {
-            DateTime today = DateTime.Today;
-
-            DateTime basyil = today.AddMonths(-1);
-            DateTime bityil = DateTime.Today;
-            int fark = bityil.Year - basyil.Year;
-            int yil = basyil.Year;
-            for (int i = 0; i <= fark; i++)
+            int ilkYil = NbysDonationWriteService.EarliestDeletableDonationDate.Year;
+            int sonYil = DateTime.Today.Year;
+            for (int yil = ilkYil; yil <= sonYil; yil++)
             {
                 YilDDL.Items.Add(new ListItem(yil.ToString()));
-                yil++;
             }
 
         }

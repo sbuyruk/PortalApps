@@ -78,6 +78,11 @@ namespace Model.Services.NBYS
             return NbysDonationWriteResult.Completed;
         }
 
+        public static DateTime EarliestDeletableDonationDate
+        {
+            get { return DateTime.Today.AddYears(-1); }
+        }
+
         public NbysDonationWriteResult Delete(int id, string reason)
         {
             bool retainedGift = false;
@@ -87,7 +92,7 @@ namespace Model.Services.NBYS
                 NakitBagisci donor;
                 NbysDonationWriteResult loaded = LoadDonation(id, transaction, out donation, out donor);
                 if (loaded != NbysDonationWriteResult.Completed) return loaded;
-                if ((DateTime.Today - donation.BagisTarihi.Date).TotalDays > 240) return NbysDonationWriteResult.Expired;
+                if (donation.BagisTarihi.Date < EarliestDeletableDonationDate) return NbysDonationWriteResult.Expired;
                 Armagan gift = First<Armagan>(repository.SelectGift(donation.ArmaganId, transaction));
                 if (gift != null && gift.BagisciId != donor.Id) return NbysDonationWriteResult.Conflict;
                 bool deleteGift = gift != null && gift.Durum == ProjeConstants.DURUM_GONDERILMEDI

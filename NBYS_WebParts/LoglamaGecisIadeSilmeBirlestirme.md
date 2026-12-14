@@ -37,7 +37,7 @@ Kaynakta TekrarArmaganHesapla yardımcılarının çalışır bir hesaplama yapm
 
 ## Silme ve bağlantı bütünlüğü
 
-Mevcut istemci kuralı olan 240 gün, onay anında sunucuda da doğrulanır; yalnızca düğmenin görünürlüğüne güvenilmez.
+Bağış tarihi, bugünden bir yıl öncesine eşit veya daha yeniyse silme düğmesi gösterilir. Sunucu silme işlemini onay anındaki tarihe göre yeniden denetler.
 Bağış arşivi yazılır ve kayıt silinir. Gönderilmemiş armağan ancak başka bağış veya düzenli bağışçı kaydı tarafından kullanılmıyorsa arşivlenip silinir.
 Gönderilmiş/durumu farklı veya başka kayda bağlı armağan korunur. Başarı mesajı bu durumda “Bağlı armağan korundu.” açıklamasını taşır.
 EkstreAktarma_Table ve DuzenliNakitBagisci_Table içinde silinen bağışa ait NakitBagisHareketId bağlantıları aynı transaction'da 0'a alınır. Eski kimlik arşiv ve audit'te korunur. 0, kaynakta mevcut import başlangıç değeridir.
@@ -100,7 +100,7 @@ Bağımsız ekstre import/aktarma ve düzenli bağışçı iş kuralları bu dal
 1. Solution/NBYS WSP'yi derleyip TEST'te yayımlayın. Üç ekranın açılış/arama/detay ve ilgili SELECT izlerini, ortak OperationId'yi kontrol edin. Postback yeni açılış üretmemeli.
 2. İki yıl sınırının içindeki test bağışını iade edin. Bağış tutarı sıfır, iade tutarı önceki tutar olmalı. Gönderilmemiş armağan geçersiz/para iade durumuna geçmeli; gönderilmiş armağan korunmalı. Tek başarı ve aynı işlemde audit beklenir.
 3. Aynı iadeyi tekrar gönderin; ikinci tutar değişikliği/audit olmadan anlamlı uyarı beklenir. İade tarih/sebebini düzenleyin; iade olmayan kayıtta, geçersiz tarihte veya süresi dolmuş ilk iadede uyarı ve sıfır yazma beklenir.
-4. 240 günlük sınır içindeki test bağışını silin. Bağış/arşiv/audit aynı işlemde oluşmalı. Süresi geçmiş bağışı onay ekranından/daha önce açılmış modalden göndermeyi deneyin; sunucu reddetmeli.
+4. Tam bir yıl önceki test bağışını silin. Bağışın silinmesi, arşiv ve audit kayıtları aynı işlemde gerçekleşmeli. Sınırdan bir gün önceki bağışta silme düğmesi görünmemeli. Süresi dolan bir bağışı daha önce açılmış onay ekranından silmeyi deneyin. Sunucu işlemi reddetmeli.
 5. Bağışa bağlı ekstre/düzenli bağışçı satırında NakitBagisHareketId temizliğini ve eski kimliğin audit/arşivde bulunmasını kontrol edin. AktarildiMi ve düzenli bağış toplamlarının değişmediğini doğrulayın.
 6. Başka bağışa veya düzenli kayda bağlı armağan ve kalan başka referanslı bağışçı silinmemeli. Başka bağlantısı olmayan son bağışta uygun armağan/bağışçı arşivlenip silinmeli. Korunan armağan başarı mesajında açıklanmalı.
 7. En az iki kaynağı tek hedefte birleştirin. Bütün hareketler, geçersiz dahil armağan geçmişi, ekstre ve düzenli bağışçı bağlantıları hedefe geçmeli; kaynaklar silinmeli; hedef kişisel bilgileri değişmemeli. Tek başarı ve ortak OperationId beklenir.
