@@ -35,7 +35,7 @@ namespace NBYS_WebParts.Logging
                 case NbysDonationWriteResult.Expired:
                     message = context.WebPart == "BagisIadesiWP"
                         ? "Bağışın iki yıllık iade süresi dolmuş. İade kaydedilemez."
-                        : "Bağışın 240 günlük silme süresi dolmuş. Silme yapılamadı.";
+                        : "Bağışın bir yıllık silme süresi dolmuş. Silme yapılamadı.";
                     break;
                 case NbysDonationWriteResult.AlreadyRefunded: message = "Bu bağış daha önce iade edilmiş. Değişiklik için iade düzenleme işlemini kullanın."; break;
                 case NbysDonationWriteResult.NotRefunded: message = "Bu bağış için düzenlenecek bir iade kaydı bulunmuyor."; break;
