@@ -22,8 +22,8 @@ namespace TBYS_WebParts.TasinmazResimleriWP
     [ToolboxItemAttribute(false)]
     public partial class TasinmazResimleriWP : WebPart
     {
-        private const string TapuSenediDosyaKoku = "TapuSenedi";
-        private const string VakiflarTasinmazBildirimiDosyaKoku = "VakiflarTasinmazBildirimi";
+        private const string TapuSenediDosyaKoku = ProjeConstants.DOSYA_TAPU_SENEDI;
+        private const string VakiflarTasinmazBildirimiDosyaKoku = ProjeConstants.DOSYA_VAKIFLAR_TASINMAZ_BILDIRIMI;
 
         private PortalLogContext LoggingContext
         {
