@@ -180,7 +180,7 @@ namespace IKYS_WebParts.YoklamaGirisiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "col-form-label  text-success ";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Yoklama Girişi";
+            @__ctrl.Text = "Yoklama Girişi ";
             return @__ctrl;
         }
         

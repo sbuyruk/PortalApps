@@ -85,6 +85,10 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.Button BakiyeleriHesaplaBtn;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         protected global::System.Web.UI.WebControls.LinkButton NextBtn;
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
@@ -170,7 +174,7 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "TitleLbl";
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
-            @__ctrl.Text = "Kira Bakiye Devri ";
+            @__ctrl.Text = "Kira Bakiye Devri";
             return @__ctrl;
         }
         
@@ -312,6 +316,24 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
             ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "form-control ");
             @__ctrl.ToolTip = "Kiracının telefonu";
             ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("ReadOnly", "true");
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.Button @__BuildControlBakiyeleriHesaplaBtn() {
+            global::System.Web.UI.WebControls.Button @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.Button();
+            this.BakiyeleriHesaplaBtn = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "BakiyeleriHesaplaBtn";
+            @__ctrl.CssClass = "btn btn-outline-secondary";
+            @__ctrl.Text = "Bakiyeleri Yeniden Hesapla";
+            @__ctrl.Visible = false;
+            @__ctrl.Click -= new System.EventHandler(this.BakiyeleriHesaplaBtn_Click);
+            @__ctrl.Click += new System.EventHandler(this.BakiyeleriHesaplaBtn_Click);
             return @__ctrl;
         }
         
@@ -713,6 +735,12 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
 
                     </div>
                     <div class=""form-group"">
+                        <p>Tabloda son kaydedilen bakiyeler gösterilir. Devir sırasında önceki sözleşmenin bakiyesi yeniden hesaplanır.</p>
+                        "));
+            global::System.Web.UI.WebControls.Button @__ctrl12;
+            @__ctrl12 = this.@__BuildControlBakiyeleriHesaplaBtn();
+            @__parser.AddParsedSubObject(@__ctrl12);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                         <table id=""CustomDataTable"" class=""table table-striped row-border"" width=""100%"">
                             <thead>
                                 <tr>
@@ -738,42 +766,42 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
                 </div>
                 <div class=""card-footer"">
                     "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl12;
-            @__ctrl12 = this.@__BuildControlNextBtn();
-            @__parser.AddParsedSubObject(@__ctrl12);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl13;
-            @__ctrl13 = this.@__BuildControlPrevBtn();
+            @__ctrl13 = this.@__BuildControlNextBtn();
             @__parser.AddParsedSubObject(@__ctrl13);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n\r\n                    "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl14;
-            @__ctrl14 = this.@__BuildControlOdemePlaniGoruntuleBtn();
-            @__parser.AddParsedSubObject(@__ctrl14);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl14;
+            @__ctrl14 = this.@__BuildControlPrevBtn();
+            @__parser.AddParsedSubObject(@__ctrl14);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl15;
-            @__ctrl15 = this.@__BuildControlOdemePlaniBtn();
+            @__ctrl15 = this.@__BuildControlOdemePlaniGoruntuleBtn();
             @__parser.AddParsedSubObject(@__ctrl15);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl16;
-            @__ctrl16 = this.@__BuildControlKiraKartiBtn();
+            @__ctrl16 = this.@__BuildControlOdemePlaniBtn();
             @__parser.AddParsedSubObject(@__ctrl16);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl17;
-            @__ctrl17 = this.@__BuildControlKiraciListesiBtn();
+            @__ctrl17 = this.@__BuildControlKiraKartiBtn();
             @__parser.AddParsedSubObject(@__ctrl17);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl18;
-            @__ctrl18 = this.@__BuildControlKiraciAylikOdemeBtn();
+            @__ctrl18 = this.@__BuildControlKiraciListesiBtn();
             @__parser.AddParsedSubObject(@__ctrl18);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl19;
+            @__ctrl19 = this.@__BuildControlKiraciAylikOdemeBtn();
+            @__parser.AddParsedSubObject(@__ctrl19);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                </div>\r\n            </div>\r\n            <div style=\"display: no" +
                         "ne\">\r\n                "));
-            global::System.Web.UI.HtmlControls.HtmlInputText @__ctrl19;
-            @__ctrl19 = this.@__BuildControlparamSozlesmeIdLbl();
-            @__parser.AddParsedSubObject(@__ctrl19);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl20;
-            @__ctrl20 = this.@__BuildControlDevirAlBtn();
+            global::System.Web.UI.HtmlControls.HtmlInputText @__ctrl20;
+            @__ctrl20 = this.@__BuildControlparamSozlesmeIdLbl();
             @__parser.AddParsedSubObject(@__ctrl20);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl21;
+            @__ctrl21 = this.@__BuildControlDevirAlBtn();
+            @__parser.AddParsedSubObject(@__ctrl21);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
             </div>
             <div class=""modal"" id=""OdemePlaniModal"" role=""dialog"">
@@ -784,19 +812,19 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
                             <div>
                                 <h3>Kira Ödeme Planı
 									"));
-            global::System.Web.UI.WebControls.Label @__ctrl21;
-            @__ctrl21 = this.@__BuildControlKiraciTitleLbl();
-            @__parser.AddParsedSubObject(@__ctrl21);
+            global::System.Web.UI.WebControls.Label @__ctrl22;
+            @__ctrl22 = this.@__BuildControlKiraciTitleLbl();
+            @__parser.AddParsedSubObject(@__ctrl22);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                </h3>\r\n                            </div>\r\n\r\n  " +
                         "                          <div class=\"card-body\">\r\n                             " +
                         "   "));
-            global::System.Web.UI.WebControls.Label @__ctrl22;
-            @__ctrl22 = this.@__BuildControlDevirLbl();
-            @__parser.AddParsedSubObject(@__ctrl22);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                "));
-            global::System.Web.UI.WebControls.Table @__ctrl23;
-            @__ctrl23 = this.@__BuildControlOdemePlaniTable();
+            global::System.Web.UI.WebControls.Label @__ctrl23;
+            @__ctrl23 = this.@__BuildControlDevirLbl();
             @__parser.AddParsedSubObject(@__ctrl23);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                "));
+            global::System.Web.UI.WebControls.Table @__ctrl24;
+            @__ctrl24 = this.@__BuildControlOdemePlaniTable();
+            @__parser.AddParsedSubObject(@__ctrl24);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                             </div>
 
@@ -813,6 +841,25 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.PostBackTrigger @__BuildControl__control12() {
+            global::System.Web.UI.PostBackTrigger @__ctrl;
+            @__ctrl = new global::System.Web.UI.PostBackTrigger();
+            @__ctrl.ControlID = "BakiyeleriHesaplaBtn";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private void @__BuildControl__control11(System.Web.UI.UpdatePanelTriggerCollection @__ctrl) {
+            global::System.Web.UI.PostBackTrigger @__ctrl1;
+            @__ctrl1 = this.@__BuildControl__control12();
+            @__ctrl.Add(@__ctrl1);
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         private global::System.Web.UI.UpdatePanel @__BuildControlUpdatePanel() {
             global::System.Web.UI.UpdatePanel @__ctrl;
             @__ctrl = new global::System.Web.UI.UpdatePanel();
@@ -820,6 +867,7 @@ namespace TBYS_WebParts.KiraBakiyeDevriWP {
             @__ctrl.ContentTemplate = new System.Web.UI.CompiledTemplateBuilder(new System.Web.UI.BuildTemplateMethod(this.@__BuildControl__control2));
             @__ctrl.ID = "UpdatePanel";
             @__ctrl.UpdateMode = global::System.Web.UI.UpdatePanelUpdateMode.Conditional;
+            this.@__BuildControl__control11(@__ctrl.Triggers);
             return @__ctrl;
         }
         
