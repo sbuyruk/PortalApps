@@ -34,6 +34,14 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(new SqlQuery("SELECT * FROM TasinmazTaahhut_Table"), "");
         }
 
+        public DataTable SelectAllByTasinmazId(int tasinmazId, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT * FROM TasinmazTaahhut_Table WITH (UPDLOCK, HOLDLOCK)
+                WHERE TasinmazId=@TasinmazId ORDER BY Id");
+            query.AddParameter("@TasinmazId", tasinmazId);
+            return db.SelectFromDb(query, transaction, context);
+        }
+
         public DataTable SelectByBagisciId(int bagisciId)
         {
             SqlQuery query = new SqlQuery("SELECT * FROM TasinmazTaahhut_Table WHERE BagisciId=@BagisciId");

@@ -1,6 +1,7 @@
 using DAO.Repositories.TBYS;
 using DAO.Ortak;
 using DAO.Repositories.Ortak;
+using Microsoft.SharePoint;
 using System.Globalization;
 using Model.Ortak;
 using Model.TBYS;
@@ -242,13 +243,87 @@ namespace Model.Services.TBYS
         {
             return PortalLogContext.ExecuteForEntity(context, "Tasinmaz", () => sourceId, () =>
             {
-                using (SqlTransactionContext transaction = new SqlTransactionContext())
+                using (SPSite site = new SPSite(UtilityHelper.TbysURLGetir()))
+                using (SPWeb web = site.OpenWeb())
                 {
-                    int id = CopyOutOfInventory(sourceId, transaction);
-                    transaction.Complete();
-                    return id;
+                    SPFolder folder = web.Lists[ProjeConstants.TBYSBELGELERI_LIB].RootFolder;
+                    var copies = new List<SPFile>();
+                    int targetId = 0;
+                    bool commitRequested = false;
+                    try
+                    {
+                        using (SqlTransactionContext transaction = new SqlTransactionContext())
+                        {
+                            targetId = CopyOutOfInventory(sourceId, transaction);
+                            CopyPropertyDocuments(web, folder, sourceId, targetId, copies);
+                            transaction.Complete();
+                            commitRequested = true;
+                        }
+                        return targetId;
+                    }
+                    catch (Exception error)
+                    {
+                        // Dispose commits SQL. A lost acknowledgement must not cause a second copy on retry.
+                        if (commitRequested)
+                        {
+                            try
+                            {
+                                if (repository.SelectById(targetId) != null)
+                                {
+                                    PortalTechnicalLog.WriteError(context, "TBYS.TasinmazService.CopyCommit", error);
+                                    return targetId;
+                                }
+                            }
+                            catch (Exception verificationError)
+                            {
+                                PortalTechnicalLog.WriteError(context, "TBYS.TasinmazService.CopyCommit", error);
+                                throw new InvalidOperationException("Kopyalama sonucu doğrulanamadı. Taşınmaz numarası: " + targetId, verificationError);
+                            }
+                        }
+                        RecycleDocumentCopies(copies);
+                        throw;
+                    }
                 }
             });
+        }
+
+        private static void CopyPropertyDocuments(SPWeb web, SPFolder folder, int sourceId, int targetId, List<SPFile> copies)
+        {
+            string[] prefixes =
+            {
+                ProjeConstants.DOSYA_TAPU_SENEDI, ProjeConstants.DOSYA_EMLAKBEYAN_FORMU,
+                ProjeConstants.DOSYA_YAPIKAYIT_BELGESI, ProjeConstants.DOSYA_TAPUKAYIT_BELGESI,
+                ProjeConstants.DOSYA_IMARDURUMU_BELGESI, ProjeConstants.DOSYA_TASINMAZ_RAPORU,
+                ProjeConstants.DOSYA_VAKIFLAR_TASINMAZ_BILDIRIMI
+            };
+            foreach (string prefix in prefixes)
+            {
+                string path = folder.ServerRelativeUrl + "/" + prefix;
+                SPFile source = web.GetFile(path + sourceId + ".pdf");
+                if (source == null || !source.Exists) continue;
+
+                using (var stream = source.OpenBinaryStream())
+                {
+                    SPFile copy = web.Files.Add(path + targetId + ".pdf", stream, false);
+                    copies.Add(copy);
+                }
+            }
+        }
+
+        private void RecycleDocumentCopies(List<SPFile> copies)
+        {
+            foreach (SPFile copy in copies)
+            {
+                try
+                {
+                    copy.Recycle();
+                }
+                catch (Exception error)
+                {
+                    PortalTechnicalLog.WriteError(context, "TBYS.TasinmazService.RecycleDocumentCopies",
+                        new InvalidOperationException("Kopyalanan belge geri dönüşüm kutusuna taşınamadı: " + copy.Name, error));
+                }
+            }
         }
 
         public int CopyOutOfInventory(int sourceId, SqlTransactionContext transaction)
@@ -262,6 +337,8 @@ namespace Model.Services.TBYS
 
                 // Read and lock the entire transfer set before creating the new property.
                 DataTable sourceSections = sectionRepository.SelectAllByTasinmazId(sourceId, transaction, context);
+                DataTable sourceEntries = new SerhBeyanIrtifakRepository(context).SelectAllByTasinmazId(sourceId, transaction, context);
+                DataTable sourcePledges = new TasinmazTaahhutRepository(context).SelectAllByTasinmazId(sourceId, transaction, context);
                 DataTable sourceDonation = donationRepository.SelectByTasinmazId(sourceId, transaction, context);
                 DataTable sourceInsurance = insuranceRepository.SelectLatestByTasinmazId(sourceId, transaction, context);
                 DataTable sourceRepairs = repairRepository.SelectAllByTasinmazId(sourceId, transaction, context);
@@ -299,6 +376,7 @@ namespace Model.Services.TBYS
                         sectionIds.Add(oldId, sectionService.Save(section, transaction));
                     }
                 }
+                CopyRegistryEntriesAndPledges(sourceEntries, sourcePledges, targetId, transaction);
                 if (oldDonation != null) CopyDonation(oldDonation, targetId, transaction);
                 if (sourceInsurance != null)
                 {
@@ -337,6 +415,30 @@ namespace Model.Services.TBYS
                 }
                 return targetId;
             });
+        }
+
+        private void CopyRegistryEntriesAndPledges(DataTable entries, DataTable pledges, int targetId, SqlTransactionContext transaction)
+        {
+            var entryService = new SerhBeyanIrtifakService(context);
+            foreach (SerhBeyanIrtifak entry in new SerhBeyanIrtifak().ToList<SerhBeyanIrtifak>(entries))
+            {
+                entry.Id = 0;
+                entry.TasinmazId = targetId;
+                entry.Degistiren = null;
+                entry.DegistirmeTarihi = DateTime.MinValue;
+                if (entryService.Save(entry, transaction, context) <= 0)
+                    throw new InvalidOperationException("Şerh, beyan veya irtifak kaydı kopyalanamadı.");
+            }
+
+            var pledgeService = new TasinmazTaahhutService(context);
+            foreach (TasinmazTaahhut pledge in new TasinmazTaahhut().ToList<TasinmazTaahhut>(pledges))
+            {
+                pledge.Id = 0;
+                pledge.TasinmazId = targetId;
+                pledge.Degistiren = null;
+                pledge.DegistirmeTarihi = DateTime.MinValue;
+                pledgeService.Save(pledge, transaction);
+            }
         }
 
         private void CopyDonation(Bagis source, int targetId, SqlTransactionContext transaction)

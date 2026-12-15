@@ -1208,7 +1208,8 @@ namespace TBYS_WebParts.TasinmazGirisiWP
 
                 KopyalaNowBtn.Visible = true;
                 SBIDeleteBtn.Visible = false;
-                MesajLbl.Text = "Taşınmaz ve bağımsız bölümleri kopyalanacak, bağış kaydı oluşturulacak. Son sigorta, onarımlar ve sözleşme bağlantıları yeni taşınmaza taşınacak.";
+                MesajLbl.Text = "Taşınmaz, bağımsız bölümleri, şerh, beyan ve irtifak kayıtları, taahhütleri ve mevcut PDF belgeleri kopyalanacak. "
+                    + "Varsa bağış kaydı kopyalanacak. Son sigorta, onarımlar ve sözleşme bağlantıları yeni taşınmaza taşınacak.";
                 MesajLbl1.Text = "Bu taşınmazdan kopyalanarak yeni bir taşınmaz yaratılmasını onaylıyor musunuz?";
                 var openPopup = "OpenSBIModal();";
                 UtilityHelper.ScriptCalistir(openPopup);
@@ -1222,7 +1223,8 @@ namespace TBYS_WebParts.TasinmazGirisiWP
         }
         /// <summary>
         /// Envanterden Çikmis bir tasinmazi yeni bir tasinmaz olarak kopyalar
-        /// Bağımsız bölümleri ve bağış kaydını kopyalar; son sigorta, onarım ve sözleşme bağlantılarını taşır.
+        /// Bölümleri, bağışı, şerh, beyan ve irtifak kayıtlarını, taahhütleri ve PDF belgelerini kopyalar.
+        /// Son sigortayı, onarımları ve sözleşme bağlantılarını yeni taşınmaza taşır.
         /// İş verisi ve audit tek transaction içinde tamamlanır; resim referansları korunur.
         /// </summary>
         /// <param name="sender"></param>

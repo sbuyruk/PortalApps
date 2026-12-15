@@ -1217,6 +1217,8 @@ namespace Utility.ProjeGlobal
         public static string DOSYA_VASIYET = "Vasiyet";
         public static string DOSYA_KIRASOZLESMESI = "KiraSozlesmesi";
         public static string DOSYA_SIGORTAPOLICESI_DASK = "SigortaPolicesiDask";
+        public const string DOSYA_TAPU_SENEDI = "TapuSenedi";
+        public const string DOSYA_VAKIFLAR_TASINMAZ_BILDIRIMI = "VakiflarTasinmazBildirimi";
         public static string DOSYA_EMLAKBEYAN_FORMU = "EmlakBeyanFormu";
         public static string DOSYA_YAPIKAYIT_BELGESI = "YapiKayitBelgesi";
         public static string DOSYA_TAPUKAYIT_BELGESI = "TapuKayitBelgesi";
