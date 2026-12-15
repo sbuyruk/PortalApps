@@ -239,17 +239,18 @@ namespace IKYS_WebParts.YoklamaGirisiWP
                     {
 
                         SelectDDLByText(BulunmamaSebebiDDL, "Görevli");
-                        AciklamaTxt.Text = "Uzaktan Çalisma";
+                        AciklamaTxt.Text = ProjeConstants.BULUNMAMASEBEBI_GOREVLI_UZAKTANCALISMA;
                         AciklamaTxt.Enabled = false;
                         BulunmamaSebebiDDL.Enabled = false;
-                        TitleLbl.Text = "Uzaktan Çalisma Görev Formu";
-                        IletisimBilgileri ib = new IletisimBilgileri();
-                        ib = new IletisimBilgileriService().GetByPersonelId(PersonelIdQS.ConvertToInt(), LoggingContext);
-                        if (ib != null)
+                        TitleLbl.Text = "Uzaktan Çalışma Formu";
+                        if (!Page.IsPostBack)
                         {
-                            Ilce ilce = new IlceService().GetById(ib.Ilcesi, LoggingContext);
-                            string ilcestr = ilce.IlceAdi;
-                            AdresTxt.Text = ib.Adres + " " + ib.Semt + " " + ilcestr;
+                            IletisimBilgileri ib = new IletisimBilgileriService().GetByPersonelId(PersonelIdQS.ConvertToInt(), LoggingContext);
+                            if (ib != null)
+                            {
+                                Ilce ilce = new IlceService().GetById(ib.Ilcesi, LoggingContext);
+                                AdresTxt.Text = ib.Adres + " " + ib.Semt + " " + (ilce == null ? string.Empty : ilce.IlceAdi);
+                            }
                         }
 
                     }
@@ -273,11 +274,11 @@ namespace IKYS_WebParts.YoklamaGirisiWP
                     if (UzaktanCalismaQS.Equals("true"))
                     {
                         SelectDDLByText(BulunmamaSebebiDDL, "Görevli");
-                        AciklamaTxt.Text = "Uzaktan Çalisma";
+                        AciklamaTxt.Text = ProjeConstants.BULUNMAMASEBEBI_GOREVLI_UZAKTANCALISMA;
                         AciklamaTxt.Enabled = false;
                         BulunmamaSebebiDDL.Enabled = false;
-                        TitleLbl.Text = "Uzaktan Çalisma Görev Formu";
-                        RaporAlBtn.Visible = true;
+                        TitleLbl.Text = "Uzaktan Çalışma Formu";
+                        RaporAlBtn.Visible = !string.IsNullOrEmpty(YoklamaIdLbl.Text);
                     }
                 }
 
@@ -312,7 +313,7 @@ namespace IKYS_WebParts.YoklamaGirisiWP
         }
         private void OpenGiris()
         {
-            SaveBtn.Visible = true;
+            SaveBtn.Visible = !UzaktanCalismaQS.Equals("true") || !RaporAlBtn.Visible;
             UpdateBtn.Visible = false;
             DeleteBtn.Visible = false;
             if (!Page.IsPostBack)
@@ -604,31 +605,26 @@ namespace IKYS_WebParts.YoklamaGirisiWP
                     if (isValid)
                     {
                         Yoklama yoklama = Kaydet();
-                        YoklamaIdQS = yoklama.Id.ToString();
-                        if (yoklama!=null)
+                        if (yoklama.Id > 0)
                         {
-                            if (AuthQS.Equals("IKYS"))
-                            {
-
-                            }
-                            else
-                            {
-                                if (!IKYSOrtak.GorevOnayEPostasiGonder(personel, yoklama.Id, "SehirIci", LoggingContext))
-                                    Messages.Warning("Bilgiler kaydedildi ancak bildirim e-postası gönderilemedi. Başvuru kodu: " + LoggingContext.OperationId.ToString("N"));
-                            }
-
+                            YoklamaIdQS = yoklama.Id.ToString();
                             SaveBtn.Visible = false;
-                            if ((BulunmamaSebebiDDL.SelectedItem.Value.ConvertToInt() == ProjeConstants.BULUNMAMASEBEBI_GOREVLI_INT)
-                                && AciklamaTxt.Text.Contains(ProjeConstants.BULUNMAMASEBEBI_GOREVLI_UZAKTANCALISMA))
+                            if (UzaktanCalismaQS.Equals("true") ||
+                                (yoklama.BulunmamaSebebi == ProjeConstants.BULUNMAMASEBEBI_GOREVLI_INT &&
+                                 yoklama.Aciklama.Contains(ProjeConstants.BULUNMAMASEBEBI_GOREVLI_UZAKTANCALISMA)))
                             {
-                                Messages.Success("Görev Kaydedildi. Formun çıktısını 'Rapor Al' düğmesine tıklayarak alabilirsiniz", 4000);
                                 RaporAlBtn.Visible = true;
+                                Messages.Success("Form kaydedildi. Çıktı almak için ‘Rapor Al’ düğmesine tıklayabilirsiniz.", 4000);
                             }
                             else
                             {
                                 Messages.Success("Kaydedildi. ", 4000);
                             }
 
+                            if (!AuthQS.Equals("IKYS") && !IKYSOrtak.GorevOnayEPostasiGonder(personel, yoklama.Id, "SehirIci", LoggingContext))
+                            {
+                                Messages.Warning("Bilgiler kaydedildi ancak bildirim e-postası gönderilemedi. Başvuru kodu: " + LoggingContext.OperationId.ToString("N"));
+                            }
                         }
                     }
                     else
