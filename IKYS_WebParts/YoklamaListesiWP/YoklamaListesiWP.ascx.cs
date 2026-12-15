@@ -17,6 +17,7 @@ namespace IKYS_WebParts.YoklamaListesiWP
     [ToolboxItemAttribute(false)]
     public partial class YoklamaListesiWP : WebPart
     {
+        private Personel oturumPersoneli;
         private PortalLogContext LoggingContext { get { return PortalLogContext.FromCurrentRequest("IKYS", "YoklamaListesiWP"); } }
         private void ReportError(string operation, Exception error)
         {
@@ -137,6 +138,7 @@ namespace IKYS_WebParts.YoklamaListesiWP
                 if (!Page.IsPostBack)
                 {
                     new YoklamaService().TryRecordWebPartOpened(LoggingContext);
+                    oturumPersoneli = IKYSOrtak.PersonelGetir(CurrentUserName, LoggingContext);
                     if (AuthQS.Equals("IKYS"))
                     {
                         TabloOlustur(ProjeConstants.HEPSI_INT);
@@ -144,7 +146,9 @@ namespace IKYS_WebParts.YoklamaListesiWP
 
                     else
                     {
-                        Personel personel = PersonelGetir();
+                        Personel personel = string.IsNullOrEmpty(PersonelIdQS)
+                            ? oturumPersoneli
+                            : new PersonelService().GetById(PersonelIdQS.ConvertToInt(), LoggingContext);
                         if (personel != null)
                         {
                             TabloOlustur(personel.Id);
@@ -221,6 +225,14 @@ namespace IKYS_WebParts.YoklamaListesiWP
                         "&PersonelId=" + buPersonelId + " class='btn btn-outline-primary'>Düzenle</a>";
                 }
 
+                if (oturumPersoneli != null && buPersonelId == oturumPersoneli.Id &&
+                    string.Equals(bulunmamaSebebi, "Görevli", StringComparison.OrdinalIgnoreCase) &&
+                    (string.Equals(aciklama.Trim(), ProjeConstants.BULUNMAMASEBEBI_GOREVLI_UZAKTANCALISMA, StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(aciklama.Trim(), "Uzaktan Çalisma", StringComparison.OrdinalIgnoreCase)))
+                {
+                    yoklamaListItem.Rapor = "<a class='btn btn-outline-success' href='" + ProjeConstants.RAPOR_SEHIRICIGOREVFORMU_URL +
+                        "?YoklamaId=" + yoklamaId + "'>Rapor Al</a>";
+                }
 
                 list.Add(yoklamaListItem);
             }
@@ -236,6 +248,7 @@ namespace IKYS_WebParts.YoklamaListesiWP
             public string BitisTarihi { get; set; }
             public string Aciklama { get; set; }
             public string Duzenle { get; set; }
+            public string Rapor { get; set; }
             public bool Secildi { get; set; }
         }
         private DataTable GetDataTable(int personelId)
@@ -275,6 +288,7 @@ namespace IKYS_WebParts.YoklamaListesiWP
                         { data: 'BitisTarihi' },
                         { data: 'Aciklama' },
                         { data: 'Duzenle' },
+                        { data: 'Rapor', defaultContent: '', orderable: false, searchable: false }
 
                     ],
                     columnDefs: [
@@ -294,23 +308,6 @@ namespace IKYS_WebParts.YoklamaListesiWP
             return tableString;
         }
 
-        private Personel PersonelGetir()
-        {
-            Personel personel = new Personel();
-
-            if (!string.IsNullOrEmpty(PersonelIdQS))
-            {
-                personel = new PersonelService().GetById(PersonelIdQS.ConvertToInt(), LoggingContext);
-
-            }
-            else
-            {
-                string userName = CurrentUserName.Substring(CurrentUserName.LastIndexOf("\\") + 1, CurrentUserName.Length - CurrentUserName.LastIndexOf("\\") - 1);
-                personel = new PersonelService().GetByUserName(userName, LoggingContext);
-            }
-            PersonelIdQS = personel.Id.ToString();
-            return personel;
-        }
         protected void BackBtn_Click(object sender, EventArgs e)
         {
             string currentUrl = System.Web.HttpContext.Current.Request.Url.ToString();
