@@ -383,6 +383,12 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TURK_KARA_KUVVETI_VAKFI);
             EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TURK_DENIZ_KUVVETI_VAKFI);
             EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TURK_HAVA_KUVVETI_VAKFI);
+            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_YENIDEN_INSA);
+            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KAT_IRTIFAKI_TESISI);
+            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI);
+            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT);
+            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA);
+            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KENTSEL_DONUSUM);
         }
         private void KiraDurumuDDLDoldur()
         {

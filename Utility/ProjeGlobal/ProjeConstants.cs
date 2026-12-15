@@ -414,6 +414,12 @@ namespace Utility.ProjeGlobal
         public static string EDINMESEKLI_TURK_KARA_KUVVETI_VAKFI = "TÜRK KARA KUV.GÜÇ.VAKFI";
         public static string EDINMESEKLI_TURK_DENIZ_KUVVETI_VAKFI = "TÜRK DENIZ KUV.GÜÇ.VAKFI";
         public static string EDINMESEKLI_TURK_HAVA_KUVVETI_VAKFI = "TÜRK HAVA KUV.GÜÇ.VAKFI";
+        public static string EDINMESEKLI_YENIDEN_INSA = "Yeniden İnşa";
+        public static string EDINMESEKLI_KAT_IRTIFAKI_TESISI = "Kat İrtifakı Tesisi";
+        public static string EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI = "Mülkiyet Hisse Oranı Düzeltmesi";
+        public static string EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT = "6306 Sayılı Kanun Gereği Tevhit";
+        public static string EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA = "3082 S.Y. Göre Toplulaştırma";
+        public static string EDINMESEKLI_KENTSEL_DONUSUM = "Kentsel Dönüşüm";
 
         //Kira Sözlesme Ödeme plani
         public const string KIRA_ODMSEKLI_AYLIK = "Aylık";
