@@ -30,6 +30,7 @@
                             <th>Bitiş Tarihi</th>
                             <th>Açıklama</th>                        
                             <th>Düzenle</th>
+                            <th>Rapor</th>
                         </tr>
                     </thead>
                 </table>
