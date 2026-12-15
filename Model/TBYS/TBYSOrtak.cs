@@ -216,6 +216,13 @@ namespace Model.Ortak
             List<Odeme> sozlesmeOdemeleri, List<GecikmeZammi> gecikmeZammiListesi,
             ref decimal anaPara, PortalLogContext context, SqlTransactionContext transaction)
         {
+            if (gecikmeZammiListesi.Count > 1)
+            {
+                OranDegisenVadeyiHesapla(kiraSozlesme, odemePlani, sozlesmeOdemeleri, gecikmeZammiListesi,
+                    ref anaPara, context, transaction);
+                return;
+            }
+
             DateTime ilkTarih = odemePlani.VadeBasTar;
             DateTime ikinciTarih = odemePlani.VadeBitTar;
             foreach (GecikmeZammi gecikmeZammi in gecikmeZammiListesi)
@@ -247,6 +254,60 @@ namespace Model.Ortak
                 }
             }
         }
+
+        private static void OranDegisenVadeyiHesapla(KiraSozlesme kiraSozlesme, OdemePlani odemePlani,
+            List<Odeme> sozlesmeOdemeleri, List<GecikmeZammi> oranlar,
+            ref decimal anaPara, PortalLogContext context, SqlTransactionContext transaction)
+        {
+            DateTime vadeBaslangici = odemePlani.VadeBasTar.Date;
+            DateTime vadeBitisi = odemePlani.VadeBitTar.Date;
+            DateTime sonZamGunu = vadeBaslangici.AddDays(29);
+            DateTime beklenenBaslangic = vadeBaslangici;
+
+            foreach (GecikmeZammi oran in oranlar.OrderBy(x => x.BaslangicTarihi))
+            {
+                DateTime baslangic = oran.BaslangicTarihi.Date < vadeBaslangici ? vadeBaslangici : oran.BaslangicTarihi.Date;
+                DateTime bitis = oran.BitisTarihi <= ProjeConstants.NULL_TARIH || oran.BitisTarihi.Date > vadeBitisi
+                    ? vadeBitisi : oran.BitisTarihi.Date;
+                if (baslangic != beklenenBaslangic || bitis < baslangic)
+                    throw new InvalidOperationException("Gecikme zammı dönemleri çakışıyor veya aralarında boşluk var. Ödeme planı: " + odemePlani.Id);
+
+                DateTime ilkGun = baslangic;
+                DateTime zamBitisi = bitis < sonZamGunu ? bitis : sonZamGunu;
+                var odemeler = sozlesmeOdemeleri
+                    .Where(x => x.OdemeTarihi.Date >= baslangic && x.OdemeTarihi.Date <= bitis)
+                    .OrderBy(x => x.OdemeTarihi).ThenBy(x => x.Id);
+
+                foreach (Odeme odeme in odemeler)
+                {
+                    // Ödeme günü için zam, ödeme öncesindeki anapara üzerinden hesaplanır.
+                    DateTime odemeGunu = odeme.OdemeTarihi.Date;
+                    DateTime sonGun = odemeGunu < zamBitisi ? odemeGunu : zamBitisi;
+                    int gunSayisi = Math.Max(0, (sonGun - ilkGun).Days + 1);
+                    // Aynı günün ek tahsilatlarını ve 30 gün dolduktan sonraki ödemeleri de kaydet.
+                    if (gunSayisi == 0)
+                    {
+                        ilkGun = odemeGunu;
+                        sonGun = odemeGunu;
+                    }
+                    GecikmeZammiHesabi(ilkGun, sonGun, kiraSozlesme, odemePlani,
+                        oran, odeme, 0, gunSayisi, ref anaPara, context, transaction);
+                    ilkGun = odemeGunu.AddDays(1);
+                }
+
+                if (ilkGun <= zamBitisi)
+                {
+                    int gunSayisi = (zamBitisi - ilkGun).Days + 1;
+                    GecikmeZammiHesabi(ilkGun, zamBitisi, kiraSozlesme, odemePlani,
+                        oran, null, 0, gunSayisi, ref anaPara, context, transaction);
+                }
+                beklenenBaslangic = bitis.AddDays(1);
+            }
+
+            if (beklenenBaslangic <= vadeBitisi)
+                throw new InvalidOperationException("Vade sonuna kadar geçerli gecikme zammı oranı bulunamadı. Ödeme planı: " + odemePlani.Id);
+        }
+
         private static void GecikmeZammiHesabi(DateTime ilkTarih, DateTime ikinciTarih, KiraSozlesme kiraSozlesme, OdemePlani odemePlani, GecikmeZammi gz, Odeme odeme, int aySayisi, int gunSayisi, ref decimal anaPara, PortalLogContext context, SqlTransactionContext transaction)
         {
             if (odemePlani.Sira <= 0) return;
