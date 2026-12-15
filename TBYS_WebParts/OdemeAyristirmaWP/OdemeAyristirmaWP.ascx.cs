@@ -252,7 +252,7 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
                     odemeListItem.Tutar = tutar;
                     odemeListItem.OdemeSebebi = odemeSebebi;
                     odemeListItem.KiraEkstreAktarmaId = kiraEkstreAktarma.Id;
-                    odemeListItem.KiraSozlesmeId = SozlesmeGetir(kiraciId, OdemeTarihiLbl.Text.ConvertToDatetime());
+                    odemeListItem.KiraSozlesmeId = SozlesmeGetir(kiraciId, kiraEkstreAktarma.OdemeTarihi);
                     odemeListItem.OdemeId = kiraEkstreAktarma.OdemeId;
                     odemeListItem.Kiraci = kiraci +"(KiracıNo:"+kiraciId+" SözleşmeNo:"+ odemeListItem.KiraSozlesmeId+")";
 
@@ -350,7 +350,7 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
                             SozlesmeId = item.KiraSozlesmeId,
                             DovizCinsi = item.DovizCinsi,
                             OdemeSebebiId = item.OdemeSebebiId,
-                            OdemeTarihi = item.OdemeTarihi.ConvertToDatetime(),
+                            OdemeTarihi = kiraEkstreAktarma.OdemeTarihi,
                             OdemeSaati = item.OdemeSaati,
                             Tutar = item.Tutar,
                             Aciklama = item.Aciklama
@@ -358,13 +358,22 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
 
                         if (item.OdemeSebebiId == ProjeConstants.ODEMESEBEBI_KIRA_INT)
                         {
+                            OdemePlani plan = OdemePlaniGetir(item.KiraSozlesmeId, item.KiraciId, kiraEkstreAktarma.OdemeTarihi, transaction);
+                            if (plan == null)
+                            {
+                                Messages.Warning(string.Format(culturInfo,
+                                    "{0} numaralı ekstredeki {1:dd.MM.yyyy} tarihli ödeme için tek bir taksit belirlenemedi. " +
+                                    "{2} numaralı kiracı için seçilen {3} numaralı sözleşmeyi ve ödeme planını kontrol edin. Ayrıştırma kaydedilmedi.",
+                                    kiraEkstreAktarma.Id, kiraEkstreAktarma.OdemeTarihi, item.KiraciId, item.KiraSozlesmeId));
+                                return false;
+                            }
                             Odeme kiraOdemesi = new Odeme
                             {
                                 Aciklama = item.Aciklama,
                                 KiraciId = item.KiraciId,
                                 SozlesmeId = item.KiraSozlesmeId,
-                                OdemePlaniId = OdemePlaniGetir(item.KiraSozlesmeId, item.OdemeTarihi.ConvertToDatetime(), transaction),
-                                OdemeTarihi = item.OdemeTarihi.ConvertToDatetime(),
+                                OdemePlaniId = plan.Id,
+                                OdemeTarihi = kiraEkstreAktarma.OdemeTarihi,
                                 OdenenTutar = item.Tutar
                             };
                             odemeAyristirma.OdemeId = new Model.Services.TBYS.OdemeService(LoggingContext).Save(kiraOdemesi, transaction);
@@ -381,7 +390,7 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
                                     KiraciId = kiraSozlesme.KiraciId,
                                     Aciklama = item.Aciklama,
                                     DovizCinsi = ProjeConstants.DOVIZ_TL,
-                                    IslemTarihi = item.OdemeTarihi.ConvertToDatetime(),
+                                    IslemTarihi = kiraEkstreAktarma.OdemeTarihi,
                                     IslemTipi = item.OdemeSebebiId == ProjeConstants.ODEMESEBEBI_KESINTEMINAT_INT ? ProjeConstants.TEMINAT_ODEMESI : ProjeConstants.TEMINAT_GECICITEMINATODEMESI,
                                     IslemTutari = item.Tutar
                                 };
@@ -439,12 +448,30 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
             KaydetBtn.Visible = false;  
         }
 
-        private int OdemePlaniGetir(int kiraSozlesmeId,DateTime odemeTarihi, SqlTransactionContext transaction)
+        private OdemePlani OdemePlaniGetir(int kiraSozlesmeId, int kiraciId, DateTime odemeTarihi, SqlTransactionContext transaction)
         {
-            OdemePlani odemePlani = new OdemePlani();
-            odemePlani = new Model.Services.TBYS.OdemePlaniService(LoggingContext).GetBySozlesmeIdOdemeTarihi(kiraSozlesmeId, odemeTarihi, transaction);
-            if (odemePlani == null) throw new InvalidOperationException("Ödemenin ait olduğu plan bulunamadı.");
-            return odemePlani.Id;
+            KiraSozlesme sozlesme = new Model.Services.TBYS.KiraSozlesmeService(LoggingContext).GetById(kiraSozlesmeId, transaction);
+            if (sozlesme == null || sozlesme.KiraciId != kiraciId) return null;
+
+            int sonTaksit = Math.Max(1, Math.Min(12, sozlesme.TaksitSayisi));
+            DateTime odemeGunu = odemeTarihi.Date;
+            OdemePlani secilen = null;
+            var planlar = new Model.Services.TBYS.OdemePlaniService(LoggingContext).GetBySozlesmeId(kiraSozlesmeId, transaction);
+            foreach (OdemePlani plan in planlar)
+            {
+                if (plan.Sira < 1 || plan.Sira > sonTaksit) continue;
+                DateTime baslangic = plan.VadeBasTar.Date;
+                if (baslangic == DateTime.MinValue) return null;
+                // Eski planlarda bitiş günü boşsa aylık vade kuralını kullan.
+                DateTime bitis = plan.VadeBitTar == DateTime.MinValue ? baslangic.AddMonths(1).AddDays(-1) : plan.VadeBitTar.Date;
+                if (bitis < baslangic) return null;
+
+                if (odemeGunu < baslangic && plan.Sira != 1) continue;
+                if (odemeGunu > bitis && plan.Sira != sonTaksit) continue;
+                if (secilen != null) return null;
+                secilen = plan;
+            }
+            return secilen;
         }
 
         protected void KiraOdemesiEkleBtn_Click(object sender, EventArgs e)
@@ -491,7 +518,7 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
                         foreach (var item in kiraciList)
                         {
                             KiraSozlesme kiraSozlesme = new KiraSozlesme();
-                            kiraSozlesme = new Model.Services.TBYS.KiraSozlesmeService(LoggingContext).GetNearestByKiraciIdAndDate(item.Id, OdemeTarihiLbl.Text.ConvertToDatetime());
+                            kiraSozlesme = new Model.Services.TBYS.KiraSozlesmeService(LoggingContext).GetNearestByKiraciIdAndDate(item.Id, kiraEkstreAktarma.OdemeTarihi);
                             if (kiraSozlesme != null)
                             {
                                 KiraciDDL.Enabled = true;
@@ -547,13 +574,14 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
                 {
                     OdemeListItem odemeListItem = new OdemeListItem();
                     int kiraciId = KiraciDDL.Items.Count > 0 ? KiraciDDL.SelectedItem.Value.ConvertToInt() : KiraciIdLbl.Text.ConvertToInt();
-                    Kiraci kiraci = new Kiraci();
-                    kiraci = new Model.Services.TBYS.KiraciService(LoggingContext).GetById(kiraciId);
-                    if (kiraci != null)
+                    Kiraci kiraci = new Model.Services.TBYS.KiraciService(LoggingContext).GetById(kiraciId);
+                    if (kiraci == null)
                     {
-                        odemeListItem.KiraciId = kiraci.Id;
-                        odemeListItem.Kiraci = (kiraci.Adi + " " + kiraci.Soyadi).Trim() + " (" + kiraci.Adres + ")" + " (Kiracı No:" + kiraci.Id + ")";
+                        Messages.Warning("Ödeme satırı için geçerli bir kiracı seçin.");
+                        TabloOlustur(kiraEkstreAktarma);
+                        return;
                     }
+                    odemeListItem.Kiraci = (kiraci.Adi + " " + kiraci.Soyadi).Trim() + " (" + kiraci.Adres + ")" + " (Kiracı No:" + kiraci.Id + ")";
 
                     odemeListItem.OdemeTarihi = kiraEkstreAktarma.OdemeTarihi.ConvertToDDMMYYYHHmmFormat();
                     odemeListItem.OdemeSaati = kiraEkstreAktarma.OdemeTarihi.ToString("HH:mm");
@@ -563,8 +591,8 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
                     odemeListItem.OdemeSebebiId = OdemeSebebiIdLbl.Text.ConvertToInt();
                     odemeListItem.OdemeSebebi = OdemeSebebiLbl.Text;
                     odemeListItem.KiraEkstreAktarmaId = kiraEkstreAktarma.Id;
-                    odemeListItem.KiraciId = KiraciDDL.SelectedItem.Value.ConvertToInt();
-                    odemeListItem.KiraSozlesmeId = SozlesmeGetir(kiraci.Id, OdemeTarihiLbl.Text.ConvertToDatetime());
+                    odemeListItem.KiraciId = kiraciId;
+                    odemeListItem.KiraSozlesmeId = SozlesmeGetir(kiraciId, kiraEkstreAktarma.OdemeTarihi);
                     odemeListItem.OdemeId = kiraEkstreAktarma.OdemeId;
 
                     if (!kiraEkstreAktarma.AktarildiMi)
@@ -633,6 +661,11 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
         {
             KiraEkstreAktarma kiraEkstreAktarma = new KiraEkstreAktarma();
             kiraEkstreAktarma = new Model.Services.TBYS.KiraEkstreAktarmaService(LoggingContext).GetById(KiraEkstreAktarmaIdQS.ConvertToInt());
+            if (kiraEkstreAktarma == null)
+            {
+                Messages.Warning("Banka ekstresi bulunamadı. Sayfayı yenileyip tekrar deneyin.");
+                return;
+            }
             decimal islemTutari = IslemTutariTxt.Value.ConvertToDecimal();
             if (islemTutari >= 0)
             {
@@ -643,10 +676,9 @@ namespace TBYS_WebParts.OdemeAyristirmaWP
 
                 odemeListItem.Tutar = IslemTutariTxt.Value.ConvertToDecimal();
                 odemeListItem.Aciklama = IslemAciklamaTxt.Text;
-                odemeListItem.KiraciId = KiraciDDL.SelectedItem.Value.ConvertToInt();
-                odemeListItem.KiraSozlesmeId = SozlesmeGetir(odemeListItem.KiraciId, OdemeTarihiLbl.Text.ConvertToDatetime());
+                odemeListItem.KiraSozlesmeId = SozlesmeGetir(odemeListItem.KiraciId, kiraEkstreAktarma.OdemeTarihi);
 
-                if (ToplamlariDuzenle(kiraEkstreAktarma==null || kiraEkstreAktarma.AktarildiMi))
+                if (ToplamlariDuzenle(kiraEkstreAktarma.AktarildiMi))
                 {
                     odemeListItem.Tutar = oncekiTutar;//ödenen tutar asildi ise eski tutara dön
                 }
