@@ -53,7 +53,7 @@ namespace DAO.Repositories.TBYS
             string tc = isTCKimlikNoFull ? " AND TCKimlikNo IS NOT NULL AND TCKimlikNo > 0" : string.Empty;
             string dogum = isDogumTarihiFull ? " AND DogumTarihi IS NOT NULL AND DogumTarihi!='' AND DogumTarihi>'01.01.1900'" : string.Empty;
             string sag = isSagVefat ? " AND Sag_vefat=@SagVefat" : string.Empty;
-            string ciplak = isCiplakMulkiyet ? " AND A.Id IN (SELECT B.BagisciId FROM Bagis_Table B INNER JOIN Tasinmaz_Table C ON C.Id=B.TasinmazId AND C.MulkiyetSekli=@MulkiyetSekli)" : string.Empty;
+            string ciplak = isCiplakMulkiyet ? " AND A.Id IN (SELECT B.BagisciId FROM TasinmazBagis_Table B INNER JOIN Tasinmaz_Table C ON C.Id=B.TasinmazId AND C.MulkiyetSekli=@MulkiyetSekli)" : string.Empty;
             SqlQuery q = new SqlQuery("SELECT * FROM TasinmazBagisci_Table A WHERE 1>0" + tc + dogum + sag + ciplak);
             if (isSagVefat) q.AddParameter("@SagVefat", sagValue);
             if (isCiplakMulkiyet) q.AddParameter("@MulkiyetSekli", ciplakMulkiyetValue);
@@ -93,7 +93,7 @@ namespace DAO.Repositories.TBYS
         {
             SqlQuery query = new SqlQuery(@"
                 SELECT CASE WHEN
-                    EXISTS (SELECT 1 FROM Bagis_Table WITH (UPDLOCK, HOLDLOCK) WHERE BagisciId=@Id) OR
+                    EXISTS (SELECT 1 FROM TasinmazBagis_Table WITH (UPDLOCK, HOLDLOCK) WHERE BagisciId=@Id) OR
                     EXISTS (SELECT 1 FROM Tasinmaz_Table WITH (UPDLOCK, HOLDLOCK) WHERE BagisciId=@Id) OR
                     EXISTS (SELECT 1 FROM BagisciTalepleri_Table WITH (UPDLOCK, HOLDLOCK) WHERE BagisciId=@Id) OR
                     EXISTS (SELECT 1 FROM BagisciYakinlari_Table WITH (UPDLOCK, HOLDLOCK) WHERE BagisciId=@Id) OR

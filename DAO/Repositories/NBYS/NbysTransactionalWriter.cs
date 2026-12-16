@@ -26,7 +26,7 @@ namespace DAO.Repositories.NBYS
                 case "NakitBagisci_Table": fields = NbysAuditPolicy.DonorFields; break;
                 case "NakitBagisHareket_Table": fields = new[] { "BagisciId", "ArmaganId", "EkstreAktarmaId", "BankaId", "BagisTarihi", "BagisMiktari", "DovizCinsi", "DovizTutari", "DovizKuru", "KurTarihi" }; break;
                 case "Armagan_Table": fields = NbysAuditPolicy.GiftFields; break;
-                case "Bagis_Table": fields = new[] { "ArmaganDurumu", "ArmaganTarihi" }; break;
+                case "TasinmazBagis_Table": fields = new[] { "ArmaganDurumu", "ArmaganTarihi" }; break;
                 case "SMSAylikBagis_Table": fields = new[] { "Yil", "Ay", "TurkcellSMSAdedi", "VodafoneSMSAdedi", "TurkTelekomSMSAdedi", "SMSTutari", "DovizCinsi", "IslemTarihi" }; break;
                 case "BagisaVesileOlanTesekkur_Table": fields = new[] { "BelgeTarihi" }; break;
                 case "DuzenliNakitBagisci_Table": fields = new[] { "BagisciId", "BagisAdedi", "OncekiDonemBagisAdedi", "BagisToplami", "BaslamaTarihi", "BitisTarihi", "Tutar", "Aktif", "ArmaganId", "NakitBagisHareketId" }; break;
@@ -88,9 +88,10 @@ namespace DAO.Repositories.NBYS
         {
             if (operation != "DELETE" && saved == null) throw new InvalidOperationException("Kaydedilen kayıt okunamadı.");
             PortalLogRepository log = new PortalLogRepository();
-            int auditId = log.RecordAudit(context, operation, table.Substring(0, table.Length - 6), id.ToString(CultureInfo.InvariantCulture), transaction);
+            string entityType = table == "TasinmazBagis_Table" ? "Bagis" : table.Substring(0, table.Length - 6);
+            int auditId = log.RecordAudit(context, operation, entityType, id.ToString(CultureInfo.InvariantCulture), transaction);
             if (auditId <= 0) return;
-            NbysAuditPolicy.RecordChanges(log, auditId, table.Substring(0, table.Length - 6), previous, saved, fields, transaction);
+            NbysAuditPolicy.RecordChanges(log, auditId, entityType, previous, saved, fields, transaction);
         }
     }
 }
