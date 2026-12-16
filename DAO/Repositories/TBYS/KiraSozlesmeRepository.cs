@@ -328,7 +328,7 @@ namespace DAO.Repositories.TBYS
                 SELECT A.*
                 FROM KiraSozlesme_Table A
                     LEFT OUTER JOIN SozlesmeTasinmaz_Table B ON B.SozlesmeId=A.Id
-                    LEFT OUTER JOIN Bagis_Table C ON C.TasinmazId=B.TasinmazId
+                    LEFT OUTER JOIN TasinmazBagis_Table C ON C.TasinmazId=B.TasinmazId
                 WHERE A.Aktif=1 AND B.TasinmazId={0}
                 ORDER BY B.TasinmazId", tasinmazId.ReturnQuotedValue());
             return db.SelectFromDb(new SqlQuery(sql), "");

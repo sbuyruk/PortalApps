@@ -30,7 +30,7 @@ namespace DAO.Repositories.NBYS
         public DataTable PropertyDonation(int id, SqlTransactionContext transaction)
         {
             Require(transaction);
-            SqlQuery query = new SqlQuery("SELECT * FROM Bagis_Table WITH (UPDLOCK,HOLDLOCK) WHERE Id=@Id");
+            SqlQuery query = new SqlQuery("SELECT * FROM TasinmazBagis_Table WITH (UPDLOCK,HOLDLOCK) WHERE Id=@Id");
             query.AddParameter("@Id", id);
             return sql.Select(query, transaction);
         }
@@ -61,14 +61,14 @@ namespace DAO.Repositories.NBYS
             string actor, SqlTransactionContext transaction)
         {
             Require(transaction);
-            SqlQuery query = new SqlQuery(@"UPDATE Bagis_Table SET ArmaganId=@Number,ArmaganDurumu=@Status,
+            SqlQuery query = new SqlQuery(@"UPDATE TasinmazBagis_Table SET ArmaganId=@Number,ArmaganDurumu=@Status,
                 ArmaganTarihi=@Date,ArmaganAciklama=@Description,Degistiren=@Actor,DegistirmeTarihi=@Changed WHERE Id=@Id");
             query.AddParameter("@Number", number ?? string.Empty);
             query.AddParameter("@Status", status);
             query.AddParameter("@Date", date);
             query.AddParameter("@Description", description ?? string.Empty);
             Stamp(query, id, actor);
-            new NbysTransactionalWriter(context, "Bagis_Table").Update(query, id, transaction);
+            new NbysTransactionalWriter(context, "TasinmazBagis_Table").Update(query, id, transaction);
         }
 
         private static void Stamp(SqlQuery query, int id, string actor)

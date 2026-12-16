@@ -93,7 +93,7 @@ namespace DAO.Repositories.TBYS
                     A.Adi+' '+ A.Soyadi AdiSoyadi, A.TCKimlikNo, A.DogumYeri, A.DogumTarihi, A.Meslegi, A.SosyalGuvence,
                     A.Ilcesi +'-'+A.Ili IlIlce, A.Adres, A.Telefon1, A.Telefon2, A.Foto, A.Sag_vefat, FORMAT(A.vefatTarihi,'dd.MM.yyyy') VefatTarihi
                 FROM TasinmazTaahhut_Table A
-                LEFT JOIN Bagis_Table C on C.BagisciId=A.Id AND C.Envanterde=1
+                LEFT JOIN TasinmazBagis_Table C on C.BagisciId=A.Id AND C.Envanterde=1
                 LEFT JOIN Tasinmaz_Table D on D.Id=C.TasinmazId AND D.EnvanterdeMi=1
                 LEFT JOIN Il_Table E on E.IlAdi=A.Ili
                 GROUP BY C.BagisciId,
@@ -111,7 +111,7 @@ namespace DAO.Repositories.TBYS
                     A.Adi+' '+A.Soyadi AdiSoyadi, A.TCKimlikNo, A.DogumYeri, A.DogumTarihi, A.Meslegi, A.SosyalGuvence,
                     A.Ilcesi, A.Ili, A.Adres, A.Telefon1, A.Telefon2, A.Foto, A.Sag_vefat, A.Gizli
                 FROM TasinmazTaahhut_Table A
-                LEFT JOIN Bagis_Table C on C.BagisciId=A.Id AND C.Envanterde=1
+                LEFT JOIN TasinmazBagis_Table C on C.BagisciId=A.Id AND C.Envanterde=1
                 LEFT JOIN Tasinmaz_Table D on D.Id=C.TasinmazId AND D.EnvanterdeMi=1
                 LEFT JOIN Il_Table E on E.IlAdi=A.Ili
                 " + sagFilter + hiddenFilter + @"

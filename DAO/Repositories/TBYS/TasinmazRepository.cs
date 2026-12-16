@@ -72,7 +72,7 @@ namespace DAO.Repositories.TBYS
                     T.*, A.BagisTarihi AS BagisKayitTarihi,
                     B.Adi+' '+B.Soyadi Bagisci, B.Id BagisciId, B.Sag_vefat
                 FROM Tasinmaz_Table T
-                    LEFT JOIN Bagis_Table A ON A.TasinmazId=T.Id
+                    LEFT JOIN TasinmazBagis_Table A ON A.TasinmazId=T.Id
                     LEFT JOIN TasinmazBagisci_Table B ON B.Id=A.BagisciId
                     LEFT JOIN IL_Table C ON C.Id=T.IlId
                     LEFT JOIN ILCE_Table D ON D.Id=T.IlceId
@@ -87,7 +87,7 @@ namespace DAO.Repositories.TBYS
             SqlQuery query = new SqlQuery(@"
                 SELECT A.Id TasinmazId, A.Id TasinmazId, A.MulkiyetSekli,A.KullanimSekli,A.Ili,A.Ilcesi,A.Adres,A.EnvanterdeMi
                 FROM Tasinmaz_Table A
-                    LEFT JOIN Bagis_Table B ON B.TasinmazId=A.Id
+                    LEFT JOIN TasinmazBagis_Table B ON B.TasinmazId=A.Id
                 WHERE (B.BagisciId IS NULL OR B.BagisciId=0)
                     AND (A.EnvanterdeMi=1 OR (A.EnvanterdeMi=0 AND A.EnvanterdenCikmaSebebi IN (" + string.Join(",", parameters) + ")))" );
             for (int i = 0; i < exitReasons.Length; i++) query.AddParameter(parameters[i], exitReasons[i]);
@@ -129,7 +129,7 @@ namespace DAO.Repositories.TBYS
                     B.Id BolumId,B.BolumNo, B.Aciklama,B.Nitelik, B.Metrekare, B.KullanimAmaci
                 FROM Tasinmaz_Table A
                     LEFT JOIN BagimsizBolum_Table B ON B.TasinmazId=A.Id
-                    LEFT JOIN Bagis_Table C ON C.TasinmazId=A.Id
+                    LEFT JOIN TasinmazBagis_Table C ON C.TasinmazId=A.Id
                     LEFT JOIN TasinmazBagisci_Table D ON D.Id=C.BagisciId
                 WHERE A.Id=@TasinmazId AND A.EnvanterdeMi=1 AND A.KatMulkiyeti=0");
             query.AddParameter("@TasinmazId", tasinmazId);
@@ -180,7 +180,7 @@ namespace DAO.Repositories.TBYS
                     T.Id TasinmazId,G.Id SozlesmeId,H.Adi,G.IlkSozlesmeTar,G.SozBasTar BaslamaTarihi,H.KiralamaAmaci,H.Adres KiraciAdresi,H.Ili,H.Ilcesi,
                     G.OdemeSekli,G.KiraBedeli,G.ArtisAyi,YEAR(G.SozBasTar)-YEAR(G.IlkSozlesmeTar) KiraSuresi,T.SatisPlani,T.SatisPlaniAciklama
                 FROM Tasinmaz_Table T
-                    LEFT OUTER JOIN Bagis_Table A ON A.TasinmazId=T.Id
+                    LEFT OUTER JOIN TasinmazBagis_Table A ON A.TasinmazId=T.Id
                     LEFT OUTER JOIN TasinmazBagisci_Table B ON B.Id=A.BagisciId
                     LEFT JOIN IL_Table C ON C.Id=T.IlId LEFT JOIN ILCE_Table D ON D.Id=T.IlceId LEFT JOIN Bolge_Table E ON E.Id=C.BolgeId
                     OUTER APPLY (SELECT TOP 1 * FROM SozlesmeTasinmaz_Table F WHERE F.TasinmazId=T.Id ORDER BY F.SozlesmeId DESC) F
@@ -208,7 +208,7 @@ namespace DAO.Repositories.TBYS
                     T.AdaNo,T.ParselNo,T.PaftaNo,T.Yuzolcumu,T.ArsaPayi,T.VakifHissesi,T.YevmiyeNo,T.CiltNo,T.SahifeNo,T.KullanimSekli,
                     T.TasinmazFoto,T.TasinmazFoto1,T.TasinmazFoto2,T.TapuFoto,T.KrokiFoto,T.TahkikatFoto,T.Nitelik,T.BulunduguKat,T.Aciklama,
                     T.EnvantereGirisTarihi,YEAR(T.EnvanterdenCikmaTarihi) EnvanterdenCikmaYili,T.EnvanterdenCikmaTarihi,T.EnvanterdenCikmaSebebi,T.EnvanterdenCikmaBedeli
-                FROM Tasinmaz_Table T LEFT JOIN Bagis_Table A ON A.TasinmazId=T.Id LEFT JOIN TasinmazBagisci_Table B ON B.Id=A.BagisciId
+                FROM Tasinmaz_Table T LEFT JOIN TasinmazBagis_Table A ON A.TasinmazId=T.Id LEFT JOIN TasinmazBagisci_Table B ON B.Id=A.BagisciId
                 WHERE T.EnvanterdeMi=0"), "");
         }
 
