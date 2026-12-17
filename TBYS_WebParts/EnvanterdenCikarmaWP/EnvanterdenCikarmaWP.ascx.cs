@@ -236,6 +236,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             hedefSecici.Visible = false;
             EnvanterdenCikarNowBtn.Visible = false;
             HedefButonunuAyarla();
+            if (HedefSecBtn.Visible && CikarmaSebebiDDL.SelectedValue == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+                HedefSecBtn_Click(sender, e);
         }
 
         protected void HedefSecBtn_Click(object sender, EventArgs e)
@@ -262,8 +264,9 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private void OpenTargetEditor(TasinmazService service, Tasinmaz source)
         {
             string reason = CikarmaSebebiDDL.SelectedValue;
-            hedefSecici.Open(source, reason, !SadeceHedefSecimi, reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT
-                ? service.GetMergeTargets(source.Id) : null);
+            bool tevhit = reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
+            hedefSecici.Open(source, reason, !SadeceHedefSecimi,
+                tevhit ? service.GetMergeTargets(source.Id) : null, tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi) : null);
             HedefSecBtn.Visible = false;
         }
 
@@ -316,13 +319,17 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
 
             try
             {
-                var targets = hedefSecici.Read(CikarmaSebebiDDL.SelectedValue);
+                var reason = CikarmaSebebiDDL.SelectedValue;
+                var targets = hedefSecici.Read(reason);
+                var extraSources = hedefSecici.ReadSources(reason);
+                string sources = extraSources.Count == 0 ? "Taşınmaz" :
+                    (extraSources.Count + 1) + " taşınmaz (#" + TasinmazIdQS.ConvertToInt() + ", #" + string.Join(", #", extraSources.Keys) + ")";
                 if (targets.Count == 0)
-                    MesajLbl.Text = "Taşınmaz hedef bağlanmadan envanterden çıkarılacak. Onaylıyor musunuz?";
+                    MesajLbl.Text = sources + " hedef bağlanmadan envanterden çıkarılacak. Onaylıyor musunuz?";
                 else if (targets[0].MevcutHedefId > 0)
-                    MesajLbl.Text = "Taşınmaz envanterden çıkarılıp " + targets[0].MevcutHedefId + " numaralı hedefe bağlanacak. Onaylıyor musunuz?";
+                    MesajLbl.Text = sources + " envanterden çıkarılıp " + targets[0].MevcutHedefId + " numaralı hedefe bağlanacak. Onaylıyor musunuz?";
                 else
-                    MesajLbl.Text = "Taşınmaz envanterden çıkarılacak ve " + targets.Count + " yeni hedef oluşturulacak. Onaylıyor musunuz?";
+                    MesajLbl.Text = sources + " envanterden çıkarılacak ve " + targets.Count + " yeni hedef oluşturulacak. Onaylıyor musunuz?";
 
                 EnvanterdenCikarNowBtn.Visible = true;
                 var openPopup = "OpenModal();";
@@ -352,15 +359,16 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             {
                 string reason = CikarmaSebebiDDL.SelectedValue;
                 var targets = hedefSecici.Read(reason);
+                var extraSources = hedefSecici.ReadSources(reason);
                 var service = new TasinmazService(LoggingContext);
                 if (SadeceHedefSecimi)
                 {
-                    service.SetTargetsAfterExit(TasinmazIdQS.ConvertToInt(), reason, targets);
+                    service.SetTargetsAfterExit(TasinmazIdQS.ConvertToInt(), reason, targets, extraSources.Keys);
                     RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&EnvanterdeMi=0&TasinmazId=" + TasinmazIdQS.ConvertToInt());
                     return;
                 }
                 service.SaveInventoryExit(TasinmazIdQS.ConvertToInt(), alreadyExited, reason,
-                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text, targets);
+                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text, targets, extraSources);
                 if (alreadyExited)
                 {
                     if (targets.Count > 0)

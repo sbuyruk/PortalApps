@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using System.Globalization;
+using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Model.TBYS;
+using Utility.HelperClasses;
 using Utility.ProjeGlobal;
 
 namespace TBYS_WebParts.EnvanterdenCikarmaWP
@@ -12,6 +15,11 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
     // The exit form owns the final confirmation. Editing these rows only changes the draft.
     internal sealed class TasinmazHedefSecici : Panel, INamingContainer
     {
+        private readonly Panel sourcePanel = new Panel { ID = "KaynakAlani" };
+        private readonly Label sourceLabel = new Label { AssociatedControlID = "Kaynaklar", CssClass = "form-label fw-bold" };
+        private readonly ListBox extraSources = new ListBox { ID = "Kaynaklar", SelectionMode = ListSelectionMode.Multiple,
+            Rows = 6, AutoPostBack = true, CssClass = "form-select" };
+        private readonly Panel sourceAmounts = new Panel { ID = "KaynakBedelleri" };
         private readonly DropDownList mode = new DropDownList { ID = "Mod", AutoPostBack = true, CssClass = "form-select" };
         private readonly DropDownList existing = new DropDownList { ID = "Mevcut", CssClass = "form-select" };
         private readonly Panel rows = new Panel { ID = "Satirlar" };
@@ -24,7 +32,12 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
-            CssClass = "border rounded p-3 my-2";
+            CssClass = "tbys-hedef-secimi border rounded p-3 my-2";
+            Controls.Add(sourcePanel);
+            sourcePanel.Controls.Add(sourceLabel);
+            sourcePanel.Controls.Add(extraSources);
+            sourcePanel.Controls.Add(sourceAmounts);
+            extraSources.SelectedIndexChanged += (s, args) => UpdateSourceAmounts();
             Controls.Add(new Label { Text = "Hedef seçimi", AssociatedControlID = mode.ID, CssClass = "form-label fw-bold" });
             Controls.Add(mode);
             Controls.Add(existing);
@@ -49,9 +62,10 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             // Recreate the same naming containers before ASP.NET applies child state and posted values.
             int count = (int?)ViewState["Adet"] ?? 0;
             for (int i = 0; i < count; i++) AddRow();
+            foreach (int id in (int[])ViewState["BedelKaynaklari"] ?? new int[0]) AddSourceAmount(id);
         }
 
-        public void Open(Tasinmaz source, string reason, bool allowDeferral, DataTable mergeTargets)
+        public void Open(Tasinmaz source, string reason, bool allowDeferral, DataTable mergeTargets, DataTable mergeSources)
         {
             ViewState["Sebep"] = reason;
             ViewState["Il"] = source.Ili;
@@ -59,12 +73,24 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             ViewState["Adres"] = source.Adres;
             ViewState["Adet"] = 0;
             rows.Controls.Clear();
+            sourceAmounts.Controls.Clear();
+            ViewState.Remove("BedelKaynaklari");
+            extraSources.Items.Clear();
+            sourcePanel.Visible = Tevhit;
             mode.Items.Clear();
             mode.Items.Add(new ListItem(allowDeferral ? "Hedefi daha sonra seç" : "Hedef türünü seçiniz", ""));
             mode.Items.Add(new ListItem("Yeni taşınmaz oluştur", "yeni"));
             existing.Items.Clear();
             if (Tevhit)
             {
+                bool active = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDE;
+                sourceAmounts.Visible = active;
+                sourceLabel.Text = "Ana kaynak #" + source.Id + ". " +
+                    (active ? "Aynı tarihte çıkarılacak diğer taşınmazlar" : "Tevhitle çıkarılmış ve aynı hedefe bağlanacak diğer taşınmazlar") +
+                    " (birden fazla seçim için Ctrl veya Shift kullanın)";
+                if (mergeSources != null)
+                    foreach (DataRow row in mergeSources.Rows)
+                        extraSources.Items.Add(new ListItem(Convert.ToString(row["TapuBilgisi"]), Convert.ToString(row["Id"])));
                 mode.Items.Add(new ListItem("Mevcut taşınmaza bağla", "mevcut"));
                 existing.Items.Add(new ListItem("Tevhit hedefini seçiniz", ""));
                 if (mergeTargets != null)
@@ -72,6 +98,48 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                         existing.Items.Add(new ListItem(Convert.ToString(row["TapuBilgisi"]), Convert.ToString(row["Id"])));
             }
             Visible = true;
+        }
+
+        private void AddSourceAmount(int id)
+        {
+            var box = new TextBox { ID = "Bedel" + id, CssClass = "form-control text-end", Text = "0" };
+            sourceAmounts.Controls.Add(new Label { AssociatedControlID = box.ID, Text = "#" + id + " için çıkış bedeli" });
+            sourceAmounts.Controls.Add(box);
+        }
+
+        private void UpdateSourceAmounts()
+        {
+            if (!sourceAmounts.Visible) return;
+            var amounts = sourceAmounts.Controls.OfType<TextBox>().ToDictionary(box => box.ID, box => box.Text);
+            sourceAmounts.Controls.Clear();
+            var ids = extraSources.GetSelectedIndices().Select(index => int.Parse(extraSources.Items[index].Value)).ToArray();
+            foreach (int id in ids)
+            {
+                AddSourceAmount(id);
+                var box = (TextBox)sourceAmounts.FindControl("Bedel" + id);
+                string previous;
+                if (amounts.TryGetValue(box.ID, out previous)) box.Text = previous;
+            }
+            ViewState["BedelKaynaklari"] = ids;
+        }
+
+        public Dictionary<int, decimal> ReadSources(string reason)
+        {
+            var sources = new Dictionary<int, decimal>();
+            if (!Visible || !Tevhit || reason != Sebep) return sources;
+            foreach (int index in extraSources.GetSelectedIndices())
+            {
+                int id = int.Parse(extraSources.Items[index].Value);
+                decimal amount = 0;
+                if (sourceAmounts.Visible)
+                {
+                    var box = (TextBox)sourceAmounts.FindControl("Bedel" + id);
+                    if (box == null || !box.Text.TryConvertToDecimal(CultureInfo.GetCultureInfo("tr-TR"), out amount))
+                        throw new ValidationException(id + " numaralı taşınmazın çıkış bedelini kontrol ediniz.");
+                }
+                sources.Add(id, amount);
+            }
+            return sources;
         }
 
         private void AddRow()
@@ -108,6 +176,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 int id;
                 if (!Tevhit || !int.TryParse(existing.SelectedValue, out id) || id <= 0)
                     throw new ValidationException("Mevcut tevhit hedefini seçiniz.");
+                if (extraSources.Items.FindByValue(existing.SelectedValue)?.Selected == true)
+                    throw new ValidationException("Bir kaynak taşınmaz kendi tevhit grubunun hedefi olamaz.");
                 result.Add(new TasinmazHedefSecimi { MevcutHedefId = id });
                 return result;
             }
@@ -128,11 +198,12 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 ID = "Hedef" + number;
                 GroupingText = number + ". yeni taşınmaz";
                 CssClass = "border rounded p-2 my-2";
-                if (rule.Secenekler.Count > 1 || rule.Secenekler[0].Kosul != null)
-                    edinme.Items.Add(new ListItem("Edinme şeklini seçiniz", ""));
                 foreach (var option in rule.Secenekler)
                     edinme.Items.Add(new ListItem(option.Kosul == null ? option.EdinmeSekli :
                         option.EdinmeSekli + " — " + option.Kosul, option.EdinmeSekli));
+                foreach (string sekil in TasinmazEdinmeKurali.EdinmeSekilleri)
+                    if (edinme.Items.FindByValue(sekil) == null) edinme.Items.Add(sekil);
+                edinme.SelectedValue = rule.Secenekler[0].EdinmeSekli;
                 Controls.Add(new Label { Text = "Edinme şekli", AssociatedControlID = edinme.ID });
                 Controls.Add(edinme);
                 var grid = new Panel { CssClass = "row g-2" };

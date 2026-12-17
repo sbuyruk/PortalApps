@@ -379,29 +379,8 @@ namespace TBYS_WebParts.TasinmazGirisiWP
         private void EdinmeSekliDDLDoldur()
         {
             EdinmeSekliDDL.Items.Clear();
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_BAGIS);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_VASIYETIN_TENFIZI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_MAHKEME_KARARI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_SATIN_ALMA);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TASHIH_CINS_TASHIHI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_IMAR_UYGULAMASI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KADASTRO_YENILEME);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TRAMPA_TAKAS);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_IFRAZ);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TOPLULASTIRMA);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TEVHIT);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KATMULKIYETI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KAMULASTIRMA_TUMU);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KAMULASTIRMA_KISMI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TURK_KARA_KUVVETI_VAKFI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TURK_DENIZ_KUVVETI_VAKFI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_TURK_HAVA_KUVVETI_VAKFI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_YENIDEN_INSA);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KAT_IRTIFAKI_TESISI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA);
-            EdinmeSekliDDL.Items.Add(ProjeConstants.EDINMESEKLI_KENTSEL_DONUSUM);
+            foreach (string sekil in TasinmazEdinmeKurali.EdinmeSekilleri)
+                EdinmeSekliDDL.Items.Add(sekil);
         }
         private void KiraDurumuDDLDoldur()
         {
