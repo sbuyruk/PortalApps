@@ -239,6 +239,62 @@ namespace Model.Services.TBYS
             });
         }
 
+        public DataTable GetReplacementLinks(int sourceId)
+        {
+            return repository.SelectReplacementLinks(sourceId);
+        }
+
+        public DataTable GetMergeTargets(int sourceId)
+        {
+            return repository.SelectMergeTargets(sourceId, GetMergeRegionId());
+        }
+
+        private int? GetMergeRegionId()
+        {
+            int regionId = IKYSOrtak.BolgeGetirByUserName(UtilityHelper.GetCurrentUserLoginName(), context).Id;
+            return regionId == ProjeConstants.BOLGE_GENELMUDURLUK_INT ? (int?)null : regionId;
+        }
+
+        public void LinkExistingMergeTarget(int sourceId, int targetId)
+        {
+            int? regionId = GetMergeRegionId();
+            using (SqlTransactionContext transaction = new SqlTransactionContext())
+            {
+                LinkExistingMergeTarget(sourceId, targetId, regionId, transaction);
+                transaction.Complete();
+            }
+        }
+
+        private void LinkExistingMergeTarget(int sourceId, int targetId, int? regionId, SqlTransactionContext transaction)
+        {
+            RequireTransaction(transaction);
+            Tasinmaz source = Map(repository.SelectById(sourceId, transaction, context));
+            if (source == null || source.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI ||
+                source.EnvanterdenCikmaSebebi != ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+                throw new InvalidOperationException("Mevcut bir hedef yalnızca tevhit nedeniyle envanterden çıkan taşınmaza bağlanabilir.");
+
+            if (!repository.IsActiveMergeTarget(sourceId, targetId, regionId, transaction, context))
+                throw new InvalidOperationException("Tevhit hedefi olarak envanterdeki başka bir taşınmazı seçiniz.");
+
+            DataTable links = repository.SelectReplacementLinks(sourceId, transaction, context);
+            if (links != null)
+            {
+                if (links.Rows.Count == 1 && Convert.ToInt32(links.Rows[0]["HedefTasinmazId"]) == targetId) return;
+                throw new InvalidOperationException("Bu taşınmaza daha önce başka bir hedef bağlanmış.");
+            }
+
+            SaveFirstReplacementLink(sourceId, targetId, source.EnvanterdenCikmaSebebi, transaction);
+        }
+
+        private void SaveFirstReplacementLink(int sourceId, int targetId, string exitReason, SqlTransactionContext transaction)
+        {
+            int id = repository.InsertReplacementLink(sourceId, targetId, 1, exitReason ?? string.Empty, transaction, context);
+            if (id <= 0) throw new InvalidOperationException("Kaynak ve hedef taşınmaz ilişkisi kaydedilemedi.");
+            DataTable saved = repository.SelectReplacementLinks(sourceId, transaction, context);
+            RecordRelationAudit("INSERT", "TasinmazKaynakHedef", id, null, saved,
+                new[] { "KaynakTasinmazId", "HedefTasinmazId", "HedefSiraNo", "CikarmaSebebi" }, transaction);
+        }
+
         public int CopyOutOfInventory(int sourceId)
         {
             return PortalLogContext.ExecuteForEntity(context, "Tasinmaz", () => sourceId, () =>
@@ -254,8 +310,8 @@ namespace Model.Services.TBYS
                     {
                         using (SqlTransactionContext transaction = new SqlTransactionContext())
                         {
-                            targetId = CopyOutOfInventory(sourceId, transaction);
-                            CopyPropertyDocuments(web, folder, sourceId, targetId, copies);
+                            targetId = CopyOutOfInventory(sourceId, transaction,
+                                id => CopyPropertyDocuments(web, folder, sourceId, id, copies));
                             transaction.Complete();
                             commitRequested = true;
                         }
@@ -328,12 +384,26 @@ namespace Model.Services.TBYS
 
         public int CopyOutOfInventory(int sourceId, SqlTransactionContext transaction)
         {
+            return CopyOutOfInventory(sourceId, transaction, null);
+        }
+
+        private int CopyOutOfInventory(int sourceId, SqlTransactionContext transaction, Action<int> copyDocuments)
+        {
             return PortalLogContext.ExecuteForEntity(context, "Tasinmaz", () => sourceId, () =>
             {
                 RequireTransaction(transaction);
                 Tasinmaz target = Map(repository.SelectById(sourceId, transaction, context));
                 if (target == null || target.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI)
                     throw new InvalidOperationException("Kopyalanacak envanter dışı taşınmaz bulunamadı.");
+
+                // SelectById holds the source row until commit, including when no link exists yet.
+                DataTable links = repository.SelectReplacementLinks(sourceId, transaction, context);
+                if (links != null)
+                {
+                    if (links.Rows.Count == 1) return Convert.ToInt32(links.Rows[0]["HedefTasinmazId"]);
+                    throw new InvalidOperationException("Bu taşınmazın hedef kayıtları daha önce oluşturulmuş.");
+                }
+                string exitReason = target.EnvanterdenCikmaSebebi;
 
                 // Read and lock the entire transfer set before creating the new property.
                 DataTable sourceSections = sectionRepository.SelectAllByTasinmazId(sourceId, transaction, context);
@@ -413,6 +483,8 @@ namespace Model.Services.TBYS
                             new[] { "SozlesmeId", "TasinmazId", "BolumId" }, transaction);
                     }
                 }
+                SaveFirstReplacementLink(sourceId, targetId, exitReason, transaction);
+                if (copyDocuments != null) copyDocuments(targetId);
                 return targetId;
             });
         }

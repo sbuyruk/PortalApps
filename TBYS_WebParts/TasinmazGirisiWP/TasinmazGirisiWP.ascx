@@ -656,6 +656,10 @@
                     </div>
 
                 </div>
+                <asp:Panel ID="BagliHedeflerPanel" runat="server" Visible="false" CssClass="px-3 pb-2">
+                    <strong>Bağlı hedef taşınmazlar</strong>
+                    <asp:BulletedList ID="BagliHedefler" runat="server" DisplayMode="HyperLink" />
+                </asp:Panel>
                 <%-- Butonlar --%>
                 <div class="card-footer">
                     <asp:LinkButton CssClass="btn btn-outline-secondary float-end mr-2" ID="BackBtn" runat="server" Text="Geri" CausesValidation="false" OnClick="BackBtn_Click" />
@@ -717,6 +721,10 @@
                                         <asp:Label CssClass="form-label fw-semibold text-danger" runat="server" Text="Lütfen Dikkat!"></asp:Label></h3>
                                 </div>
                                 <div class="card-body">
+                                    <asp:Panel ID="TevhitHedefPanel" runat="server" Visible="false" CssClass="mb-3">
+                                        <asp:Label runat="server" AssociatedControlID="TevhitHedefDDL" Text="Tevhit hedefi" />
+                                        <asp:DropDownList ID="TevhitHedefDDL" runat="server" CssClass="form-select" />
+                                    </asp:Panel>
                                     <asp:Label ID="MesajLbl" CssClass="form-label fw-semibold" runat="server" Text="Taşınmaza bağlı Bağışçı, Kira Sözleşmesi, Ödeme Planı, Sigorta ve Onarım işlemleri gibi bilgiler aktarılacak."></asp:Label>
                                     <asp:Label ID="MesajLbl1" CssClass="form-label fw-semibold text-danger" runat="server" Text="Bu taşınmazdan kopyalanarak yeni bir taşınmaz yaratılmasını onaylıyor musunuz?"></asp:Label>
                                 </div>

@@ -37,6 +37,73 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(query, transaction, context);
         }
 
+        public DataTable SelectReplacementLinks(int sourceId)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT R.HedefTasinmazId, T.EnvanterdeMi
+                FROM dbo.TasinmazKaynakHedef_Table R
+                JOIN dbo.Tasinmaz_Table T ON T.Id=R.HedefTasinmazId
+                WHERE R.KaynakTasinmazId=@KaynakId ORDER BY R.HedefSiraNo");
+            query.AddParameter("@KaynakId", sourceId);
+            return db.SelectFromDb(query, "");
+        }
+
+        public DataTable SelectReplacementLinks(int sourceId, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT Id, KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi
+                FROM dbo.TasinmazKaynakHedef_Table WHERE KaynakTasinmazId=@KaynakId ORDER BY HedefSiraNo");
+            query.AddParameter("@KaynakId", sourceId);
+            return db.SelectFromDb(query, transaction, context);
+        }
+
+        public int InsertReplacementLink(int sourceId, int targetId, int targetOrder, string exitReason,
+            SqlTransactionContext transaction, PortalLogContext context)
+        {
+            SqlQuery query = new SqlQuery(@"INSERT INTO dbo.TasinmazKaynakHedef_Table
+                (KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi)
+                VALUES (@KaynakId, @HedefId, @SiraNo, @Sebep)");
+            query.AddParameter("@KaynakId", sourceId);
+            query.AddParameter("@HedefId", targetId);
+            query.AddParameter("@SiraNo", targetOrder);
+            query.AddParameter("@Sebep", exitReason);
+            return db.Insert(query, transaction, context);
+        }
+
+        public DataTable SelectMergeTargets(int sourceId, int? regionId)
+        {
+            return db.SelectFromDb(MergeTargetQuery(sourceId, null, regionId), "");
+        }
+
+        public bool IsActiveMergeTarget(int sourceId, int targetId, int? regionId,
+            SqlTransactionContext transaction, PortalLogContext context)
+        {
+            return db.SelectFromDb(MergeTargetQuery(sourceId, targetId, regionId), transaction, context) != null;
+        }
+
+        private static SqlQuery MergeTargetQuery(int sourceId, int? targetId, int? regionId)
+        {
+            string lockHint = targetId.HasValue ? " WITH (UPDLOCK, HOLDLOCK)" : string.Empty;
+            SqlQuery query = new SqlQuery(@"SELECT T.Id, CONCAT(N'#', T.Id, N' · ', T.Ili, N' / ', T.Ilcesi,
+                    N' · Ada ', T.AdaNo, N' · Parsel ', T.ParselNo,
+                    CASE WHEN NULLIF(T.BagimsizBolumNo, N'') IS NOT NULL
+                         THEN CONCAT(N' · Bölüm ', T.BagimsizBolumNo) ELSE N'' END) AS TapuBilgisi
+                FROM dbo.Tasinmaz_Table T" + lockHint + @"
+                LEFT JOIN dbo.IL_Table I ON I.Id=T.IlId
+                WHERE T.EnvanterdeMi=1 AND T.Id<>@KaynakId");
+            query.AddParameter("@KaynakId", sourceId);
+            if (regionId.HasValue)
+            {
+                query.Sql += " AND I.BolgeId=@BolgeId";
+                query.AddParameter("@BolgeId", regionId.Value);
+            }
+            if (targetId.HasValue)
+            {
+                query.Sql += " AND T.Id=@HedefId";
+                query.AddParameter("@HedefId", targetId.Value);
+            }
+            query.Sql += " ORDER BY T.Id DESC";
+            return query;
+        }
+
         public DataTable SelectById(int id)
         {
             SqlQuery query = new SqlQuery("SELECT * FROM Tasinmaz_Table WHERE Id=@Id");

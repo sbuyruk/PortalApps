@@ -208,6 +208,20 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                     tasinmazBulunamadi = false;
                     IdLbl.Text = "Taşınmaz Id: " + tasinmazId.ToString();
                     TasinmazFormunuDoldur(envanterdenCikanTasinmaz);
+                    DataTable links = new TasinmazService(LoggingContext).GetReplacementLinks(tasinmazId);
+                    BagliHedeflerPanel.Visible = links != null;
+                    BagliHedefler.Items.Clear();
+                    if (links != null)
+                    {
+                        foreach (DataRow link in links.Rows)
+                        {
+                            string id = link["HedefTasinmazId"].ToString();
+                            string url = "?DestinationApp=TD&TasinmazId=" + id + "&EnvanterdeMi=" + link["EnvanterdeMi"];
+                            BagliHedefler.Items.Add(new ListItem("Taşınmaz #" + id, url));
+                        }
+                    }
+                    if (envanterdenCikanTasinmaz.EnvanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+                        KopyalaBtn.Text = "Tevhit Hedefini Seç";
 
                 }
             }
@@ -277,7 +291,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 BagisciBtn.Visible = true;
                 SigortaBtn.Visible = false;
 
-                KopyalaBtn.Visible = true;
+                KopyalaBtn.Visible = !BagliHedeflerPanel.Visible;
                 DeleteBtn.Visible = true;
                 BackBtn.Visible = true;
                 IdLbl.Visible = true;
@@ -1210,13 +1224,27 @@ namespace TBYS_WebParts.TasinmazGirisiWP
 
             try
             {
-                //Onay Popup Aç
-
+                int sourceId = TasinmazIdQS.ConvertToInt();
+                var service = new TasinmazService(LoggingContext);
+                Tasinmaz source = service.SelectEnvanterdenCikanTasinmaz(sourceId);
+                if (source == null) { Messages.Error("Envanterden çıkan taşınmaz bulunamadı."); return; }
+                TevhitHedefPanel.Visible = source.EnvanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
                 KopyalaNowBtn.Visible = true;
                 SBIDeleteBtn.Visible = false;
                 MesajLbl.Text = "Taşınmaz, bağımsız bölümleri, şerh, beyan ve irtifak kayıtları, taahhütleri ve mevcut PDF belgeleri kopyalanacak. "
                     + "Varsa bağış kaydı kopyalanacak. Son sigorta, onarımlar ve sözleşme bağlantıları yeni taşınmaza taşınacak.";
                 MesajLbl1.Text = "Bu taşınmazdan kopyalanarak yeni bir taşınmaz yaratılmasını onaylıyor musunuz?";
+                if (TevhitHedefPanel.Visible)
+                {
+                    TevhitHedefDDL.DataSource = service.GetMergeTargets(sourceId);
+                    TevhitHedefDDL.DataValueField = "Id";
+                    TevhitHedefDDL.DataTextField = "TapuBilgisi";
+                    TevhitHedefDDL.DataBind();
+                    TevhitHedefDDL.Items.Insert(0, new ListItem("Yeni taşınmaz oluştur", "0"));
+                    MesajLbl.Text = "Yeni taşınmaz oluşturmayı seçerseniz: " + MesajLbl.Text;
+                    MesajLbl1.Text = "Mevcut bir taşınmazı seçerseniz yalnızca kaynak ile hedef arasındaki bağlantı kaydedilir.";
+                    KopyalaNowBtn.Text = "Tevhit Hedefini Onayla";
+                }
                 var openPopup = "OpenSBIModal();";
                 UtilityHelper.ScriptCalistir(openPopup);
             }
@@ -1239,7 +1267,22 @@ namespace TBYS_WebParts.TasinmazGirisiWP
         {
             try
             {
-                int targetId = new TasinmazService(LoggingContext).CopyOutOfInventory(TasinmazIdQS.ConvertToInt());
+                int sourceId = TasinmazIdQS.ConvertToInt();
+                var service = new TasinmazService(LoggingContext);
+                int targetId;
+                if (TevhitHedefPanel.Visible && TevhitHedefDDL.SelectedValue != "0")
+                {
+                    if (!int.TryParse(TevhitHedefDDL.SelectedValue, out targetId) || targetId <= 0)
+                    {
+                        Messages.Error("Geçerli bir tevhit hedefi seçiniz.");
+                        return;
+                    }
+                    service.LinkExistingMergeTarget(sourceId, targetId);
+                }
+                else
+                {
+                    targetId = service.CopyOutOfInventory(sourceId);
+                }
                 string newUrl = System.Web.HttpContext.Current.Request.Url.ToString();
                 int queryIndex = newUrl.IndexOf("?");
                 if (queryIndex > 0) newUrl = newUrl.Substring(0, queryIndex);
@@ -1512,6 +1555,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                     //Modali silme islemi onayi için aç
                     MesajLbl.Text = serhBeyanIrtifakId+ " Numaralı Şerh Beyan İrtifak Kaydı Silinecek";
                     MesajLbl1.Text = "Silme işlemini onaylıyor musunuz?";
+                    TevhitHedefPanel.Visible = false;
                     KopyalaNowBtn.Visible = false;
                     SBIDeleteBtn.Visible = true;
                     UtilityHelper.ScriptCalistir("OpenModal();");
