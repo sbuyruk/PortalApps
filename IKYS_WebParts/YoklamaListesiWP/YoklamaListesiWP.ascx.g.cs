@@ -96,7 +96,7 @@ namespace IKYS_WebParts.YoklamaListesiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "TitleLbl";
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
-            @__ctrl.Text = "Yoklama Listesi";
+            @__ctrl.Text = "Yoklama Listesi ";
             return @__ctrl;
         }
         
@@ -204,6 +204,7 @@ namespace IKYS_WebParts.YoklamaListesiWP {
                             <th>Bitiş Tarihi</th>
                             <th>Açıklama</th>                        
                             <th>Düzenle</th>
+                            <th>Rapor</th>
                         </tr>
                     </thead>
                 </table>

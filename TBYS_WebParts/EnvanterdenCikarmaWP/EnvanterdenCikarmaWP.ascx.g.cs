@@ -89,6 +89,14 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.PlaceHolder HedefSecimAlani;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.LinkButton HedefSecBtn;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         protected global::System.Web.UI.WebControls.LinkButton BackBtn;
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
@@ -152,7 +160,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Envanterden Çıkarma";
+            @__ctrl.Text = "Envanterden Çıkarma ";
             return @__ctrl;
         }
         
@@ -263,7 +271,10 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             this.CikarmaSebebiDDL = @__ctrl;
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "CikarmaSebebiDDL";
+            @__ctrl.AutoPostBack = true;
             ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "form-control form-select form-select-lg");
+            @__ctrl.SelectedIndexChanged -= new System.EventHandler(this.CikarmaSebebiDegisti);
+            @__ctrl.SelectedIndexChanged += new System.EventHandler(this.CikarmaSebebiDegisti);
             return @__ctrl;
         }
         
@@ -309,6 +320,37 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             @__ctrl.TextMode = global::System.Web.UI.WebControls.TextBoxMode.MultiLine;
             @__ctrl.Rows = 3;
             @__ctrl.ToolTip = "Envanterden çıkarmaya dair ayrıntılı bilgi";
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.PlaceHolder @__BuildControlHedefSecimAlani() {
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.PlaceHolder();
+            this.HedefSecimAlani = @__ctrl;
+            @__ctrl.ID = "HedefSecimAlani";
+            @__ctrl.Init -= new System.EventHandler(this.HedefSecimAlani_Init);
+            @__ctrl.Init += new System.EventHandler(this.HedefSecimAlani_Init);
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.LinkButton @__BuildControlHedefSecBtn() {
+            global::System.Web.UI.WebControls.LinkButton @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.LinkButton();
+            this.HedefSecBtn = @__ctrl;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "HedefSecBtn";
+            @__ctrl.CssClass = "btn btn-outline-primary";
+            @__ctrl.Text = "Hedefleri seç";
+            @__ctrl.CausesValidation = false;
+            @__ctrl.Visible = false;
+            @__ctrl.Click -= new System.EventHandler(this.HedefSecBtn_Click);
+            @__ctrl.Click += new System.EventHandler(this.HedefSecBtn_Click);
             return @__ctrl;
         }
         
@@ -435,18 +477,26 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             @__parser.AddParsedSubObject(@__ctrl8);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                </div>\r\n                            </div>\r\n   " +
                         "                     </div>\r\n                    </div>\r\n                </div>\r" +
-                        "\n                <div class=\"card-footer\">\r\n                    "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl9;
-            @__ctrl9 = this.@__BuildControlBackBtn();
+                        "\n                "));
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl9;
+            @__ctrl9 = this.@__BuildControlHedefSecimAlani();
             @__parser.AddParsedSubObject(@__ctrl9);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                <div class=\"card-footer\">\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl10;
-            @__ctrl10 = this.@__BuildControlEnvanterdenCikarBtn();
+            @__ctrl10 = this.@__BuildControlHedefSecBtn();
             @__parser.AddParsedSubObject(@__ctrl10);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl11;
-            @__ctrl11 = this.@__BuildControlUpdateBtn();
+            @__ctrl11 = this.@__BuildControlBackBtn();
             @__parser.AddParsedSubObject(@__ctrl11);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl12;
+            @__ctrl12 = this.@__BuildControlEnvanterdenCikarBtn();
+            @__parser.AddParsedSubObject(@__ctrl12);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl13;
+            @__ctrl13 = this.@__BuildControlUpdateBtn();
+            @__parser.AddParsedSubObject(@__ctrl13);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                </div>\r\n            "));
             return @__ctrl;
         }
@@ -491,6 +541,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             @__ctrl.CssClass = "btn btn-danger";
             @__ctrl.ID = "EnvanterdenCikarNowBtn";
             @__ctrl.Text = "Envanterden Çıkar!";
+            @__ctrl.OnClientClick = "CloseModal();";
             @__ctrl.Visible = false;
             @__ctrl.Click -= new System.EventHandler(this.EnvanterdenCikarNowBtn_Click);
             @__ctrl.Click += new System.EventHandler(this.EnvanterdenCikarNowBtn_Click);
@@ -588,6 +639,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl1;
             @__ctrl1 = this.@__BuildControlMainPanel();
             @__parser.AddParsedSubObject(@__ctrl1);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n"));
         }
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
