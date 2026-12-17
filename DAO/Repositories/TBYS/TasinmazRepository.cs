@@ -59,12 +59,14 @@ namespace DAO.Repositories.TBYS
             SqlTransactionContext transaction, PortalLogContext context)
         {
             SqlQuery query = new SqlQuery(@"INSERT INTO dbo.TasinmazKaynakHedef_Table
-                (KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi)
-                VALUES (@KaynakId, @HedefId, @SiraNo, @Sebep)");
+                (KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi, OlusturmaTarihi, Olusturan)
+                VALUES (@KaynakId, @HedefId, @SiraNo, @Sebep, @OlusturmaTarihi, @Olusturan)");
             query.AddParameter("@KaynakId", sourceId);
             query.AddParameter("@HedefId", targetId);
             query.AddParameter("@SiraNo", targetOrder);
             query.AddParameter("@Sebep", exitReason);
+            query.AddParameter("@OlusturmaTarihi", DateTime.Now);
+            query.AddParameter("@Olusturan", context.UserLogin);
             return db.Insert(query, transaction, context);
         }
 
