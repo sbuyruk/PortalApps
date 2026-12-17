@@ -70,6 +70,43 @@ namespace DAO.Repositories.TBYS
             return db.Insert(query, transaction, context);
         }
 
+        public DataTable SelectReplacementLinkById(int id, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            SqlQuery query = new SqlQuery("SELECT * FROM dbo.TasinmazKaynakHedef_Table WHERE Id=@Id");
+            query.AddParameter("@Id", id);
+            return db.SelectFromDb(query, transaction, context);
+        }
+
+        public bool UpdateInventoryExit(int sourceId, int expectedState, int exitedState, string reason, DateTime date,
+            decimal amount, string description, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"UPDATE dbo.Tasinmaz_Table
+                SET EnvanterdeMi=@Durum, EnvanterdenCikmaSebebi=@Sebep, EnvanterdenCikmaTarihi=@Tarih,
+                    EnvanterdenCikmaBedeli=@Bedel, Aciklama=@Aciklama, Degistiren=@Kullanici, DegistirmeTarihi=@DegistirmeTarihi
+                WHERE Id=@Id AND EnvanterdeMi=@OncekiDurum");
+            query.AddParameter("@Id", sourceId);
+            query.AddParameter("@OncekiDurum", expectedState);
+            query.AddParameter("@Durum", exitedState);
+            query.AddParameter("@Sebep", reason);
+            query.AddParameter("@Tarih", date == DateTime.MinValue ? (object)DBNull.Value : date);
+            query.AddParameter("@Bedel", amount);
+            query.AddParameter("@Aciklama", description);
+            query.AddParameter("@Kullanici", context.UserLogin);
+            query.AddParameter("@DegistirmeTarihi", DateTime.Now);
+            return db.UpdateExactlyOne(query, transaction, context);
+        }
+
+        public DataTable SelectTargetLocation(string province, string district, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            SqlQuery query = new SqlQuery(@"SELECT I.Id AS IlId, I.IlAdi, D.Id AS IlceId, D.IlceAdi, B.KisaAdi
+                FROM dbo.IL_Table I LEFT JOIN dbo.Bolge_Table B ON B.Id=I.BolgeId
+                LEFT JOIN dbo.ILCE_Table D ON D.IlId=I.Id AND D.IlceAdi=@Ilce
+                WHERE I.IlAdi=@Il AND (@Ilce=N'' OR D.Id IS NOT NULL)");
+            query.AddParameter("@Il", province);
+            query.AddParameter("@Ilce", district ?? string.Empty);
+            return db.SelectFromDb(query, transaction, context);
+        }
+
         public DataTable SelectMergeTargets(int sourceId, int? regionId)
         {
             return db.SelectFromDb(MergeTargetQuery(sourceId, null, regionId), "");

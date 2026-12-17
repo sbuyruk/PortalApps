@@ -673,7 +673,7 @@
                     <asp:LinkButton ID="OnarimlarBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Onarımlar" Visible="false" OnClick="OnarimlarBtn_Click" />
                     <asp:LinkButton ID="ResimlerBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Resimler" Visible="false" OnClick="ResimlerBtn_Click" />
                     <asp:LinkButton ID="EnvanterdenCikarBtn" CssClass="btn btn-outline-danger" runat="server" Text="Envanterden Çıkar" Visible="false" OnClick="EnvanterdenCikarBtn_Click" />
-                    <asp:LinkButton ID="KopyalaBtn" CssClass="btn btn-outline-danger" runat="server" Text="Yeni Taşınmaz Olarak Kopyala" Visible="false" OnClick="KopyalaBtn_Click" />
+                    <asp:LinkButton ID="HedefSecBtn" CssClass="btn btn-outline-primary" runat="server" Text="Hedefleri seç" Visible="false" OnClick="HedefSecBtn_Click" />
                     <asp:LinkButton ID="NextBtn" CssClass="btn btn-outline-secondary float-end mr-2" runat="server" Text="Sonraki=>" Visible="false" OnClick="NextBtn_Click" />
                     <asp:LinkButton ID="PrevBtn" CssClass="btn btn-outline-secondary float-end mr-2" runat="server" Text="<=Önceki" Visible="false" OnClick="PrevBtn_Click" />
                 </div>
@@ -721,17 +721,12 @@
                                         <asp:Label CssClass="form-label fw-semibold text-danger" runat="server" Text="Lütfen Dikkat!"></asp:Label></h3>
                                 </div>
                                 <div class="card-body">
-                                    <asp:Panel ID="TevhitHedefPanel" runat="server" Visible="false" CssClass="mb-3">
-                                        <asp:Label runat="server" AssociatedControlID="TevhitHedefDDL" Text="Tevhit hedefi" />
-                                        <asp:DropDownList ID="TevhitHedefDDL" runat="server" CssClass="form-select" />
-                                    </asp:Panel>
-                                    <asp:Label ID="MesajLbl" CssClass="form-label fw-semibold" runat="server" Text="Taşınmaza bağlı Bağışçı, Kira Sözleşmesi, Ödeme Planı, Sigorta ve Onarım işlemleri gibi bilgiler aktarılacak."></asp:Label>
-                                    <asp:Label ID="MesajLbl1" CssClass="form-label fw-semibold text-danger" runat="server" Text="Bu taşınmazdan kopyalanarak yeni bir taşınmaz yaratılmasını onaylıyor musunuz?"></asp:Label>
+                                    <asp:Label ID="MesajLbl" CssClass="form-label fw-semibold" runat="server" Text=""></asp:Label>
+                                    <asp:Label ID="MesajLbl1" CssClass="form-label fw-semibold text-danger" runat="server" Text=""></asp:Label>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <asp:LinkButton CssClass="btn btn-danger" ID="KopyalaNowBtn" runat="server" Text="Kopyala ve Yeni Taşınmaz Oluştur" OnClick="KopyalaNowBtn_Click" Visible="false" />
                             <asp:LinkButton CssClass="btn btn-danger" ID="SBIDeleteBtn" runat="server" Text="Sil" OnClick="SBIDeleteBtn_Click" ClientIDMode="Static" Visible="False" />
                             <button type="button" class="btn btn-default" data-bs-dismiss="modal">Kapat</button>
                         </div>
