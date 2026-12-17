@@ -21,6 +21,32 @@ namespace Model.TBYS
 
         public string CikarmaSebebi { get; }
         public IReadOnlyList<EdinmeSecenegi> Secenekler { get; }
+        public static IReadOnlyList<string> EdinmeSekilleri { get; } = Array.AsReadOnly(new[]
+        {
+            EDINMESEKLI_BAGIS,
+            EDINMESEKLI_VASIYETIN_TENFIZI,
+            EDINMESEKLI_MAHKEME_KARARI,
+            EDINMESEKLI_SATIN_ALMA,
+            EDINMESEKLI_TASHIH_CINS_TASHIHI,
+            EDINMESEKLI_IMAR_UYGULAMASI,
+            EDINMESEKLI_KADASTRO_YENILEME,
+            EDINMESEKLI_TRAMPA_TAKAS,
+            EDINMESEKLI_IFRAZ,
+            EDINMESEKLI_TOPLULASTIRMA,
+            EDINMESEKLI_TEVHIT,
+            EDINMESEKLI_KATMULKIYETI,
+            EDINMESEKLI_KAMULASTIRMA_TUMU,
+            EDINMESEKLI_KAMULASTIRMA_KISMI,
+            EDINMESEKLI_TURK_KARA_KUVVETI_VAKFI,
+            EDINMESEKLI_TURK_DENIZ_KUVVETI_VAKFI,
+            EDINMESEKLI_TURK_HAVA_KUVVETI_VAKFI,
+            EDINMESEKLI_YENIDEN_INSA,
+            EDINMESEKLI_KAT_IRTIFAKI_TESISI,
+            EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI,
+            EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT,
+            EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA,
+            EDINMESEKLI_KENTSEL_DONUSUM,
+        });
 
         public static TasinmazEdinmeKurali Bul(string sebep)
         {

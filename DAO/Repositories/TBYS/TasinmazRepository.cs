@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Utility.Logging;
+using Utility.ProjeGlobal;
 using System.Linq;
 
 namespace DAO.Repositories.TBYS
@@ -109,35 +110,55 @@ namespace DAO.Repositories.TBYS
 
         public DataTable SelectMergeTargets(int sourceId, int? regionId)
         {
-            return db.SelectFromDb(MergeTargetQuery(sourceId, null, regionId), "");
+            return db.SelectFromDb(MergeCandidateQuery(sourceId, null, regionId, ProjeConstants.TASINMAZ_ENVANTERDE, false), "");
         }
 
         public bool IsActiveMergeTarget(int sourceId, int targetId, int? regionId,
             SqlTransactionContext transaction, PortalLogContext context)
         {
-            return db.SelectFromDb(MergeTargetQuery(sourceId, targetId, regionId), transaction, context) != null;
+            return db.SelectFromDb(MergeCandidateQuery(sourceId, targetId, regionId, ProjeConstants.TASINMAZ_ENVANTERDE, false), transaction, context) != null;
         }
 
-        private static SqlQuery MergeTargetQuery(int sourceId, int? targetId, int? regionId)
+        public DataTable SelectMergeSources(int sourceId, int state, int? regionId)
         {
-            string lockHint = targetId.HasValue ? " WITH (UPDLOCK, HOLDLOCK)" : string.Empty;
+            return db.SelectFromDb(MergeCandidateQuery(sourceId, null, regionId, state, true), "");
+        }
+
+        public bool IsEligibleMergeSource(int id, int state, int? regionId, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            return db.SelectFromDb(MergeCandidateQuery(0, id, regionId, state, true), transaction, context) != null;
+        }
+
+        private static SqlQuery MergeCandidateQuery(int sourceId, int? candidateId, int? regionId, int state, bool selectSources)
+        {
+            string lockHint = candidateId.HasValue ? " WITH (UPDLOCK, HOLDLOCK)" : string.Empty;
             SqlQuery query = new SqlQuery(@"SELECT T.Id, CONCAT(N'#', T.Id, N' · ', T.Ili, N' / ', T.Ilcesi,
                     N' · Ada ', T.AdaNo, N' · Parsel ', T.ParselNo,
                     CASE WHEN NULLIF(T.BagimsizBolumNo, N'') IS NOT NULL
                          THEN CONCAT(N' · Bölüm ', T.BagimsizBolumNo) ELSE N'' END) AS TapuBilgisi
                 FROM dbo.Tasinmaz_Table T" + lockHint + @"
                 LEFT JOIN dbo.IL_Table I ON I.Id=T.IlId
-                WHERE T.EnvanterdeMi=1 AND T.Id<>@KaynakId");
+                WHERE T.EnvanterdeMi=@Durum AND T.Id<>@KaynakId");
             query.AddParameter("@KaynakId", sourceId);
+            query.AddParameter("@Durum", state);
+            if (selectSources)
+            {
+                query.Sql += " AND NOT EXISTS (SELECT 1 FROM dbo.TasinmazKaynakHedef_Table R WHERE R.KaynakTasinmazId=T.Id)";
+                if (state == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI)
+                {
+                    query.Sql += " AND T.EnvanterdenCikmaSebebi=@Sebep";
+                    query.AddParameter("@Sebep", ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT);
+                }
+            }
             if (regionId.HasValue)
             {
                 query.Sql += " AND I.BolgeId=@BolgeId";
                 query.AddParameter("@BolgeId", regionId.Value);
             }
-            if (targetId.HasValue)
+            if (candidateId.HasValue)
             {
-                query.Sql += " AND T.Id=@HedefId";
-                query.AddParameter("@HedefId", targetId.Value);
+                query.Sql += " AND T.Id=@AdayId";
+                query.AddParameter("@AdayId", candidateId.Value);
             }
             query.Sql += " ORDER BY T.Id DESC";
             return query;

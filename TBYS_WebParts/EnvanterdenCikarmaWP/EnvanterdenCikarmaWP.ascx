@@ -6,6 +6,13 @@
 <%@ Import Namespace="Microsoft.SharePoint" %> 
 <%@ Register Tagprefix="WebPartPages" Namespace="Microsoft.SharePoint.WebPartPages" Assembly="Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c" %>
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="EnvanterdenCikarmaWP.ascx.cs" Inherits="TBYS_WebParts.EnvanterdenCikarmaWP.EnvanterdenCikarmaWP" %>
+<style type="text/css">
+    .tbys-hedef-secimi select.form-select,
+    .tbys-hedef-secimi select.form-select option {
+        font-size: 18px;
+        line-height: 1.5;
+    }
+</style>
 <script type="text/javascript">
     function OpenModal() {
         var myModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('ModalOnayDiv'));

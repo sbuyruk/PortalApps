@@ -250,6 +250,11 @@ namespace Model.Services.TBYS
             return repository.SelectMergeTargets(sourceId, GetMergeRegionId());
         }
 
+        public DataTable GetMergeSources(int sourceId, int inventoryState)
+        {
+            return repository.SelectMergeSources(sourceId, inventoryState, GetMergeRegionId());
+        }
+
         private int? GetMergeRegionId()
         {
             int regionId = IKYSOrtak.BolgeGetirByUserName(UtilityHelper.GetCurrentUserLoginName(), context).Id;
@@ -299,32 +304,65 @@ namespace Model.Services.TBYS
         public void SaveInventoryExit(int sourceId, bool alreadyExited, string reason, DateTime date, decimal amount, string description,
             IReadOnlyList<TasinmazHedefSecimi> targets)
         {
+            SaveInventoryExit(sourceId, alreadyExited, reason, date, amount, description, targets, new Dictionary<int, decimal>());
+        }
+
+        public void SaveInventoryExit(int sourceId, bool alreadyExited, string reason, DateTime date, decimal amount, string description,
+            IReadOnlyList<TasinmazHedefSecimi> targets, IReadOnlyDictionary<int, decimal> extraSources)
+        {
             var rule = TasinmazEdinmeKurali.Bul(reason);
             if (rule == null) throw new ValidationException("Geçerli bir çıkarma sebebi seçiniz.");
-            int? regionId = targets.Any(t => t.MevcutHedefId > 0) ? GetMergeRegionId() : null;
+            if (alreadyExited && extraSources.Count > 0 && targets.Count == 0)
+                throw new ValidationException("Seçilen kaynakları bağlamak için bir tevhit hedefi seçiniz.");
+            int? regionId = extraSources.Count > 0 || targets.Any(t => t.MevcutHedefId > 0) ? GetMergeRegionId() : null;
+            int state = alreadyExited ? ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI : ProjeConstants.TASINMAZ_ENVANTERDE;
             using (var transaction = new SqlTransactionContext())
             {
-                RequireTransaction(transaction);
-                DataTable previous = repository.SelectById(sourceId, transaction, context);
-                Tasinmaz source = Map(previous);
-                int expectedState = alreadyExited ? ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI : ProjeConstants.TASINMAZ_ENVANTERDE;
-                if (source == null || source.EnvanterdeMi != expectedState)
-                    throw new ValidationException("Taşınmazın envanter durumu değişmiş. Güncel kaydı açınız.");
+                var sources = LockSources(sourceId, extraSources.Keys, reason, state, regionId, transaction);
+                var source = Map(sources[sourceId]);
                 if (alreadyExited && source.EnvanterdenCikmaSebebi != reason &&
                     repository.SelectReplacementLinks(sourceId, transaction, context) != null)
                     throw new ValidationException("Hedefleri bağlanmış taşınmazın çıkarma sebebi değiştirilemez.");
-                if (!repository.UpdateInventoryExit(sourceId, expectedState, ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI,
-                    reason, date, amount, description, transaction, context))
-                    throw new InvalidOperationException("Taşınmazın çıkış bilgileri kaydedilemedi.");
-                var saved = repository.SelectById(sourceId, transaction, context);
-                source = Map(saved);
-                if (source == null) throw new InvalidOperationException("Kaydedilen taşınmaz okunamadı.");
-                RecordAudit("UPDATE", sourceId, previous, saved, transaction);
-
-                if (!alreadyExited) MarkDonationsOutOfInventory(sourceId, transaction);
-                if (targets.Count > 0) SaveSelectedTargets(source, rule, targets, regionId, transaction);
+                foreach (var item in sources)
+                {
+                    int id = item.Key;
+                    if (alreadyExited && id != sourceId) continue;
+                    decimal exitAmount = id == sourceId ? amount : extraSources[id];
+                    string exitDescription = id == sourceId ? description : item.Value.Rows[0].Field<string>("Aciklama");
+                    if (!repository.UpdateInventoryExit(id, state, ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI,
+                        reason, date, exitAmount, exitDescription, transaction, context))
+                        throw new InvalidOperationException("Taşınmazın çıkış bilgileri kaydedilemedi.");
+                    var saved = repository.SelectById(id, transaction, context);
+                    if (saved == null) throw new InvalidOperationException("Kaydedilen taşınmaz okunamadı.");
+                    if (id == sourceId) source = Map(saved);
+                    RecordAudit("UPDATE", id, item.Value, saved, transaction);
+                    if (!alreadyExited) MarkDonationsOutOfInventory(id, transaction);
+                }
+                if (targets.Count > 0) SaveSelectedTargets(source, sources.Keys, rule, targets, regionId, transaction);
                 transaction.Complete();
             }
+        }
+
+        private SortedDictionary<int, DataTable> LockSources(int sourceId, IEnumerable<int> additionalIds, string reason,
+            int state, int? regionId, SqlTransactionContext transaction)
+        {
+            RequireTransaction(transaction);
+            var ids = additionalIds.Concat(new[] { sourceId }).OrderBy(id => id).ToList();
+            bool multiple = ids.Count > 1;
+            if (multiple && reason != ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+                throw new ValidationException("Birden fazla kaynak yalnızca tevhit için seçilebilir.");
+            var sources = new SortedDictionary<int, DataTable>();
+            foreach (int id in ids)
+            {
+                if (sources.ContainsKey(id)) throw new ValidationException("Aynı kaynak birden fazla kez seçilemez.");
+                var row = repository.SelectById(id, transaction, context);
+                if (row == null || row.Rows[0].IsNull("EnvanterdeMi") || Convert.ToInt32(row.Rows[0]["EnvanterdeMi"]) != state)
+                    throw new ValidationException("Kaynak taşınmazın envanter durumu değişmiş. Listeyi yenileyiniz.");
+                if (multiple && !repository.IsEligibleMergeSource(id, state, regionId, transaction, context))
+                    throw new ValidationException(id + " numaralı taşınmaz bu tevhit işlemi için uygun değil. Kaynakları yeniden seçiniz.");
+                sources.Add(id, row);
+            }
+            return sources;
         }
 
         private void MarkDonationsOutOfInventory(int sourceId, SqlTransactionContext transaction)
@@ -343,21 +381,27 @@ namespace Model.Services.TBYS
 
         public void SetTargetsAfterExit(int sourceId, string expectedReason, IReadOnlyList<TasinmazHedefSecimi> targets)
         {
+            SetTargetsAfterExit(sourceId, expectedReason, targets, new int[0]);
+        }
+
+        public void SetTargetsAfterExit(int sourceId, string expectedReason, IReadOnlyList<TasinmazHedefSecimi> targets,
+            IReadOnlyCollection<int> additionalIds)
+        {
             if (targets.Count == 0) throw new ValidationException("En az bir hedef seçiniz.");
-            int? regionId = targets.Any(t => t.MevcutHedefId > 0) ? GetMergeRegionId() : null;
+            int? regionId = additionalIds.Count > 0 || targets.Any(t => t.MevcutHedefId > 0) ? GetMergeRegionId() : null;
             using (var transaction = new SqlTransactionContext())
             {
-                RequireTransaction(transaction);
-                Tasinmaz source = Map(repository.SelectById(sourceId, transaction, context));
-                if (source == null || source.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI ||
-                    source.EnvanterdenCikmaSebebi != expectedReason)
+                var sources = LockSources(sourceId, additionalIds, expectedReason,
+                    ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI, regionId, transaction);
+                Tasinmaz source = Map(sources[sourceId]);
+                if (source.EnvanterdenCikmaSebebi != expectedReason)
                     throw new ValidationException("Taşınmazın çıkış bilgileri değişmiş. Kartı yeniden açınız.");
-                SaveSelectedTargets(source, TasinmazEdinmeKurali.Bul(expectedReason), targets, regionId, transaction);
+                SaveSelectedTargets(source, sources.Keys, TasinmazEdinmeKurali.Bul(expectedReason), targets, regionId, transaction);
                 transaction.Complete();
             }
         }
 
-        private void SaveSelectedTargets(Tasinmaz source, TasinmazEdinmeKurali rule,
+        private void SaveSelectedTargets(Tasinmaz source, ICollection<int> sourceIds, TasinmazEdinmeKurali rule,
             IReadOnlyList<TasinmazHedefSecimi> targets, int? regionId, SqlTransactionContext transaction)
         {
             if (repository.SelectReplacementLinks(source.Id, transaction, context) != null)
@@ -373,13 +417,14 @@ namespace Model.Services.TBYS
                 int id = selection.MevcutHedefId;
                 if (id != 0)
                 {
+                    if (sourceIds.Contains(id)) throw new ValidationException("Bir kaynak taşınmaz kendi tevhit grubunun hedefi olamaz.");
                     if (!merge || !repository.IsActiveMergeTarget(source.Id, id, regionId, transaction, context))
                         throw new ValidationException("Mevcut hedef olarak erişebildiğiniz aktif bir tevhit hedefi seçiniz.");
                 }
                 else
                 {
-                    if (!rule.Secenekler.Any(s => s.EdinmeSekli == selection.EdinmeSekli))
-                        throw new ValidationException("Her yeni taşınmaz için çıkarma sebebine uygun bir edinme şekli seçiniz.");
+                    if (!TasinmazEdinmeKurali.EdinmeSekilleri.Contains(selection.EdinmeSekli))
+                        throw new ValidationException("Her yeni taşınmaz için listeden bir edinme şekli seçiniz.");
                     var target = new Tasinmaz
                     {
                         EnvanterdeMi = ProjeConstants.TASINMAZ_ENVANTERDE, EdinmeSekli = selection.EdinmeSekli,
@@ -402,7 +447,8 @@ namespace Model.Services.TBYS
                     }
                     id = Save(target, transaction);
                 }
-                SaveReplacementLink(source.Id, id, i + 1, rule.CikarmaSebebi, transaction);
+                foreach (int sourceId in sourceIds)
+                    SaveReplacementLink(sourceId, id, i + 1, rule.CikarmaSebebi, transaction);
             }
         }
 
