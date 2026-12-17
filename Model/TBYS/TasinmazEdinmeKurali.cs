@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using static Utility.ProjeGlobal.ProjeConstants;
+
+namespace Model.TBYS
+{
+    public sealed class TasinmazEdinmeKurali
+    {
+        public sealed class EdinmeSecenegi
+        {
+            public string EdinmeSekli { get; }
+            public string Kosul { get; }
+
+            internal EdinmeSecenegi(string edinmeSekli, string kosul = null)
+            {
+                EdinmeSekli = edinmeSekli;
+                Kosul = kosul;
+            }
+        }
+
+        public string CikarmaSebebi { get; }
+        public IReadOnlyList<EdinmeSecenegi> Secenekler { get; }
+
+        private TasinmazEdinmeKurali(string cikarmaSebebi, params EdinmeSecenegi[] secenekler)
+        {
+            CikarmaSebebi = cikarmaSebebi;
+            Secenekler = Array.AsReadOnly(secenekler);
+        }
+
+        // Sıra, çıkarma formundaki gösterim sırasıdır. Boş seçenek listesi yalnızca çıkışa izin verir.
+        public static IReadOnlyList<TasinmazEdinmeKurali> Kurallar { get; } = Array.AsReadOnly(new[]
+        {
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_SATIS),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TASINMAZIADESI),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TASINMAZSATINALMA,
+                new EdinmeSecenegi(EDINMESEKLI_SATIN_ALMA, "Satın alınan taşınmaz eski kaydın yerine açılıyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_IZALEYISUYUILESATIS,
+                new EdinmeSecenegi(EDINMESEKLI_SATIN_ALMA, "Vakıf alıcıysa ve eski hisse kaydının yerine yeni kayıt açılıyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TRAMPA,
+                new EdinmeSecenegi(EDINMESEKLI_TRAMPA_TAKAS)),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TAKAS,
+                new EdinmeSecenegi(EDINMESEKLI_TRAMPA_TAKAS)),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_KATIRIFAKINDANKATMULKIYETINEGECIS,
+                new EdinmeSecenegi(EDINMESEKLI_KATMULKIYETI)),
+            // Terkin sonrası yeni kayıt için mevcut edinme şekillerinde onaylı bir karşılık yok.
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_KATMULKIYETITERKINI),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_MAHKEMEKARARIILEENVANTERDENCIKARMA,
+                new EdinmeSecenegi(EDINMESEKLI_MAHKEME_KARARI, "Aynı karar sonucunda Vakıf adına yeni taşınmaz kaydediliyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_RESMIKURUMABEDELSIZDEVIR),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_HISSEBIRLESTIRMEYOLUILEBAGIS,
+                new EdinmeSecenegi(EDINMESEKLI_BAGIS, "Vakıf bağışı alıyorsa ve birleşen hisseler için yeni kayıt açılıyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_KAT_KI,
+                new EdinmeSecenegi(EDINMESEKLI_KAT_IRTIFAKI_TESISI, "Tapuda kat irtifakı tesis edilmişse."),
+                new EdinmeSecenegi(EDINMESEKLI_KATMULKIYETI, "Tapuda kat mülkiyeti tescil edilmişse."),
+                new EdinmeSecenegi(EDINMESEKLI_KENTSEL_DONUSUM, "İşlem kentsel dönüşüm kapsamındaysa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_KAMU,
+                new EdinmeSecenegi(EDINMESEKLI_KAMULASTIRMA_KISMI, "Kısmi kamulaştırmada Vakıfta kalan kısım yeni kayda alınıyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_IMARUYGULAMASI,
+                new EdinmeSecenegi(EDINMESEKLI_IMAR_UYGULAMASI)),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_IFRAZ,
+                new EdinmeSecenegi(EDINMESEKLI_IFRAZ)),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TEVHIT,
+                new EdinmeSecenegi(EDINMESEKLI_TEVHIT),
+                new EdinmeSecenegi(EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT, "İşlem belgesinde 6306 sayılı Kanun kapsamında tevhit belirtilmişse.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_RESMIKURUMDANYAZIILEDUSUM),
+            new TasinmazEdinmeKurali(ENVANTERDEN_TOPLULASTIRMAISLEMI,
+                new EdinmeSecenegi(EDINMESEKLI_TOPLULASTIRMA),
+                new EdinmeSecenegi(EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA, "İşlem belgesinde 3082 sayılı Kanun kapsamında toplulaştırma belirtilmişse.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_YENIDENINSA,
+                new EdinmeSecenegi(EDINMESEKLI_YENIDEN_INSA),
+                new EdinmeSecenegi(EDINMESEKLI_KENTSEL_DONUSUM, "İşlem kentsel dönüşüm kapsamındaysa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_TAPUSUOLMAYANTASINMAZ),
+            new TasinmazEdinmeKurali(ENVANTERDEN_KADASTROUYGULAMASI,
+                new EdinmeSecenegi(EDINMESEKLI_KADASTRO_YENILEME, "Kadastro yenilemesi sonucunda yeni parsel kaydı açılıyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_INTIFA_HT),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TAPU_BD,
+                new EdinmeSecenegi(EDINMESEKLI_TASHIH_CINS_TASHIHI, "Tapu tashihi sonucunda eski kayıt kapatılıp yeni kayıt açılıyorsa."),
+                new EdinmeSecenegi(EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI, "Hisse oranı düzeltmesi sonucunda eski kayıt kapatılıp yeni kayıt açılıyorsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_CINS,
+                new EdinmeSecenegi(EDINMESEKLI_TASHIH_CINS_TASHIHI)),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_PLAN_DEG,
+                new EdinmeSecenegi(EDINMESEKLI_IMAR_UYGULAMASI, "Plan değişikliğinin ardından imar uygulamasıyla yeni parsel oluşmuşsa.")),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_DIGER)
+        });
+    }
+}
