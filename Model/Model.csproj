@@ -284,6 +284,7 @@
     <Compile Include="TBYS\SozlesmeTasinmaz.cs" />
     <Compile Include="TBYS\Tasinmaz.cs" />
     <Compile Include="TBYS\TasinmazEdinmeKurali.cs" />
+    <Compile Include="TBYS\TasinmazHedefSecimi.cs" />
     <Compile Include="TBYS\TasinmazBagisci.cs" />
     <Compile Include="TBYS\TBYSOrtak.cs" />
     <Compile Include="TBYS\Vasiyetci.cs" />

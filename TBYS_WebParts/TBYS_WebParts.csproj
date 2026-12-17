@@ -90,6 +90,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Logging\TbysWebPartLog.cs" />
+    <Compile Include="EnvanterdenCikarmaWP\TasinmazHedefSecici.cs" />
     <Compile Include="BagimsizBolumWP\BagimsizBolumWP.ascx.cs">
       <DependentUpon>BagimsizBolumWP.ascx</DependentUpon>
     </Compile>

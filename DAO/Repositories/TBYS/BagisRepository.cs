@@ -149,6 +149,25 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(query, transaction, context);
         }
 
+        public DataTable SelectInventoryDonations(int propertyId, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"SELECT Id, Envanterde FROM dbo.TasinmazBagis_Table WITH (UPDLOCK, HOLDLOCK)
+                WHERE TasinmazId=@Id AND (Envanterde=1 OR Envanterde IS NULL) ORDER BY Id");
+            query.AddParameter("@Id", propertyId);
+            return db.SelectFromDb(query, transaction, context);
+        }
+
+        public bool MarkOutOfInventory(int id, int propertyId, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"UPDATE dbo.TasinmazBagis_Table SET Envanterde=0, Degistiren=@Kullanici,
+                DegistirmeTarihi=@Tarih WHERE Id=@Id AND TasinmazId=@TasinmazId");
+            query.AddParameter("@Id", id);
+            query.AddParameter("@TasinmazId", propertyId);
+            query.AddParameter("@Kullanici", context.UserLogin);
+            query.AddParameter("@Tarih", DateTime.Now);
+            return db.UpdateExactlyOne(query, transaction, context);
+        }
+
         public int Insert<T>(T entity, SqlTransactionContext transaction, PortalLogContext context)
         {
             return db.Insert(queryBuilder.BuildInsert(entity, "TasinmazBagis_Table"), transaction, context);

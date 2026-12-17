@@ -45,7 +45,7 @@
                             <div class="form-group col-2">
                                 <label for="CikarmaSebebiDDL" class="control-label">Çıkarma Sebebi</label>
                                 <div>
-                                    <asp:DropDownList ID="CikarmaSebebiDDL" runat="server" class="form-control form-select form-select-lg"></asp:DropDownList>
+                                    <asp:DropDownList ID="CikarmaSebebiDDL" runat="server" AutoPostBack="true" OnSelectedIndexChanged="CikarmaSebebiDegisti" class="form-control form-select form-select-lg"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="form-group col-2">
@@ -69,7 +69,9 @@
                         </div>
                     </div>
                 </div>
+                <asp:PlaceHolder ID="HedefSecimAlani" runat="server" OnInit="HedefSecimAlani_Init" />
                 <div class="card-footer">
+                    <asp:LinkButton ID="HedefSecBtn" CssClass="btn btn-outline-primary" runat="server" Text="Hedefleri seç" CausesValidation="false" OnClick="HedefSecBtn_Click" Visible="false" />
                     <asp:LinkButton ID="BackBtn" CssClass="btn btn-outline-secondary float-end" runat="server" Text="Geri" OnClick="BackBtn_Click" />
                     <asp:LinkButton ID="EnvanterdenCikarBtn" CssClass="btn btn-outline-danger" runat="server" Text="Envanterden Çıkar!" OnClick="EnvanterdenCikarBtn_Click" />
                     <asp:LinkButton ID="UpdateBtn" CssClass="btn btn-outline-primary" runat="server" Text="Güncelle" OnClick="UpdateBtn_Click" />
@@ -93,7 +95,7 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <asp:LinkButton CssClass="btn btn-danger" ID="EnvanterdenCikarNowBtn" runat="server" Text="Envanterden Çıkar!" OnClick="EnvanterdenCikarNowBtn_Click" Visible="false" />
+                            <asp:LinkButton CssClass="btn btn-danger" ID="EnvanterdenCikarNowBtn" runat="server" Text="Envanterden Çıkar!" OnClientClick="CloseModal();" OnClick="EnvanterdenCikarNowBtn_Click" Visible="false" />
                             <button type="button" class="btn btn-default" data-bs-dismiss="modal">Kapat</button>
                         </div>
 

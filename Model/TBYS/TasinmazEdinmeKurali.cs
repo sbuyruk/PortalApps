@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static Utility.ProjeGlobal.ProjeConstants;
 
 namespace Model.TBYS
@@ -20,6 +21,11 @@ namespace Model.TBYS
 
         public string CikarmaSebebi { get; }
         public IReadOnlyList<EdinmeSecenegi> Secenekler { get; }
+
+        public static TasinmazEdinmeKurali Bul(string sebep)
+        {
+            return Kurallar.FirstOrDefault(kural => kural.CikarmaSebebi == sebep);
+        }
 
         private TasinmazEdinmeKurali(string cikarmaSebebi, params EdinmeSecenegi[] secenekler)
         {

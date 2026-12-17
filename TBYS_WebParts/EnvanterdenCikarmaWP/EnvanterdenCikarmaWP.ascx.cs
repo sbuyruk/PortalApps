@@ -1,4 +1,5 @@
 using Model.Ortak;
+using System.ComponentModel.DataAnnotations;
 using Model.Services.TBYS;
 using Model.TBYS;
 using System;
@@ -14,6 +15,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
     [ToolboxItemAttribute(false)]
     public partial class EnvanterdenCikarmaWP : WebPart
     {
+        private readonly TasinmazHedefSecici hedefSecici = new TasinmazHedefSecici { ID = "HedefSecici", Visible = false };
+
         private PortalLogContext LoggingContext
         {
             get
@@ -53,6 +56,11 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             base.OnInit(e);
             InitializeControl();
             this.ChromeType = PartChromeType.None;
+        }
+
+        protected void HedefSecimAlani_Init(object sender, EventArgs e)
+        {
+            ((System.Web.UI.Control)sender).Controls.Add(hedefSecici);
         }
         private string TasinmazIdQS
         {
@@ -147,32 +155,38 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         {
             if (!Page.IsPostBack)
             {
-                Tasinmaz tasinmaz = null;
-                if (String.IsNullOrEmpty(DestinationAppQS) || String.Equals(DestinationAppQS, ""))
+                bool alreadyExited = DestinationAppQS == "ECD";
+                var service = new TasinmazService(LoggingContext);
+                var source = service.GetById(TasinmazIdQS.ConvertToInt());
+                int state = alreadyExited ? ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI : ProjeConstants.TASINMAZ_ENVANTERDE;
+                UpdateBtn.Visible = false;
+                EnvanterdenCikarBtn.Visible = false;
+                if (source == null || source.EnvanterdeMi != state || !EnvanterdenCikarmaFormunuDuzenle(source))
                 {
-                    tasinmaz = new Tasinmaz();
-                    tasinmaz = new TasinmazService(LoggingContext).GetById(TasinmazIdQS.ConvertToInt());
-                    if (tasinmaz != null)
-                    {
-                        //envanterden çikar btn yi visible yap
-                        //
-                        UpdateBtn.Visible = false;
-                        EnvanterdenCikarBtn.Visible = true;
-                    }
+                    Messages.Error("Taşınmazın güncel kaydını listeden açınız.");
+                    return;
                 }
-                else if (String.Equals(DestinationAppQS, "ECD"))
+                UpdateBtn.Visible = alreadyExited;
+                EnvanterdenCikarBtn.Visible = !alreadyExited;
+                ViewState["HedefVar"] = alreadyExited && service.GetReplacementLinks(source.Id) != null;
+                HedefButonunuAyarla();
+                if (SadeceHedefSecimi)
                 {
-                    tasinmaz = new Tasinmaz();
-                    tasinmaz = new TasinmazService(LoggingContext).SelectEnvanterdenCikanTasinmaz(TasinmazIdQS.ConvertToInt());
-                    if (tasinmaz != null)
+                    TitleLbl.Text = "Envanterden Çıkan Taşınmaza Hedef Bağlama";
+                    CikarmaSebebiDDL.Enabled = false;
+                    BedelTxt.Disabled = true;
+                    EnvanterdenCikmaTarTxt.Disabled = true;
+                    AciklamaTxt.ReadOnly = true;
+                    UpdateBtn.Visible = false;
+                    if (!HedefSecBtn.Visible)
                     {
-                        UpdateBtn.Visible = true;
-                        EnvanterdenCikarBtn.Visible = false;
-
+                        Messages.Error("Bu taşınmazın güncel hedef durumunu kartından kontrol ediniz.");
+                        return;
                     }
-
+                    OpenTargetEditor(service, source);
+                    UpdateBtn.Text = "Seçilen hedefleri kaydet";
+                    UpdateBtn.Visible = true;
                 }
-                EnvanterdenCikarmaFormunuDuzenle(tasinmaz);
             }
         }
         private bool EnvanterdenCikarmaFormunuDuzenle(Tasinmaz tasinmaz)
@@ -211,6 +225,53 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 CikarmaSebebiDDL.Items.Add(kural.CikarmaSebebi);
             }
         }
+        private void HedefButonunuAyarla()
+        {
+            var rule = TasinmazEdinmeKurali.Bul(CikarmaSebebiDDL.SelectedValue);
+            HedefSecBtn.Visible = !Equals(ViewState["HedefVar"], true) && rule != null && rule.Secenekler.Count > 0;
+        }
+
+        protected void CikarmaSebebiDegisti(object sender, EventArgs e)
+        {
+            hedefSecici.Visible = false;
+            EnvanterdenCikarNowBtn.Visible = false;
+            HedefButonunuAyarla();
+        }
+
+        protected void HedefSecBtn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var service = new TasinmazService(LoggingContext);
+                var source = service.GetById(TasinmazIdQS.ConvertToInt());
+                bool alreadyExited = DestinationAppQS == "ECD";
+                int state = alreadyExited ? ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI : ProjeConstants.TASINMAZ_ENVANTERDE;
+                if (source == null || source.EnvanterdeMi != state)
+                {
+                    Messages.Error("Taşınmazın envanter durumu değişmiş. Listeyi yenileyiniz.");
+                    return;
+                }
+                OpenTargetEditor(service, source);
+            }
+            catch (Exception error)
+            {
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.HedefSec", error);
+            }
+        }
+
+        private void OpenTargetEditor(TasinmazService service, Tasinmaz source)
+        {
+            string reason = CikarmaSebebiDDL.SelectedValue;
+            hedefSecici.Open(source, reason, !SadeceHedefSecimi, reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT
+                ? service.GetMergeTargets(source.Id) : null);
+            HedefSecBtn.Visible = false;
+        }
+
+        private bool SadeceHedefSecimi
+        {
+            get { return DestinationAppQS == "ECD" && Page.Request.QueryString["HedefSec"] == "1"; }
+        }
+
         private void RedirectToPage(string pageUrl)
         {
             try
@@ -244,7 +305,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         protected void BackBtn_Click(object sender, EventArgs e)
         {
             if (SenderAppQS.Equals("TD"))
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?EnvanterdeMi=0&TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD");
+                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?EnvanterdeMi=" + (DestinationAppQS == "ECD" ? "0" : "1")
+                    + "&TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD");
             else if (SenderAppQS.Equals("STL"))
                 RedirectToPage(ProjeConstants.PAGE_ENVANTERDENCIKANTASINMAZ_LIST + "?TasinmazId=" + TasinmazIdQS);
 
@@ -254,12 +316,19 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
 
             try
             {
-                //Onay Popup Aç
+                var targets = hedefSecici.Read(CikarmaSebebiDDL.SelectedValue);
+                if (targets.Count == 0)
+                    MesajLbl.Text = "Taşınmaz hedef bağlanmadan envanterden çıkarılacak. Onaylıyor musunuz?";
+                else if (targets[0].MevcutHedefId > 0)
+                    MesajLbl.Text = "Taşınmaz envanterden çıkarılıp " + targets[0].MevcutHedefId + " numaralı hedefe bağlanacak. Onaylıyor musunuz?";
+                else
+                    MesajLbl.Text = "Taşınmaz envanterden çıkarılacak ve " + targets.Count + " yeni hedef oluşturulacak. Onaylıyor musunuz?";
 
                 EnvanterdenCikarNowBtn.Visible = true;
                 var openPopup = "OpenModal();";
                 UtilityHelper.ScriptCalistir(openPopup);
             }
+            catch (ValidationException error) { Messages.Error(error.Message); }
             catch (Exception ex)
             {
                 if (ex is System.Threading.ThreadAbortException) throw;
@@ -269,93 +338,48 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         }
         protected void UpdateBtn_Click(object sender, EventArgs e)
         {
-
-            try
-            {
-                Tasinmaz tasinmaz = new Tasinmaz();
-                tasinmaz = new TasinmazService(LoggingContext).SelectEnvanterdenCikanTasinmaz(TasinmazIdQS.ConvertToInt());
-                tasinmaz.EnvanterdeMi = ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;//
-                tasinmaz.EnvanterdenCikmaSebebi = CikarmaSebebiDDL.SelectedItem.Value;
-                tasinmaz.EnvanterdenCikmaBedeli = BedelTxt.Value.ConvertToDecimal();
-                tasinmaz.EnvanterdenCikmaTarihi = EnvanterdenCikmaTarTxt.Value.ConvertToDatetime();
-                Bagis bagis = new Bagis();
-                bagis = new Model.Services.TBYS.BagisService(LoggingContext).GetByTasinmazId(tasinmaz.Id);
-                if (bagis != null)
-                {
-                    tasinmaz.BagisciId = bagis.BagisciId;
-                }
-                tasinmaz.Aciklama = AciklamaTxt.Text;
-                bool guncellendiMi = new Model.Services.TBYS.TasinmazService(LoggingContext).Update(tasinmaz);
-                if (guncellendiMi)
-                {
-                    UpdateBtn.Visible = true;
-                    EnvanterdenCikarBtn.Visible = false;
-                    Messages.Success("(Envanterde olmayan) Taşınmaz Güncellendi", 2000);
-                }
-            }
-            catch (Exception ex)
-            {
-                if (ex is System.Threading.ThreadAbortException) throw;
-                TbysWebPartLog.WriteError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.UpdateBtn_Click", ex);
-                ExceptionHelper exHelper = new ExceptionHelper(ex);
-                Exception guncellemeExc = new Exception("(Envanterde olmayan) Taşınmaz Güncellenemedi1");
-                TbysWebPartLog.ReportErrors(LoggingContext, "TBYS.EnvanterdenCikarmaWP.UpdateBtn_Click", exHelper.Exceptions);
-            }
-            finally {
-                var closePopup = "CloseModal();";
-                UtilityHelper.ScriptCalistir(closePopup);
-            }
+            SaveExit(true);
         }
+
         protected void EnvanterdenCikarNowBtn_Click(object sender, EventArgs e)
         {
-            //tasinmaz.EnvanterdeMi=0 yap
-            //EnvanterdenCikarmaWP'i reload et SenderApp
-            //envanterden çikarildi mesaji ver
-            bool envanterdenCikarildiMi = false;
-            bool bagisGuncellendiMi = false;
+            SaveExit(false);
+        }
+
+        private void SaveExit(bool alreadyExited)
+        {
             try
             {
-                Tasinmaz tasinmaz = new Tasinmaz();
-                tasinmaz = new TasinmazService(LoggingContext).GetById(TasinmazIdQS.ConvertToInt());
-                tasinmaz.EnvanterdeMi = ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;//false;
-                tasinmaz.EnvanterdenCikmaSebebi = CikarmaSebebiDDL.SelectedItem.Value;
-                tasinmaz.EnvanterdenCikmaBedeli = BedelTxt.Value.ConvertToDecimal();
-                tasinmaz.EnvanterdenCikmaTarihi = EnvanterdenCikmaTarTxt.Value.ConvertToDatetime();
-                tasinmaz.Degistiren = UtilityHelper.GetCurrentUserLoginName();
-                Bagis bagis = new Bagis();
-                bagis = new Model.Services.TBYS.BagisService(LoggingContext).GetByTasinmazId(tasinmaz.Id);
-                if (bagis != null)
+                string reason = CikarmaSebebiDDL.SelectedValue;
+                var targets = hedefSecici.Read(reason);
+                var service = new TasinmazService(LoggingContext);
+                if (SadeceHedefSecimi)
                 {
-                    tasinmaz.BagisciId = bagis.BagisciId;
-                    bagis.Envanterde = ProjeConstants.ENVANTERDEN_CIKTI;
-                    bagis.Degistiren = UtilityHelper.GetCurrentUserLoginName();
-
+                    service.SetTargetsAfterExit(TasinmazIdQS.ConvertToInt(), reason, targets);
+                    RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&EnvanterdeMi=0&TasinmazId=" + TasinmazIdQS.ConvertToInt());
+                    return;
                 }
-                tasinmaz.Aciklama = AciklamaTxt.Text;
-                envanterdenCikarildiMi = new Model.Services.TBYS.TasinmazService(LoggingContext).Update(tasinmaz);
-
-                if (envanterdenCikarildiMi)
+                service.SaveInventoryExit(TasinmazIdQS.ConvertToInt(), alreadyExited, reason,
+                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text, targets);
+                if (alreadyExited)
                 {
-                    if (bagis != null)
+                    if (targets.Count > 0)
                     {
-                        bagisGuncellendiMi = new Model.Services.TBYS.BagisService(LoggingContext).Update(bagis);
+                        ViewState["HedefVar"] = true;
+                        hedefSecici.Visible = false;
+                        HedefButonunuAyarla();
                     }
-                    RedirectToPage(ProjeConstants.PAGE_ENVANTERDENCIKANTASINMAZ_LIST + "?SecilenId=" + TasinmazIdQS);
+                    Messages.Success(targets.Count > 0 ? "Taşınmaz güncellendi ve hedefler bağlandı." : "Taşınmaz güncellendi.");
+                    return;
                 }
-                else
-                {
-                    Messages.Error("Envanterden çikarma islemi basarisiz oldu", 2000);
-                }
+                RedirectToPage(ProjeConstants.PAGE_ENVANTERDENCIKANTASINMAZ_LIST + "?SecilenId=" + TasinmazIdQS);
             }
-            catch (Exception ex)
+            catch (ValidationException error) { Messages.Error(error.Message); }
+            catch (System.Threading.ThreadAbortException) { throw; }
+            catch (Exception error)
             {
-                if (ex is System.Threading.ThreadAbortException) throw;
-                TbysWebPartLog.WriteError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.EnvanterdenCikarNowBtn_Click", ex);
-
-                TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.EnvanterdenCikarNowBtn_Click", ex);
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.SaveExit", error);
             }
-
-
         }
     }
 }

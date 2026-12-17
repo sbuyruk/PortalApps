@@ -220,8 +220,8 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                             BagliHedefler.Items.Add(new ListItem("Taşınmaz #" + id, url));
                         }
                     }
-                    if (envanterdenCikanTasinmaz.EnvanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
-                        KopyalaBtn.Text = "Tevhit Hedefini Seç";
+                    var rule = TasinmazEdinmeKurali.Bul(envanterdenCikanTasinmaz.EnvanterdenCikmaSebebi);
+                    HedefSecBtn.Visible = links == null && rule != null && rule.Secenekler.Count > 0;
 
                 }
             }
@@ -291,7 +291,6 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 BagisciBtn.Visible = true;
                 SigortaBtn.Visible = false;
 
-                KopyalaBtn.Visible = !BagliHedeflerPanel.Visible;
                 DeleteBtn.Visible = true;
                 BackBtn.Visible = true;
                 IdLbl.Visible = true;
@@ -1219,82 +1218,12 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             IlceDDLDoldur();
             BolgeTxtDoldur();
         }
-        protected void KopyalaBtn_Click(object sender, EventArgs e)
+        protected void HedefSecBtn_Click(object sender, EventArgs e)
         {
+            string page = ProjeConstants.PAGE_TASINMAZ_ENVANTERDEN_CIKARMA;
+            Page.Response.Redirect(page + "?DestinationApp=ECD&SenderApp=TD&HedefSec=1&TasinmazId=" + TasinmazIdQS.ConvertToInt(), true);
+        }
 
-            try
-            {
-                int sourceId = TasinmazIdQS.ConvertToInt();
-                var service = new TasinmazService(LoggingContext);
-                Tasinmaz source = service.SelectEnvanterdenCikanTasinmaz(sourceId);
-                if (source == null) { Messages.Error("Envanterden çıkan taşınmaz bulunamadı."); return; }
-                TevhitHedefPanel.Visible = source.EnvanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
-                KopyalaNowBtn.Visible = true;
-                SBIDeleteBtn.Visible = false;
-                MesajLbl.Text = "Taşınmaz, bağımsız bölümleri, şerh, beyan ve irtifak kayıtları, taahhütleri ve mevcut PDF belgeleri kopyalanacak. "
-                    + "Varsa bağış kaydı kopyalanacak. Son sigorta, onarımlar ve sözleşme bağlantıları yeni taşınmaza taşınacak.";
-                MesajLbl1.Text = "Bu taşınmazdan kopyalanarak yeni bir taşınmaz yaratılmasını onaylıyor musunuz?";
-                if (TevhitHedefPanel.Visible)
-                {
-                    TevhitHedefDDL.DataSource = service.GetMergeTargets(sourceId);
-                    TevhitHedefDDL.DataValueField = "Id";
-                    TevhitHedefDDL.DataTextField = "TapuBilgisi";
-                    TevhitHedefDDL.DataBind();
-                    TevhitHedefDDL.Items.Insert(0, new ListItem("Yeni taşınmaz oluştur", "0"));
-                    MesajLbl.Text = "Yeni taşınmaz oluşturmayı seçerseniz: " + MesajLbl.Text;
-                    MesajLbl1.Text = "Mevcut bir taşınmazı seçerseniz yalnızca kaynak ile hedef arasındaki bağlantı kaydedilir.";
-                    KopyalaNowBtn.Text = "Tevhit Hedefini Onayla";
-                }
-                var openPopup = "OpenSBIModal();";
-                UtilityHelper.ScriptCalistir(openPopup);
-            }
-            catch (Exception ex)
-            {
-                if (ex is System.Threading.ThreadAbortException) throw;
-                TbysWebPartLog.WriteError(LoggingContext, "TBYS.TasinmazGirisiWP.KopyalaBtn_Click", ex);
-                TbysWebPartLog.ReportError(LoggingContext, "TBYS.TasinmazGirisiWP.KopyalaBtn_Click", ex);
-            }
-        }
-        /// <summary>
-        /// Envanterden Çikmis bir tasinmazi yeni bir tasinmaz olarak kopyalar
-        /// Bölümleri, bağışı, şerh, beyan ve irtifak kayıtlarını, taahhütleri ve PDF belgelerini kopyalar.
-        /// Son sigortayı, onarımları ve sözleşme bağlantılarını yeni taşınmaza taşır.
-        /// İş verisi ve audit tek transaction içinde tamamlanır; resim referansları korunur.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        protected void KopyalaNowBtn_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                int sourceId = TasinmazIdQS.ConvertToInt();
-                var service = new TasinmazService(LoggingContext);
-                int targetId;
-                if (TevhitHedefPanel.Visible && TevhitHedefDDL.SelectedValue != "0")
-                {
-                    if (!int.TryParse(TevhitHedefDDL.SelectedValue, out targetId) || targetId <= 0)
-                    {
-                        Messages.Error("Geçerli bir tevhit hedefi seçiniz.");
-                        return;
-                    }
-                    service.LinkExistingMergeTarget(sourceId, targetId);
-                }
-                else
-                {
-                    targetId = service.CopyOutOfInventory(sourceId);
-                }
-                string newUrl = System.Web.HttpContext.Current.Request.Url.ToString();
-                int queryIndex = newUrl.IndexOf("?");
-                if (queryIndex > 0) newUrl = newUrl.Substring(0, queryIndex);
-                newUrl += "?DestinationApp=TD&TasinmazId=" + targetId;
-                Page.Response.Redirect(newUrl, true);
-            }
-            catch (System.Threading.ThreadAbortException) { throw; }
-            catch (Exception error)
-            {
-                TbysWebPartLog.ReportError(LoggingContext, "TBYS.TasinmazGirisiWP.KopyalaNowBtn_Click", error);
-            }
-        }
         protected void AltBolumChk_CheckedChanged(object sender, EventArgs e)
         {
             //AltBolumChk.checked ise bagimsiz Bölüm Buttonu görünsün
@@ -1555,8 +1484,6 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                     //Modali silme islemi onayi için aç
                     MesajLbl.Text = serhBeyanIrtifakId+ " Numaralı Şerh Beyan İrtifak Kaydı Silinecek";
                     MesajLbl1.Text = "Silme işlemini onaylıyor musunuz?";
-                    TevhitHedefPanel.Visible = false;
-                    KopyalaNowBtn.Visible = false;
                     SBIDeleteBtn.Visible = true;
                     UtilityHelper.ScriptCalistir("OpenModal();");
                 }
