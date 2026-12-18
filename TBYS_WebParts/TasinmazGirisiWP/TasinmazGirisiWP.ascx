@@ -7,7 +7,30 @@
 <%@ Import Namespace="Microsoft.SharePoint" %>
 <%@ Register TagPrefix="WebPartPages" Namespace="Microsoft.SharePoint.WebPartPages" Assembly="Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c" %>
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="TasinmazGirisiWP.ascx.cs" Inherits="TBYS_WebParts.TasinmazGirisiWP.TasinmazGirisiWP" %> 
+<style type="text/css">
+    .tbys-lineage .modal-body { overflow-wrap: anywhere; }
+    .tbys-lineage .lineage-current { padding: 12px 16px; margin-bottom: 18px; background: #edf4f6; border-left: 4px solid #346575; }
+    .tbys-lineage .lineage-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .tbys-lineage h3 { margin: 0 0 8px; color: #244957; font-size: 17px; font-weight: 600; }
+    .tbys-lineage ul { list-style: none; margin: 0; padding-left: 14px; border-left: 1px solid #afc5cb; }
+    .tbys-lineage li { position: relative; padding: 4px 0 6px; }
+    .tbys-lineage li::before { content: ''; position: absolute; top: 15px; left: -14px; width: 10px; border-top: 1px solid #afc5cb; }
+    .tbys-lineage li ul { margin-top: 6px; }
+    .tbys-lineage .lineage-method { display: block; color: #465b66; }
+    @media (max-width: 720px) { .tbys-lineage .lineage-branches { grid-template-columns: 1fr; } }
+</style>
 <script type="text/javascript">
+    function openTasinmazTuremeAgaci(modalId, buttonId) {
+        // Open after the UpdatePanel's endRequest cleanup has finished.
+        window.setTimeout(function () {
+            var modal = document.getElementById(modalId);
+            modal.addEventListener('hidden.bs.modal', function () {
+                var button = document.getElementById(buttonId);
+                if (button) button.focus();
+            }, { once: true });
+            bootstrap.Modal.getOrCreateInstance(modal).show();
+        }, 0);
+    }
     function tasinmazBagisYiliniGoster(tarihKutusu) {
         var yilKutusu = tarihKutusu.closest('.col').querySelector('[data-bagis-yili]');
         var metin = tarihKutusu.value.trim();
@@ -670,12 +693,42 @@
 
                     <asp:LinkButton ID="SigortaBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Sigorta" Visible="false" OnClick="SigortaBtn_Click" />
                     <asp:LinkButton ID="TasinmazKartiBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Taşınmaz Kartı" Visible="false" OnClick="TasinmazKartiBtn_Click" />
+                    <asp:LinkButton ID="TuremeAgaciBtn" CssClass="btn btn-outline-primary" runat="server" Text="Türeme ağacı" Visible="false" CausesValidation="false" aria-haspopup="dialog" OnClick="TuremeAgaciBtn_Click" />
                     <asp:LinkButton ID="OnarimlarBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Onarımlar" Visible="false" OnClick="OnarimlarBtn_Click" />
                     <asp:LinkButton ID="ResimlerBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Resimler" Visible="false" OnClick="ResimlerBtn_Click" />
                     <asp:LinkButton ID="EnvanterdenCikarBtn" CssClass="btn btn-outline-danger" runat="server" Text="Envanterden Çıkar" Visible="false" OnClick="EnvanterdenCikarBtn_Click" />
                     <asp:LinkButton ID="HedefSecBtn" CssClass="btn btn-outline-primary" runat="server" Text="Hedefleri seç" Visible="false" OnClick="HedefSecBtn_Click" />
                     <asp:LinkButton ID="NextBtn" CssClass="btn btn-outline-secondary float-end mr-2" runat="server" Text="Sonraki=>" Visible="false" OnClick="NextBtn_Click" />
                     <asp:LinkButton ID="PrevBtn" CssClass="btn btn-outline-secondary float-end mr-2" runat="server" Text="<=Önceki" Visible="false" OnClick="PrevBtn_Click" />
+                </div>
+            </div>
+            <div class="modal tbys-lineage" id="TuremeAgaciModal" runat="server" role="dialog" aria-label="Taşınmazın türeme ağacı" tabindex="-1">
+                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5">Taşınmazın türeme ağacı</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                        </div>
+                        <div class="modal-body">
+                            <section class="lineage-current">
+                                <h3>Açık taşınmaz kartı</h3>
+                                <asp:PlaceHolder ID="TuremeMerkezi" runat="server" EnableViewState="false" />
+                            </section>
+                            <div class="lineage-branches">
+                                <section>
+                                    <h3>Önceki taşınmazlar</h3>
+                                    <asp:PlaceHolder ID="TuremeKaynaklari" runat="server" EnableViewState="false" />
+                                </section>
+                                <section>
+                                    <h3>Sonraki taşınmazlar</h3>
+                                    <asp:PlaceHolder ID="TuremeHedefleri" runat="server" EnableViewState="false" />
+                                </section>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kapat</button>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal" id="DeleteModalOnayDiv" role="dialog">

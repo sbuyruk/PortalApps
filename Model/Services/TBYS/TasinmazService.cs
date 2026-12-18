@@ -250,6 +250,11 @@ namespace Model.Services.TBYS
             return repository.SelectOutOfInventoryReplacementLinks();
         }
 
+        public DataTable GetPropertyLineage(int propertyId)
+        {
+            return repository.SelectPropertyLineage(propertyId);
+        }
+
         public DataTable GetMergeTargets(int sourceId)
         {
             return repository.SelectMergeTargets(sourceId, GetMergeRegionId());
