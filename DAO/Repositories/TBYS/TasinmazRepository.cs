@@ -40,11 +40,21 @@ namespace DAO.Repositories.TBYS
 
         public DataTable SelectReplacementLinks(int sourceId)
         {
-            SqlQuery query = new SqlQuery(@"SELECT R.HedefTasinmazId, T.EnvanterdeMi
+            SqlQuery query = new SqlQuery(@"SELECT R.HedefTasinmazId, T.EnvanterdeMi, T.EdinmeSekli, T.Cinsi, T.Adres
                 FROM dbo.TasinmazKaynakHedef_Table R
                 JOIN dbo.Tasinmaz_Table T ON T.Id=R.HedefTasinmazId
                 WHERE R.KaynakTasinmazId=@KaynakId ORDER BY R.HedefSiraNo");
             query.AddParameter("@KaynakId", sourceId);
+            return db.SelectFromDb(query, "");
+        }
+
+        public DataTable SelectReplacementSources(int targetId)
+        {
+            var query = new SqlQuery(@"SELECT R.KaynakTasinmazId, T.EnvanterdeMi, T.EdinmeSekli, T.Cinsi, T.Adres
+                FROM dbo.TasinmazKaynakHedef_Table R
+                JOIN dbo.Tasinmaz_Table T ON T.Id=R.KaynakTasinmazId
+                WHERE R.HedefTasinmazId=@HedefId ORDER BY R.KaynakTasinmazId");
+            query.AddParameter("@HedefId", targetId);
             return db.SelectFromDb(query, "");
         }
 

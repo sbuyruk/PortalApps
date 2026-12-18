@@ -16,6 +16,9 @@
         -moz-column-gap: 1.25rem;
         column-gap: 1.25rem;
     }
+    .tbys-kart-gecmisi ul { padding-left: 1.25rem; border-left: 1px solid #afc5cb; }
+    .tbys-kart-gecmisi li { margin-block: .4rem; overflow-wrap: anywhere; }
+    .tbys-kart-gecmisi .lineage-method { display: block; color: #465b66; }
 </style>
 <script type="text/javascript">
     //excele export ettikten donup sonra kalmasın diye
@@ -46,6 +49,22 @@
                         <asp:Table ID="TasinmazBilgileriTable" runat="server" CssClass="table table-sm table-hover table-bordered">
                         </asp:Table>
                     </div>
+                    <asp:Panel ID="DonusumGecmisiPanel" runat="server" Visible="false" CssClass="tbys-kart-gecmisi border rounded p-3 mb-3">
+                        <h3 class="h5">Taşınmazın Dönüşüm Geçmişi</h3>
+                        <div class="border-bottom pb-2 mb-3">
+                            <asp:PlaceHolder ID="GecmisMerkez" runat="server" EnableViewState="false" />
+                        </div>
+                        <div class="row">
+                            <section class="col-12 col-md-6">
+                                <h4 class="h6">Önceki taşınmazlar</h4>
+                                <asp:PlaceHolder ID="GecmisKaynaklar" runat="server" EnableViewState="false" />
+                            </section>
+                            <section class="col-12 col-md-6">
+                                <h4 class="h6">Sonraki taşınmazlar</h4>
+                                <asp:PlaceHolder ID="GecmisHedefler" runat="server" EnableViewState="false" />
+                            </section>
+                        </div>
+                    </asp:Panel>
 
                     <div class="table border-bottom">
                         <asp:Table ID="KiraciBilgileriTable" runat="server" CssClass="table table-sm table-hover table-bordered">
