@@ -119,7 +119,7 @@
         <ContentTemplate>
             <div id="BagisciMainPanel" class="exit-card" runat="server">
                 <div class="exit-header" id="CardHeader" runat="server">
-                    <h2><asp:Label ID="TitleLbl" runat="server" Text="Envanterden Çıkarma" /></h2>
+                    <h2><asp:Label ID="TitleLbl" runat="server" Text="Envanterden Çıkarma " /></h2>
                     <asp:LinkButton ID="CloseBtn" CssClass="exit-close" runat="server" aria-label="Formu kapat" ToolTip="Formu kapat" OnClick="CloseBtn_Click">&times;</asp:LinkButton>
                 </div>
                 <div class="exit-body">
