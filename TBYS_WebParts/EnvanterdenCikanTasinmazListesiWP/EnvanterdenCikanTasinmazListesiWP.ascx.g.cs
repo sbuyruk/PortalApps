@@ -92,7 +92,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "TitleLbl";
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
-            @__ctrl.Text = "Envanterden Çıkan Taşınmaz Listesi";
+            @__ctrl.Text = "Envanterden Çıkan Taşınmaz Listesi ";
             return @__ctrl;
         }
         
@@ -192,6 +192,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP {
                             <th>Adres</th>
                             <th>Açıklama</th>
                             <th>Taşınmaz</th>
+                            <th>Hedef taşınmazlar</th>
                             <th>Düzenle</th>
                         </tr>
                     </thead>
@@ -203,7 +204,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP {
             global::System.Web.UI.WebControls.LinkButton @__ctrl5;
             @__ctrl5 = this.@__BuildControlExcelBtn();
             @__parser.AddParsedSubObject(@__ctrl5);
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n        </div>\r\n\r\n    </div>\r\n</div>"));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n        </div>\r\n\r\n    </div>\r\n</div>\r\n"));
         }
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
