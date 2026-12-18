@@ -39,6 +39,7 @@
                             <th>Adres</th>
                             <th>Açıklama</th>
                             <th>Taşınmaz</th>
+                            <th>Hedef taşınmazlar</th>
                             <th>Düzenle</th>
                         </tr>
                     </thead>

@@ -245,6 +245,11 @@ namespace Model.Services.TBYS
             return repository.SelectReplacementLinks(sourceId);
         }
 
+        public DataTable GetOutOfInventoryReplacementLinks()
+        {
+            return repository.SelectOutOfInventoryReplacementLinks();
+        }
+
         public DataTable GetMergeTargets(int sourceId)
         {
             return repository.SelectMergeTargets(sourceId, GetMergeRegionId());
