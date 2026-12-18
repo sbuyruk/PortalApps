@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
@@ -137,7 +136,10 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
             DataTable dataTable = GetDataTable();
 
             List<EnvanterdenCikanListesiListItem> list = new List<EnvanterdenCikanListesiListItem>();
-            IFormatProvider culturInfo = new CultureInfo(ProjeConstants.CULTUREINFO, true);
+            if (dataTable == null || dataTable.Rows.Count == 0) return list;
+            var links = new TasinmazService(LoggingContext).GetOutOfInventoryReplacementLinks();
+            var targetsBySource = (links?.Rows.Cast<DataRow>() ?? Enumerable.Empty<DataRow>())
+                .ToLookup(link => Convert.ToInt32(link["KaynakTasinmazId"]), HedefKartBaglantisi);
 
             foreach (DataRow row in dataTable.Rows)
             {
@@ -161,10 +163,20 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
 
 
                 envanterdenCikanListesiListItem.Tasinmaz = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZ_GIRIS + "?EnvanterdeMi=0&DestinationApp=TD&SenderApp=STL&TasinmazId=" + tasinmazId + " class='btn btn-outline-info'>Taşınmaz</a>";
+                string hedefler = string.Join(", ", targetsBySource[Convert.ToInt32(row["TasinmazId"])]);
+                envanterdenCikanListesiListItem.HedefTasinmazlar = hedefler.Length == 0 ? "—" : hedefler;
                 envanterdenCikanListesiListItem.Duzenle = "<a href=" + ProjeConstants.PAGE_TASINMAZ_ENVANTERDEN_CIKARMA + "?EnvanterdeMi=0&DestinationApp=ECD&SenderApp=STL&TasinmazId=" + tasinmazId + " class='btn btn-outline-primary'>Düzenle</a>";
                 list.Add(envanterdenCikanListesiListItem);
             }
             return list;
+        }
+
+        private static string HedefKartBaglantisi(DataRow link)
+        {
+            int id = Convert.ToInt32(link["HedefTasinmazId"]);
+            int durum = Convert.ToInt32(link["EnvanterdeMi"]);
+            string url = ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&amp;SenderApp=STL&amp;TasinmazId=" + id + "&amp;EnvanterdeMi=" + durum;
+            return "<a href='" + url + "' target='_blank' rel='noopener'>Taşınmaz #" + id + "</a>";
         }
 
         private DataTable GetDataTable()
@@ -203,6 +215,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
                 { data: 'AdresIlIlce' , 'width':'20%'},
                 { data: 'Aciklama' , 'width':'20%'},
                 { data: 'Tasinmaz' },
+                { data: 'HedefTasinmazlar' },
                 { data: 'Duzenle' },
             ],
             'order': [[2, 'desc']],//AdiSoyadi Sirali
@@ -324,6 +337,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
             public string AdresIlIlce { get; set; }
             public string Aciklama { get; set; }
             public string Tasinmaz { get; set; }
+            public string HedefTasinmazlar { get; set; }
             public string Duzenle { get; set; }
 
         }

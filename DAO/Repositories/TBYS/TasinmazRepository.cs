@@ -48,6 +48,17 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(query, "");
         }
 
+        public DataTable SelectOutOfInventoryReplacementLinks()
+        {
+            return db.SelectFromDb(new SqlQuery(@"
+                SELECT R.KaynakTasinmazId, R.HedefTasinmazId, H.EnvanterdeMi
+                FROM dbo.TasinmazKaynakHedef_Table R
+                JOIN dbo.Tasinmaz_Table K ON K.Id=R.KaynakTasinmazId
+                JOIN dbo.Tasinmaz_Table H ON H.Id=R.HedefTasinmazId
+                WHERE K.EnvanterdeMi=0
+                ORDER BY R.KaynakTasinmazId, R.HedefSiraNo"), "");
+        }
+
         public DataTable SelectReplacementLinks(int sourceId, SqlTransactionContext transaction, PortalLogContext context)
         {
             SqlQuery query = new SqlQuery(@"SELECT Id, KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi
