@@ -445,6 +445,10 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.LinkButton TuremeAgaciBtn;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         protected global::System.Web.UI.WebControls.LinkButton OnarimlarBtn;
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
@@ -466,6 +470,22 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
         protected global::System.Web.UI.WebControls.LinkButton PrevBtn;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.PlaceHolder TuremeMerkezi;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.PlaceHolder TuremeKaynaklari;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.WebControls.PlaceHolder TuremeHedefleri;
+        
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl TuremeAgaciModal;
         
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
@@ -572,7 +592,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "form-label text-success fw-bold mb-1";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Taşınmaz İşlemleri ";
+            @__ctrl.Text = "Taşınmaz İşlemleri";
             return @__ctrl;
         }
         
@@ -3022,6 +3042,26 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.LinkButton @__BuildControlTuremeAgaciBtn() {
+            global::System.Web.UI.WebControls.LinkButton @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.LinkButton();
+            this.TuremeAgaciBtn = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            @__ctrl.ApplyStyleSheetSkin(this.Page);
+            @__ctrl.ID = "TuremeAgaciBtn";
+            @__ctrl.CssClass = "btn btn-outline-primary";
+            @__ctrl.Text = "Türeme ağacı";
+            @__ctrl.Visible = false;
+            @__ctrl.CausesValidation = false;
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("aria-haspopup", "dialog");
+            @__ctrl.Click -= new System.EventHandler(this.TuremeAgaciBtn_Click);
+            @__ctrl.Click += new System.EventHandler(this.TuremeAgaciBtn_Click);
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
         private global::System.Web.UI.WebControls.LinkButton @__BuildControlOnarimlarBtn() {
             global::System.Web.UI.WebControls.LinkButton @__ctrl;
             @__ctrl = new global::System.Web.UI.WebControls.LinkButton();
@@ -3124,6 +3164,96 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
             @__ctrl.Visible = false;
             @__ctrl.Click -= new System.EventHandler(this.PrevBtn_Click);
             @__ctrl.Click += new System.EventHandler(this.PrevBtn_Click);
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.PlaceHolder @__BuildControlTuremeMerkezi() {
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.PlaceHolder();
+            this.TuremeMerkezi = @__ctrl;
+            @__ctrl.ID = "TuremeMerkezi";
+            @__ctrl.EnableViewState = false;
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.PlaceHolder @__BuildControlTuremeKaynaklari() {
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.PlaceHolder();
+            this.TuremeKaynaklari = @__ctrl;
+            @__ctrl.ID = "TuremeKaynaklari";
+            @__ctrl.EnableViewState = false;
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.WebControls.PlaceHolder @__BuildControlTuremeHedefleri() {
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl;
+            @__ctrl = new global::System.Web.UI.WebControls.PlaceHolder();
+            this.TuremeHedefleri = @__ctrl;
+            @__ctrl.ID = "TuremeHedefleri";
+            @__ctrl.EnableViewState = false;
+            return @__ctrl;
+        }
+        
+        [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Never)]
+        [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
+            "artCodeGenerator", "18.0.0.0")]
+        private global::System.Web.UI.HtmlControls.HtmlGenericControl @__BuildControlTuremeAgaciModal() {
+            global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl;
+            @__ctrl = new global::System.Web.UI.HtmlControls.HtmlGenericControl("div");
+            this.TuremeAgaciModal = @__ctrl;
+            @__ctrl.TemplateControl = this;
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("class", "modal tbys-lineage");
+            @__ctrl.ID = "TuremeAgaciModal";
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("role", "dialog");
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("aria-label", "Taşınmazın türeme ağacı");
+            ((System.Web.UI.IAttributeAccessor)(@__ctrl)).SetAttribute("tabindex", "-1");
+            System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
+                <div class=""modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"">
+                    <div class=""modal-content"">
+                        <div class=""modal-header"">
+                            <h2 class=""modal-title fs-5"">Taşınmazın türeme ağacı</h2>
+                            <button type=""button"" class=""btn-close"" data-bs-dismiss=""modal"" aria-label=""Kapat""></button>
+                        </div>
+                        <div class=""modal-body"">
+                            <section class=""lineage-current"">
+                                <h3>Açık taşınmaz kartı</h3>
+                                "));
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl1;
+            @__ctrl1 = this.@__BuildControlTuremeMerkezi();
+            @__parser.AddParsedSubObject(@__ctrl1);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                            </section>\r\n                            <div class=" +
+                        "\"lineage-branches\">\r\n                                <section>\r\n                " +
+                        "                    <h3>Önceki taşınmazlar</h3>\r\n                               " +
+                        "     "));
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl2;
+            @__ctrl2 = this.@__BuildControlTuremeKaynaklari();
+            @__parser.AddParsedSubObject(@__ctrl2);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                </section>\r\n                                <se" +
+                        "ction>\r\n                                    <h3>Sonraki taşınmazlar</h3>\r\n      " +
+                        "                              "));
+            global::System.Web.UI.WebControls.PlaceHolder @__ctrl3;
+            @__ctrl3 = this.@__BuildControlTuremeHedefleri();
+            @__parser.AddParsedSubObject(@__ctrl3);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
+                                </section>
+                            </div>
+                        </div>
+                        <div class=""modal-footer"">
+                            <button type=""button"" class=""btn btn-outline-secondary"" data-bs-dismiss=""modal"">Kapat</button>
+                        </div>
+                    </div>
+                </div>
+            "));
             return @__ctrl;
         }
         
@@ -3484,40 +3614,46 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
             @__parser.AddParsedSubObject(@__ctrl10);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl11;
-            @__ctrl11 = this.@__BuildControlOnarimlarBtn();
+            @__ctrl11 = this.@__BuildControlTuremeAgaciBtn();
             @__parser.AddParsedSubObject(@__ctrl11);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl12;
-            @__ctrl12 = this.@__BuildControlResimlerBtn();
+            @__ctrl12 = this.@__BuildControlOnarimlarBtn();
             @__parser.AddParsedSubObject(@__ctrl12);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl13;
-            @__ctrl13 = this.@__BuildControlEnvanterdenCikarBtn();
+            @__ctrl13 = this.@__BuildControlResimlerBtn();
             @__parser.AddParsedSubObject(@__ctrl13);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl14;
-            @__ctrl14 = this.@__BuildControlHedefSecBtn();
+            @__ctrl14 = this.@__BuildControlEnvanterdenCikarBtn();
             @__parser.AddParsedSubObject(@__ctrl14);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl15;
-            @__ctrl15 = this.@__BuildControlNextBtn();
+            @__ctrl15 = this.@__BuildControlHedefSecBtn();
             @__parser.AddParsedSubObject(@__ctrl15);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl16;
-            @__ctrl16 = this.@__BuildControlPrevBtn();
+            @__ctrl16 = this.@__BuildControlNextBtn();
             @__parser.AddParsedSubObject(@__ctrl16);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                    "));
+            global::System.Web.UI.WebControls.LinkButton @__ctrl17;
+            @__ctrl17 = this.@__BuildControlPrevBtn();
+            @__parser.AddParsedSubObject(@__ctrl17);
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                </div>\r\n            </div>\r\n            "));
+            global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl18;
+            @__ctrl18 = this.@__BuildControlTuremeAgaciModal();
+            @__parser.AddParsedSubObject(@__ctrl18);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
-                </div>
-            </div>
             <div class=""modal"" id=""DeleteModalOnayDiv"" role=""dialog"">
                 <div class=""modal-dialog modal-dialog-centered"""">
                     <!-- Modal content-->
                     <div class=""modal-content"" style=""width: 550px;"">
                         <div class=""modal-header"">
                             "));
-            global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl17;
-            @__ctrl17 = this.@__BuildControl__control15();
-            @__parser.AddParsedSubObject(@__ctrl17);
+            global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl19;
+            @__ctrl19 = this.@__BuildControl__control15();
+            @__parser.AddParsedSubObject(@__ctrl19);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                             <button type=""button"" class=""btn-close"" data-bs-dismiss=""modal"" aria-label=""Close""></button>
                         </div>
@@ -3528,24 +3664,24 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                 <div class=""text-center"">
                                     <h3>
                                         "));
-            global::System.Web.UI.WebControls.Label @__ctrl18;
-            @__ctrl18 = this.@__BuildControl__control16();
-            @__parser.AddParsedSubObject(@__ctrl18);
+            global::System.Web.UI.WebControls.Label @__ctrl20;
+            @__ctrl20 = this.@__BuildControl__control16();
+            @__parser.AddParsedSubObject(@__ctrl20);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("</h3>\r\n                                </div>\r\n                                <d" +
                         "iv class=\"form-group\">\r\n                                    "));
-            global::System.Web.UI.WebControls.Label @__ctrl19;
-            @__ctrl19 = this.@__BuildControlDeleteMesajLbl();
-            @__parser.AddParsedSubObject(@__ctrl19);
+            global::System.Web.UI.WebControls.Label @__ctrl21;
+            @__ctrl21 = this.@__BuildControlDeleteMesajLbl();
+            @__parser.AddParsedSubObject(@__ctrl21);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                    "));
-            global::System.Web.UI.WebControls.Label @__ctrl20;
-            @__ctrl20 = this.@__BuildControlDeleteMesajLbl1();
-            @__parser.AddParsedSubObject(@__ctrl20);
+            global::System.Web.UI.WebControls.Label @__ctrl22;
+            @__ctrl22 = this.@__BuildControlDeleteMesajLbl1();
+            @__parser.AddParsedSubObject(@__ctrl22);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                </div>\r\n                            </div>\r\n   " +
                         "                     </div>\r\n                        <div class=\"modal-footer\">\r" +
                         "\n                            "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl21;
-            @__ctrl21 = this.@__BuildControlDeleteNowBtn();
-            @__parser.AddParsedSubObject(@__ctrl21);
+            global::System.Web.UI.WebControls.LinkButton @__ctrl23;
+            @__ctrl23 = this.@__BuildControlDeleteNowBtn();
+            @__parser.AddParsedSubObject(@__ctrl23);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                             <button type=""button"" class=""btn btn-default"" data-bs-dismiss=""modal"">Kapat</button>
                         </div>
@@ -3564,24 +3700,24 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                 <div class=""text-center"">
                                     <h3>
                                         "));
-            global::System.Web.UI.WebControls.Label @__ctrl22;
-            @__ctrl22 = this.@__BuildControl__control17();
-            @__parser.AddParsedSubObject(@__ctrl22);
+            global::System.Web.UI.WebControls.Label @__ctrl24;
+            @__ctrl24 = this.@__BuildControl__control17();
+            @__parser.AddParsedSubObject(@__ctrl24);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("</h3>\r\n                                </div>\r\n                                <d" +
                         "iv class=\"card-body\">\r\n                                    "));
-            global::System.Web.UI.WebControls.Label @__ctrl23;
-            @__ctrl23 = this.@__BuildControlMesajLbl();
-            @__parser.AddParsedSubObject(@__ctrl23);
+            global::System.Web.UI.WebControls.Label @__ctrl25;
+            @__ctrl25 = this.@__BuildControlMesajLbl();
+            @__parser.AddParsedSubObject(@__ctrl25);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                    "));
-            global::System.Web.UI.WebControls.Label @__ctrl24;
-            @__ctrl24 = this.@__BuildControlMesajLbl1();
-            @__parser.AddParsedSubObject(@__ctrl24);
+            global::System.Web.UI.WebControls.Label @__ctrl26;
+            @__ctrl26 = this.@__BuildControlMesajLbl1();
+            @__parser.AddParsedSubObject(@__ctrl26);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                                </div>\r\n                            </div>\r\n   " +
                         "                     </div>\r\n                        <div class=\"modal-footer\">\r" +
                         "\n                            "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl25;
-            @__ctrl25 = this.@__BuildControlSBIDeleteBtn();
-            @__parser.AddParsedSubObject(@__ctrl25);
+            global::System.Web.UI.WebControls.LinkButton @__ctrl27;
+            @__ctrl27 = this.@__BuildControlSBIDeleteBtn();
+            @__parser.AddParsedSubObject(@__ctrl27);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                             <button type=""button"" class=""btn btn-default"" data-bs-dismiss=""modal"">Kapat</button>
                         </div>
@@ -3595,9 +3731,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                     <div class=""modal-content"">
                         <div class=""modal-header"">
                             "));
-            global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl26;
-            @__ctrl26 = this.@__BuildControlModalBaslikLbl();
-            @__parser.AddParsedSubObject(@__ctrl26);
+            global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl28;
+            @__ctrl28 = this.@__BuildControlModalBaslikLbl();
+            @__parser.AddParsedSubObject(@__ctrl28);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                             <button type=""button"" class=""btn-close"" data-bs-dismiss=""modal"" aria-label=""Close""></button>
                         </div>
@@ -3607,9 +3743,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                     <div class=""form-group m-0 "">
                                         <label class=""form-label fw-semibold"" for=""SerhBeyanIrtifakDDL"">Ş./B./İ.</label>
                                         "));
-            global::System.Web.UI.WebControls.DropDownList @__ctrl27;
-            @__ctrl27 = this.@__BuildControlSerhBeyanIrtifakDDL();
-            @__parser.AddParsedSubObject(@__ctrl27);
+            global::System.Web.UI.WebControls.DropDownList @__ctrl29;
+            @__ctrl29 = this.@__BuildControlSerhBeyanIrtifakDDL();
+            @__parser.AddParsedSubObject(@__ctrl29);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                                     </div>
                                 </div>
@@ -3617,9 +3753,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                     <div class=""form-group m-0 "">
                                         <label class=""form-label fw-semibold"" for=""MalikLehtarTxt"">Malik/Lehtar</label>
                                         "));
-            global::System.Web.UI.WebControls.TextBox @__ctrl28;
-            @__ctrl28 = this.@__BuildControlMalikLehtarTxt();
-            @__parser.AddParsedSubObject(@__ctrl28);
+            global::System.Web.UI.WebControls.TextBox @__ctrl30;
+            @__ctrl30 = this.@__BuildControlMalikLehtarTxt();
+            @__parser.AddParsedSubObject(@__ctrl30);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                                     </div>
                                 </div>
@@ -3627,9 +3763,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                     <div class=""form-group m-0 "">
                                         <label class=""form-label fw-semibold"" for=""TesisKurumTxt"">Tesis Kurum</label>
                                         "));
-            global::System.Web.UI.WebControls.TextBox @__ctrl29;
-            @__ctrl29 = this.@__BuildControlTesisKurumTxt();
-            @__parser.AddParsedSubObject(@__ctrl29);
+            global::System.Web.UI.WebControls.TextBox @__ctrl31;
+            @__ctrl31 = this.@__BuildControlTesisKurumTxt();
+            @__parser.AddParsedSubObject(@__ctrl31);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                                     </div>
                                 </div>
@@ -3639,9 +3775,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                     <div class=""form-group m-0 "">
                                         <label class=""form-label fw-semibold"" for=""TarihTxt"">Tarih</label>
                                         "));
-            global::System.Web.UI.HtmlControls.HtmlInputText @__ctrl30;
-            @__ctrl30 = this.@__BuildControlTarihTxt();
-            @__parser.AddParsedSubObject(@__ctrl30);
+            global::System.Web.UI.HtmlControls.HtmlInputText @__ctrl32;
+            @__ctrl32 = this.@__BuildControlTarihTxt();
+            @__parser.AddParsedSubObject(@__ctrl32);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                                         <input type=""button"" id=""clear-SBITarihi"" value=""Sil"" onclick=""clearSBITarihi()"" />
                                     </div>
@@ -3650,9 +3786,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                     <div class=""form-group m-0 "">
                                         <label class=""form-label fw-semibold"" for=""SBIYevmiyeNoTxt"">Terkin Sebebi</label>
                                         "));
-            global::System.Web.UI.WebControls.TextBox @__ctrl31;
-            @__ctrl31 = this.@__BuildControlTerkinSebebiTxt();
-            @__parser.AddParsedSubObject(@__ctrl31);
+            global::System.Web.UI.WebControls.TextBox @__ctrl33;
+            @__ctrl33 = this.@__BuildControlTerkinSebebiTxt();
+            @__parser.AddParsedSubObject(@__ctrl33);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                                     </div>
                                 </div>
@@ -3660,9 +3796,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                                     <div class=""form-group m-0 "">
                                         <label class=""form-label fw-semibold"" for=""YevmiyeTxt"">Yevmiye No</label>
                                         "));
-            global::System.Web.UI.WebControls.TextBox @__ctrl32;
-            @__ctrl32 = this.@__BuildControlYevmiyeTxt();
-            @__parser.AddParsedSubObject(@__ctrl32);
+            global::System.Web.UI.WebControls.TextBox @__ctrl34;
+            @__ctrl34 = this.@__BuildControlYevmiyeTxt();
+            @__parser.AddParsedSubObject(@__ctrl34);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                                     </div>
                                 </div>
@@ -3670,18 +3806,18 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                             <div class=""form-group m-0 "">
                                 <label class=""form-label fw-semibold"" for=""SBIAciklamaTxt"">Açıklama</label>
                                 "));
-            global::System.Web.UI.WebControls.TextBox @__ctrl33;
-            @__ctrl33 = this.@__BuildControlSBIAciklamaTxt();
-            @__parser.AddParsedSubObject(@__ctrl33);
+            global::System.Web.UI.WebControls.TextBox @__ctrl35;
+            @__ctrl35 = this.@__BuildControlSBIAciklamaTxt();
+            @__parser.AddParsedSubObject(@__ctrl35);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                            </div>\r\n                        </div>\r\n           " +
                         "             <div class=\"modal-footer\">\r\n                            "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl34;
-            @__ctrl34 = this.@__BuildControlSBIKaydetBtn();
-            @__parser.AddParsedSubObject(@__ctrl34);
+            global::System.Web.UI.WebControls.LinkButton @__ctrl36;
+            @__ctrl36 = this.@__BuildControlSBIKaydetBtn();
+            @__parser.AddParsedSubObject(@__ctrl36);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n                            "));
-            global::System.Web.UI.WebControls.LinkButton @__ctrl35;
-            @__ctrl35 = this.@__BuildControlSBIGuncelleBtn();
-            @__parser.AddParsedSubObject(@__ctrl35);
+            global::System.Web.UI.WebControls.LinkButton @__ctrl37;
+            @__ctrl37 = this.@__BuildControlSBIGuncelleBtn();
+            @__parser.AddParsedSubObject(@__ctrl37);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
                             
                             <button type=""button"" class=""btn btn-secondary"" data-bs-dismiss=""modal"">Kapat</button>
@@ -3690,9 +3826,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
                 </div>
             </div>
             "));
-            global::System.Web.UI.WebControls.HiddenField @__ctrl36;
-            @__ctrl36 = this.@__BuildControlActiveTabHiddenField();
-            @__parser.AddParsedSubObject(@__ctrl36);
+            global::System.Web.UI.WebControls.HiddenField @__ctrl38;
+            @__ctrl38 = this.@__BuildControlActiveTabHiddenField();
+            @__parser.AddParsedSubObject(@__ctrl38);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n        "));
         }
         
@@ -3723,53 +3859,72 @@ namespace TBYS_WebParts.TasinmazGirisiWP {
         [GeneratedCodeAttribute("Microsoft.VisualStudio.SharePoint.ProjectExtensions.CodeGenerators.SharePointWebP" +
             "artCodeGenerator", "18.0.0.0")]
         private void @__Render__control1(System.Web.UI.HtmlTextWriter @__w, System.Web.UI.Control parameterContainer) {
-            @__w.Write(" \r\n<script type=\"text/javascript\">\r\n    function tasinmazBagisYiliniGoster(tarihK" +
-                    "utusu) {\r\n        var yilKutusu = tarihKutusu.closest(\'.col\').querySelector(\'[da" +
-                    "ta-bagis-yili]\');\r\n        var metin = tarihKutusu.value.trim();\r\n        if (!m" +
-                    "etin) {\r\n            if (yilKutusu.hasAttribute(\'data-onceki-yil\')) {\r\n         " +
-                    "       yilKutusu.value = yilKutusu.getAttribute(\'data-onceki-yil\');\r\n           " +
-                    "     yilKutusu.removeAttribute(\'data-onceki-yil\');\r\n            }\r\n            y" +
-                    "ilKutusu.readOnly = false;\r\n            return;\r\n        }\r\n\r\n        var parcal" +
-                    "ar = /^(\\d{2})\\.(\\d{2})\\.(\\d{4})$/.exec(metin);\r\n        if (!parcalar) return;\r" +
-                    "\n        var gun = Number(parcalar[1]), ay = Number(parcalar[2]), yil = Number(p" +
-                    "arcalar[3]);\r\n        var tarih = new Date(yil, ay - 1, gun);\r\n        if (yil <" +
-                    " 1753 || tarih.getFullYear() !== yil || tarih.getMonth() !== ay - 1 || tarih.get" +
-                    "Date() !== gun) return;\r\n\r\n        if (!yilKutusu.hasAttribute(\'data-onceki-yil\'" +
-                    "))\r\n            yilKutusu.setAttribute(\'data-onceki-yil\', yilKutusu.hasAttribute" +
-                    "(\'data-kayitli-yil\')\r\n                ? yilKutusu.getAttribute(\'data-kayitli-yil" +
-                    "\') : yilKutusu.value);\r\n        yilKutusu.value = parcalar[3];\r\n        yilKutus" +
-                    "u.readOnly = true;\r\n    }\r\n\r\n    if (window.Sys && Sys.Application) {\r\n        S" +
-                    "ys.Application.add_load(function () {\r\n            document.querySelectorAll(\'[d" +
-                    "ata-bagis-tarihi]\').forEach(tasinmazBagisYiliniGoster);\r\n        });\r\n    }\r\n\r\n " +
-                    "   function OpenSBIModal() {\r\n        var myModalInstance = bootstrap.Modal.getO" +
-                    "rCreateInstance(document.getElementById(\'SBIModalOnayDiv\'));\r\n        myModalIns" +
-                    "tance.show();\r\n    }\r\n    function OpenDeleteModal() {\r\n        var modalElement" +
-                    " = document.getElementById(\'DeleteModalOnayDiv\');\r\n        if (modalElement && t" +
-                    "ypeof bootstrap !== \'undefined\' && bootstrap.Modal) {\r\n            var myModalIn" +
-                    "stance = bootstrap.Modal.getOrCreateInstance(modalElement);\r\n            myModal" +
-                    "Instance.show();\r\n        }\r\n    }\r\n    function CloseDeleteModal() {\r\n        v" +
-                    "ar modalElement = document.getElementById(\'DeleteModalOnayDiv\');\r\n        if (!m" +
-                    "odalElement) return;\r\n\r\n        if (typeof bootstrap !== \'undefined\' && bootstra" +
-                    "p.Modal) {\r\n            var myModalInstance = bootstrap.Modal.getInstance(modalE" +
-                    "lement);\r\n            if (myModalInstance) {\r\n                myModalInstance.hi" +
-                    "de();\r\n            } else {\r\n                bootstrap.Modal.getOrCreateInstance" +
-                    "(modalElement).hide();\r\n            }\r\n        }\r\n    }\r\n\r\n    if (window.Sys &&" +
-                    " Sys.WebForms && Sys.WebForms.PageRequestManager) {\r\n        Sys.WebForms.PageRe" +
-                    "questManager.getInstance().add_endRequest(function () {\r\n            var backdro" +
-                    "pList = document.querySelectorAll(\'.modal-backdrop\');\r\n            for (var i = " +
-                    "0; i < backdropList.length; i++) {\r\n                if (backdropList[i] && backd" +
-                    "ropList[i].parentNode) {\r\n                    backdropList[i].parentNode.removeC" +
-                    "hild(backdropList[i]);\r\n                }\r\n            }\r\n\r\n            document" +
-                    ".body.classList.remove(\'modal-open\');\r\n            document.body.style.overflow " +
-                    "= \'\';\r\n            document.body.style.paddingRight = \'\';\r\n        });\r\n    }\r\n " +
-                    "   function OpenSerhBeyanIrtifakModal() {\r\n        var myModalInstance = bootstr" +
-                    "ap.Modal.getOrCreateInstance(document.getElementById(\'SerhBeyanIrtifakModalDiv\')" +
-                    ");\r\n        myModalInstance.show();\r\n    }\r\n    function setActiveTab(activeTab)" +
-                    " {\r\n        var tabTrigger = document.querySelector(\'#\' + activeTab);\r\n        i" +
-                    "f (tabTrigger) {\r\n            bootstrap.Tab.getOrCreateInstance(tabTrigger).show" +
-                    "();\r\n        }\r\n    }\r\n    // function SetActiveTab(activeTab) {\r\n    //     $(\"" +
-                    "#\" + activeTab).tab(\"show\");\r\n    // }\r\n    function DuzenleSilModalAc(parametre" +
-                    "Id, islemTipi) {\r\n        document.getElementById(\'");
+            @__w.Write(" \r\n<style type=\"text/css\">\r\n    .tbys-lineage .modal-body { overflow-wrap: anywhe" +
+                    "re; }\r\n    .tbys-lineage .lineage-current { padding: 12px 16px; margin-bottom: 1" +
+                    "8px; background: #edf4f6; border-left: 4px solid #346575; }\r\n    .tbys-lineage ." +
+                    "lineage-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr" +
+                    ")); gap: 20px; }\r\n    .tbys-lineage h3 { margin: 0 0 8px; color: #244957; font-s" +
+                    "ize: 17px; font-weight: 600; }\r\n    .tbys-lineage ul { list-style: none; margin:" +
+                    " 0; padding-left: 14px; border-left: 1px solid #afc5cb; }\r\n    .tbys-lineage li " +
+                    "{ position: relative; padding: 4px 0 6px; }\r\n    .tbys-lineage li::before { cont" +
+                    "ent: \'\'; position: absolute; top: 15px; left: -14px; width: 10px; border-top: 1p" +
+                    "x solid #afc5cb; }\r\n    .tbys-lineage li ul { margin-top: 6px; }\r\n    .tbys-line" +
+                    "age .lineage-method { display: block; color: #465b66; }\r\n    @media (max-width: " +
+                    "720px) { .tbys-lineage .lineage-branches { grid-template-columns: 1fr; } }\r\n</st" +
+                    "yle>\r\n<script type=\"text/javascript\">\r\n    function openTasinmazTuremeAgaci(moda" +
+                    "lId, buttonId) {\r\n        // Open after the UpdatePanel\'s endRequest cleanup has" +
+                    " finished.\r\n        window.setTimeout(function () {\r\n            var modal = doc" +
+                    "ument.getElementById(modalId);\r\n            modal.addEventListener(\'hidden.bs.mo" +
+                    "dal\', function () {\r\n                var button = document.getElementById(button" +
+                    "Id);\r\n                if (button) button.focus();\r\n            }, { once: true }" +
+                    ");\r\n            bootstrap.Modal.getOrCreateInstance(modal).show();\r\n        }, 0" +
+                    ");\r\n    }\r\n    function tasinmazBagisYiliniGoster(tarihKutusu) {\r\n        var yi" +
+                    "lKutusu = tarihKutusu.closest(\'.col\').querySelector(\'[data-bagis-yili]\');\r\n     " +
+                    "   var metin = tarihKutusu.value.trim();\r\n        if (!metin) {\r\n            if " +
+                    "(yilKutusu.hasAttribute(\'data-onceki-yil\')) {\r\n                yilKutusu.value =" +
+                    " yilKutusu.getAttribute(\'data-onceki-yil\');\r\n                yilKutusu.removeAtt" +
+                    "ribute(\'data-onceki-yil\');\r\n            }\r\n            yilKutusu.readOnly = fals" +
+                    "e;\r\n            return;\r\n        }\r\n\r\n        var parcalar = /^(\\d{2})\\.(\\d{2})\\" +
+                    ".(\\d{4})$/.exec(metin);\r\n        if (!parcalar) return;\r\n        var gun = Numbe" +
+                    "r(parcalar[1]), ay = Number(parcalar[2]), yil = Number(parcalar[3]);\r\n        va" +
+                    "r tarih = new Date(yil, ay - 1, gun);\r\n        if (yil < 1753 || tarih.getFullYe" +
+                    "ar() !== yil || tarih.getMonth() !== ay - 1 || tarih.getDate() !== gun) return;\r" +
+                    "\n\r\n        if (!yilKutusu.hasAttribute(\'data-onceki-yil\'))\r\n            yilKutus" +
+                    "u.setAttribute(\'data-onceki-yil\', yilKutusu.hasAttribute(\'data-kayitli-yil\')\r\n  " +
+                    "              ? yilKutusu.getAttribute(\'data-kayitli-yil\') : yilKutusu.value);\r\n" +
+                    "        yilKutusu.value = parcalar[3];\r\n        yilKutusu.readOnly = true;\r\n    " +
+                    "}\r\n\r\n    if (window.Sys && Sys.Application) {\r\n        Sys.Application.add_load(" +
+                    "function () {\r\n            document.querySelectorAll(\'[data-bagis-tarihi]\').forE" +
+                    "ach(tasinmazBagisYiliniGoster);\r\n        });\r\n    }\r\n\r\n    function OpenSBIModal" +
+                    "() {\r\n        var myModalInstance = bootstrap.Modal.getOrCreateInstance(document" +
+                    ".getElementById(\'SBIModalOnayDiv\'));\r\n        myModalInstance.show();\r\n    }\r\n  " +
+                    "  function OpenDeleteModal() {\r\n        var modalElement = document.getElementBy" +
+                    "Id(\'DeleteModalOnayDiv\');\r\n        if (modalElement && typeof bootstrap !== \'und" +
+                    "efined\' && bootstrap.Modal) {\r\n            var myModalInstance = bootstrap.Modal" +
+                    ".getOrCreateInstance(modalElement);\r\n            myModalInstance.show();\r\n      " +
+                    "  }\r\n    }\r\n    function CloseDeleteModal() {\r\n        var modalElement = docume" +
+                    "nt.getElementById(\'DeleteModalOnayDiv\');\r\n        if (!modalElement) return;\r\n\r\n" +
+                    "        if (typeof bootstrap !== \'undefined\' && bootstrap.Modal) {\r\n            " +
+                    "var myModalInstance = bootstrap.Modal.getInstance(modalElement);\r\n            if" +
+                    " (myModalInstance) {\r\n                myModalInstance.hide();\r\n            } els" +
+                    "e {\r\n                bootstrap.Modal.getOrCreateInstance(modalElement).hide();\r\n" +
+                    "            }\r\n        }\r\n    }\r\n\r\n    if (window.Sys && Sys.WebForms && Sys.Web" +
+                    "Forms.PageRequestManager) {\r\n        Sys.WebForms.PageRequestManager.getInstance" +
+                    "().add_endRequest(function () {\r\n            var backdropList = document.querySe" +
+                    "lectorAll(\'.modal-backdrop\');\r\n            for (var i = 0; i < backdropList.leng" +
+                    "th; i++) {\r\n                if (backdropList[i] && backdropList[i].parentNode) {" +
+                    "\r\n                    backdropList[i].parentNode.removeChild(backdropList[i]);\r\n" +
+                    "                }\r\n            }\r\n\r\n            document.body.classList.remove(\'" +
+                    "modal-open\');\r\n            document.body.style.overflow = \'\';\r\n            docum" +
+                    "ent.body.style.paddingRight = \'\';\r\n        });\r\n    }\r\n    function OpenSerhBeya" +
+                    "nIrtifakModal() {\r\n        var myModalInstance = bootstrap.Modal.getOrCreateInst" +
+                    "ance(document.getElementById(\'SerhBeyanIrtifakModalDiv\'));\r\n        myModalInsta" +
+                    "nce.show();\r\n    }\r\n    function setActiveTab(activeTab) {\r\n        var tabTrigg" +
+                    "er = document.querySelector(\'#\' + activeTab);\r\n        if (tabTrigger) {\r\n      " +
+                    "      bootstrap.Tab.getOrCreateInstance(tabTrigger).show();\r\n        }\r\n    }\r\n " +
+                    "   // function SetActiveTab(activeTab) {\r\n    //     $(\"#\" + activeTab).tab(\"sho" +
+                    "w\");\r\n    // }\r\n    function DuzenleSilModalAc(parametreId, islemTipi) {\r\n      " +
+                    "  document.getElementById(\'");
                          @__w.Write( parametreIdLbl.ClientID);
 
             @__w.Write("\').value = parametreId;\r\n        document.getElementById(\'");
