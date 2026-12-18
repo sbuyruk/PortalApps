@@ -24,6 +24,7 @@
                 <asp:Label ID="IdLbl" runat="server" CssClass="col-form-label text-white" Visible="false"></asp:Label>
                 <asp:Label CssClass="col-form-label" ID="AdiLbl" runat="server"></asp:Label>
             </h3>
+            <a href="/_layouts/15/TBYS_WebParts/Kilavuzlar/EnvanterdenCikarmaKilavuzu.pdf" target="_blank" rel="noopener noreferrer" title="Kılavuzu yeni sekmede aç">Envanterden çıkarma kılavuzu (PDF)</a>
         </div>
         <div class="card-body">
             <div class="form-group">
