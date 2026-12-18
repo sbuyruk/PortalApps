@@ -4,6 +4,8 @@ using Model.Services.TBYS;
 using Model.TBYS;
 using System;
 using System.ComponentModel;
+using System.Linq;
+using System.Web;
 using System.Web.UI.WebControls.WebParts;
 using Utility.HelperClasses;
 using Utility.Logging;
@@ -196,10 +198,14 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             {
                 if (tasinmaz != null)
                 {
-                    AdiLbl.Text = tasinmaz.KullanimSekli + " - " + tasinmaz.Ilcesi + "/" + tasinmaz.Ili;
-                    KullanimSekliLbl.Text = tasinmaz.KullanimSekli + " - " + tasinmaz.MulkiyetSekli + " - " + tasinmaz.KiraDurumu;
-                    AdresLbl.Text = tasinmaz.Adres;
-                    Il_IlceLbl.Text = tasinmaz.Ilcesi + " / " + tasinmaz.Ili;
+                    IdLbl.Text = "#" + tasinmaz.Id;
+                    AdiLbl.Text = OzetMetni(" · ",
+                        string.IsNullOrWhiteSpace(tasinmaz.AdaNo) ? null : "Ada " + tasinmaz.AdaNo,
+                        string.IsNullOrWhiteSpace(tasinmaz.ParselNo) ? null : "Parsel " + tasinmaz.ParselNo,
+                        string.IsNullOrWhiteSpace(tasinmaz.BagimsizBolumNo) ? null : "Bölüm " + tasinmaz.BagimsizBolumNo);
+                    KullanimSekliLbl.Text = OzetMetni(" · ", tasinmaz.KullanimSekli, tasinmaz.MulkiyetSekli, tasinmaz.KiraDurumu);
+                    AdresLbl.Text = OzetMetni("", tasinmaz.Adres);
+                    Il_IlceLbl.Text = OzetMetni(" / ", tasinmaz.Ilcesi, tasinmaz.Ili);
                     EnvanterdenCikarmaSebebiDDLDoldur();
                     UtilityHelper.SetDDLValue(CikarmaSebebiDDL, tasinmaz.EnvanterdenCikmaSebebi);
                     BedelTxt.Value = tasinmaz.EnvanterdenCikmaBedeli.ReturnZeroIfNull().ToString();
@@ -217,6 +223,12 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             }
             return formDolduMu;
         }
+        private static string OzetMetni(string ayirici, params string[] alanlar)
+        {
+            var metin = string.Join(ayirici, alanlar.Where(alan => !string.IsNullOrWhiteSpace(alan)));
+            return metin.Length == 0 ? "Belirtilmemiş" : HttpUtility.HtmlEncode(metin);
+        }
+
         private void EnvanterdenCikarmaSebebiDDLDoldur()
         {
             CikarmaSebebiDDL.Items.Clear();
