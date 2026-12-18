@@ -160,7 +160,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Envanterden Çıkarma ";
+            @__ctrl.Text = "Envanterden Çıkarma";
             return @__ctrl;
         }
         
@@ -625,6 +625,13 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
         private void @__BuildControlTree(global::TBYS_WebParts.EnvanterdenCikarmaWP.EnvanterdenCikarmaWP @__ctrl) {
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
+<style type=""text/css"">
+    .tbys-hedef-secimi select.form-select,
+    .tbys-hedef-secimi select.form-select option {
+        font-size: 18px;
+        line-height: 1.5;
+    }
+</style>
 <script type=""text/javascript"">
     function OpenModal() {
         var myModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('ModalOnayDiv'));
