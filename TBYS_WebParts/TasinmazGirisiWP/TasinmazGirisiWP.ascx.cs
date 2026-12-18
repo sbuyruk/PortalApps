@@ -14,6 +14,7 @@ using System.Globalization;
 using System.Linq;
 using System.Web.Script.Serialization;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using System.Web.UI.WebControls.WebParts;
 using Utility.HelperClasses;
@@ -232,6 +233,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 TasinmazFormunuDoldur(tasinmaz);
 
             }
+            TuremeAgaciBtn.Visible = tasinmaz != null && !tasinmazBulunamadi;
             if (tasinmazBulunamadi)
                 Messages.Error("Taşınmaz Bulunamadı!");
 
@@ -1197,6 +1199,78 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             IlceDDLDoldur();
             BolgeTxtDoldur();
         }
+        protected void TuremeAgaciBtn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int id = TasinmazIdQS.ConvertToInt();
+                var data = new TasinmazService(LoggingContext).GetPropertyLineage(id);
+                var rows = data?.Rows.Cast<DataRow>().ToList();
+                var current = rows?.FirstOrDefault(row => (int)row["Yon"] == 0);
+                if (current == null)
+                {
+                    Messages.Error("Taşınmaz kaydı bulunamadı. Listeyi yenileyiniz.");
+                    return;
+                }
+                TuremeDugumuEkle(TuremeMerkezi, current, false);
+                TuremeDallariniGoster(TuremeKaynaklari, rows.Where(row => (int)row["Yon"] == -1), id, "Kayıtlı kaynak taşınmaz yok.");
+                TuremeDallariniGoster(TuremeHedefleri, rows.Where(row => (int)row["Yon"] == 1), id, "Kayıtlı hedef taşınmaz yok.");
+                ScriptManager.RegisterStartupScript(TableUpdatePanel, GetType(), "TuremeAgaci_" + ClientID,
+                    "openTasinmazTuremeAgaci('" + TuremeAgaciModal.ClientID + "','" + TuremeAgaciBtn.ClientID + "');", true);
+            }
+            catch (Exception error)
+            {
+                if (error is System.Threading.ThreadAbortException) throw;
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.TasinmazGirisiWP.TuremeAgaci", error);
+            }
+        }
+
+        private static void TuremeDallariniGoster(PlaceHolder alan, IEnumerable<DataRow> dallar, int merkezId, string bosMesaj)
+        {
+            // Rows arrive nearest to farthest. Attach a shared node under each parent, and expand it only once.
+            var dugumler = new Dictionary<int, System.Web.UI.Control> { { merkezId, alan } };
+            foreach (var grup in dallar.GroupBy(row => (int)row["UstId"]))
+            {
+                var liste = new HtmlGenericControl("ul");
+                dugumler[grup.Key].Controls.Add(liste);
+                foreach (var row in grup)
+                {
+                    int id = (int)row["Id"];
+                    var oge = new HtmlGenericControl("li");
+                    liste.Controls.Add(oge);
+                    TuremeDugumuEkle(oge, row, true);
+                    if (!dugumler.ContainsKey(id)) dugumler.Add(id, oge);
+                }
+            }
+            if (!alan.HasControls()) alan.Controls.Add(new HtmlGenericControl("p") { InnerText = bosMesaj });
+        }
+
+        private static void TuremeDugumuEkle(System.Web.UI.Control alan, DataRow row, bool baglanti)
+        {
+            int id = (int)row["Id"];
+            var baslik = new List<string> { "Taşınmaz #" + id };
+            string ada = row["AdaNo"].ToString(), parsel = row["ParselNo"].ToString(), bolum = row["BagimsizBolumNo"].ToString();
+            if (!string.IsNullOrWhiteSpace(ada)) baslik.Add("Ada " + ada);
+            if (!string.IsNullOrWhiteSpace(parsel)) baslik.Add("Parsel " + parsel);
+            if (!string.IsNullOrWhiteSpace(bolum)) baslik.Add("Bölüm " + bolum);
+            string metin = string.Join(" · ", baslik);
+            if (baglanti)
+            {
+                var link = new HtmlAnchor
+                {
+                    HRef = ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + id + "&EnvanterdeMi=" + row["EnvanterdeMi"],
+                    Target = "_blank", InnerText = metin
+                };
+                link.Attributes["rel"] = "noopener";
+                alan.Controls.Add(link);
+            }
+            else alan.Controls.Add(new HtmlGenericControl("strong") { InnerText = metin });
+            string edinme = row["EdinmeSekli"].ToString();
+            var neden = new HtmlGenericControl("span") { InnerText = "Edinme şekli: " + (string.IsNullOrWhiteSpace(edinme) ? "Belirtilmemiş" : edinme) };
+            neden.Attributes["class"] = "lineage-method";
+            alan.Controls.Add(neden);
+        }
+
         protected void HedefSecBtn_Click(object sender, EventArgs e)
         {
             string page = ProjeConstants.PAGE_TASINMAZ_ENVANTERDEN_CIKARMA;

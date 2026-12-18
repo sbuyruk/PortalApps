@@ -59,6 +59,39 @@ namespace DAO.Repositories.TBYS
                 ORDER BY R.KaynakTasinmazId, R.HedefSiraNo"), "");
         }
 
+        public DataTable SelectPropertyLineage(int propertyId)
+        {
+            // Expand each property once per direction, but retain every edge of a split or merge.
+            var query = new SqlQuery(@"
+                DECLARE @Dugum TABLE (Yon int, Id int, Seviye int, PRIMARY KEY (Yon, Id));
+                DECLARE @Dal TABLE (Yon int, UstId int, Id int, Sira int, Seviye int);
+                DECLARE @Seviye int = 0;
+                INSERT INTO @Dugum VALUES (-1, @Id, 0), (1, @Id, 0);
+                WHILE EXISTS (SELECT 1 FROM @Dugum WHERE Seviye=@Seviye)
+                BEGIN
+                    INSERT INTO @Dal (Yon, UstId, Id, Sira, Seviye)
+                    SELECT D.Yon, D.Id, R.KaynakTasinmazId, R.HedefSiraNo, @Seviye
+                    FROM @Dugum D JOIN dbo.TasinmazKaynakHedef_Table R ON R.HedefTasinmazId=D.Id
+                    WHERE D.Yon=-1 AND D.Seviye=@Seviye
+                    UNION ALL
+                    SELECT D.Yon, D.Id, R.HedefTasinmazId, R.HedefSiraNo, @Seviye
+                    FROM @Dugum D JOIN dbo.TasinmazKaynakHedef_Table R ON R.KaynakTasinmazId=D.Id
+                    WHERE D.Yon=1 AND D.Seviye=@Seviye;
+
+                    INSERT INTO @Dugum (Yon, Id, Seviye)
+                    SELECT DISTINCT B.Yon, B.Id, @Seviye+1 FROM @Dal B
+                    WHERE B.Seviye=@Seviye AND NOT EXISTS
+                        (SELECT 1 FROM @Dugum D WHERE D.Yon=B.Yon AND D.Id=B.Id);
+                    SET @Seviye=@Seviye+1;
+                END;
+                INSERT INTO @Dal VALUES (0, @Id, @Id, 0, 0);
+                SELECT B.Yon, B.UstId, T.Id, T.EnvanterdeMi, T.EdinmeSekli, T.AdaNo, T.ParselNo, T.BagimsizBolumNo
+                FROM @Dal B JOIN dbo.Tasinmaz_Table T ON T.Id=B.Id
+                ORDER BY B.Yon, B.Seviye, B.UstId, B.Sira, T.Id");
+            query.AddParameter("@Id", propertyId);
+            return db.SelectFromDb(query, "");
+        }
+
         public DataTable SelectReplacementLinks(int sourceId, SqlTransactionContext transaction, PortalLogContext context)
         {
             SqlQuery query = new SqlQuery(@"SELECT Id, KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi
