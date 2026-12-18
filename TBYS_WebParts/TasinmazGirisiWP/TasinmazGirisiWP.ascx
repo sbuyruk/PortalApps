@@ -139,7 +139,7 @@
                 <div class="card-header" id="CardHeader" runat="server">
                     <asp:LinkButton ID="CloseBtn" class="close" runat="server" OnClick="CloseBtn_Click">&times;</asp:LinkButton>
                     <h3 class="mb-2">
-                        <asp:Label CssClass="form-label text-success fw-bold mb-1" ID="TitleLbl" runat="server" Text="Taşınmaz İşlemleri"></asp:Label>
+                        <asp:Label CssClass="form-label text-success fw-bold mb-1" ID="TitleLbl" runat="server" Text="Taşınmaz İşlemleri "></asp:Label>
                         <asp:Label CssClass="form-label " ID="AdiLbl" runat="server"></asp:Label>
                         <div class="form-group m-0 float-end me-2">
                             <asp:Label CssClass="form-control fw-semibold" ID="IdLbl" runat="server"></asp:Label>
