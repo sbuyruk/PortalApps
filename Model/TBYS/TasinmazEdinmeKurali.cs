@@ -21,6 +21,8 @@ namespace Model.TBYS
 
         public string CikarmaSebebi { get; }
         public IReadOnlyList<EdinmeSecenegi> Secenekler { get; }
+        public bool YalnizTekKopya => CikarmaSebebi == ENVANTERDEN_CIKARMA_INTIFA_HT;
+        public bool HedefSecilebilir => YalnizTekKopya || Secenekler.Count > 0;
         public static IReadOnlyList<string> EdinmeSekilleri { get; } = Array.AsReadOnly(new[]
         {
             EDINMESEKLI_BAGIS,
@@ -59,7 +61,7 @@ namespace Model.TBYS
             Secenekler = Array.AsReadOnly(secenekler);
         }
 
-        // Sıra, çıkarma formundaki gösterim sırasıdır. Boş seçenek listesi yalnızca çıkışa izin verir.
+        // Seçenekler çıkarma sebebine göre önerilen edinme şekilleridir.
         public static IReadOnlyList<TasinmazEdinmeKurali> Kurallar { get; } = Array.AsReadOnly(new[]
         {
             new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_SATIS),

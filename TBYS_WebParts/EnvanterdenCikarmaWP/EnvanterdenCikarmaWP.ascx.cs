@@ -240,7 +240,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private void HedefButonunuAyarla()
         {
             var rule = TasinmazEdinmeKurali.Bul(CikarmaSebebiDDL.SelectedValue);
-            HedefSecBtn.Visible = !Equals(ViewState["HedefVar"], true) && rule != null && rule.Secenekler.Count > 0;
+            HedefSecBtn.Visible = !Equals(ViewState["HedefVar"], true) && rule?.HedefSecilebilir == true;
         }
 
         protected void CikarmaSebebiDegisti(object sender, EventArgs e)
@@ -248,7 +248,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             hedefSecici.Visible = false;
             EnvanterdenCikarNowBtn.Visible = false;
             HedefButonunuAyarla();
-            if (HedefSecBtn.Visible && CikarmaSebebiDDL.SelectedValue == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+            var reason = CikarmaSebebiDDL.SelectedValue;
+            if (HedefSecBtn.Visible && (reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT || TasinmazEdinmeKurali.Bul(reason)?.YalnizTekKopya == true))
                 HedefSecBtn_Click(sender, e);
         }
 

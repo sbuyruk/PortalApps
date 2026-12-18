@@ -32,6 +32,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private readonly Button remove = new Button { ID = "Kaldir", Text = "Son hedefi kaldır", CausesValidation = false, CssClass = "btn btn-outline-secondary" };
         public string Sebep { get { return ViewState["Sebep"] as string; } }
         private bool Tevhit { get { return Sebep == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT; } }
+        private bool YalnizTekKopya => TasinmazEdinmeKurali.Bul(Sebep)?.YalnizTekKopya == true;
+        private bool EkHedefEklenebilir => CreatesTarget && !Tevhit && !YalnizTekKopya;
 
         protected override void OnInit(EventArgs e)
         {
@@ -55,7 +57,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             Controls.Add(add);
             Controls.Add(remove);
             mode.SelectedIndexChanged += (s, args) => { if (CreatesTarget && ActiveRows.Controls.Count == 0) AddRow(ActiveRows); };
-            add.Click += (s, args) => { if (!Tevhit && CreatesTarget) AddRow(ActiveRows); };
+            add.Click += (s, args) => { if (EkHedefEklenebilir) AddRow(ActiveRows); };
             remove.Click += (s, args) =>
             {
                 if (!CreatesTarget || ActiveRows.Controls.Count <= 1) return;
@@ -87,6 +89,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             ViewState["Bolum"] = source.BagimsizBolumNo;
             ViewState["Alan"] = source.Yuzolcumu;
             ViewState["Hisse"] = source.VakifHissesi;
+            ViewState["KaynakEdinmeSekli"] = source.EdinmeSekli;
             ViewState.Remove(rows.ID);
             ViewState.Remove(copies.ID);
             rows.Controls.Clear();
@@ -98,7 +101,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             sourcePanel.Visible = Tevhit;
             mode.Items.Clear();
             mode.Items.Add(new ListItem(allowDeferral ? "Hedefi daha sonra seç" : "Hedef türünü seçiniz", ""));
-            mode.Items.Add(new ListItem("Yeni taşınmaz oluştur", "yeni"));
+            if (!YalnizTekKopya) mode.Items.Add(new ListItem("Yeni taşınmaz oluştur", "yeni"));
             mode.Items.Add(new ListItem("Taşınmazın kopyasını oluştur", "kopya"));
             existing.Items.Clear();
             if (Tevhit)
@@ -169,7 +172,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private void AddRow(Panel panel)
         {
             bool copy = panel == copies;
-            var row = new HedefSatiri(panel.Controls.Count + 1, TasinmazEdinmeKurali.Bul(Sebep), copy);
+            var row = new HedefSatiri(panel.Controls.Count + 1, TasinmazEdinmeKurali.Bul(Sebep), copy, ViewState["KaynakEdinmeSekli"] as string);
             if (copy) row.FillFromSource(ViewState);
             panel.Controls.Add(row);
             row.KonumuAl.Click += (s, e) =>
@@ -187,7 +190,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             copies.Visible = mode.SelectedValue == "kopya";
             countLabel.Visible = CreatesTarget;
             countLabel.Text = "Oluşturulacak taşınmaz sayısı: " + ActiveRows.Controls.Count;
-            add.Visible = CreatesTarget && !Tevhit;
+            add.Visible = EkHedefEklenebilir;
             remove.Visible = add.Visible && ActiveRows.Controls.Count > 1;
             existing.Visible = mode.SelectedValue == "mevcut";
             base.OnPreRender(e);
@@ -225,7 +228,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             internal readonly TextBox Il, Ilce, Adres;
             internal readonly Button KonumuAl;
 
-            internal HedefSatiri(int number, TasinmazEdinmeKurali rule, bool copy)
+            internal HedefSatiri(int number, TasinmazEdinmeKurali rule, bool copy, string kaynakEdinmeSekli)
             {
                 ID = (copy ? "Kopya" : "Hedef") + number;
                 GroupingText = number + (copy ? ". taşınmaz kopyası" : ". yeni taşınmaz");
@@ -235,7 +238,11 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                         option.EdinmeSekli + " — " + option.Kosul, option.EdinmeSekli));
                 foreach (string sekil in TasinmazEdinmeKurali.EdinmeSekilleri)
                     if (edinme.Items.FindByValue(sekil) == null) edinme.Items.Add(sekil);
-                edinme.SelectedValue = rule.Secenekler[0].EdinmeSekli;
+                string onerilen = rule.YalnizTekKopya ? kaynakEdinmeSekli?.Trim() : rule.Secenekler[0].EdinmeSekli;
+                if (onerilen != null && edinme.Items.FindByValue(onerilen) != null)
+                    edinme.SelectedValue = onerilen;
+                else
+                    edinme.Items.Insert(0, new ListItem("Edinme şeklini seçiniz", ""));
                 Controls.Add(new Label { Text = "Edinme şekli", AssociatedControlID = edinme.ID });
                 Controls.Add(edinme);
                 if (copy)
