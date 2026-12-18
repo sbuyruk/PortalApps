@@ -3,6 +3,7 @@ namespace Model.TBYS
     public sealed class TasinmazHedefSecimi
     {
         public int MevcutHedefId { get; set; }
+        public bool KaynaktanKopyala { get; set; }
         public string EdinmeSekli { get; set; }
         public string AdaNo { get; set; }
         public string ParselNo { get; set; }

@@ -340,6 +340,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                     MesajLbl.Text = sources + " hedef bağlanmadan envanterden çıkarılacak. Onaylıyor musunuz?";
                 else if (targets[0].MevcutHedefId > 0)
                     MesajLbl.Text = sources + " envanterden çıkarılıp " + targets[0].MevcutHedefId + " numaralı hedefe bağlanacak. Onaylıyor musunuz?";
+                else if (targets[0].KaynaktanKopyala)
+                    MesajLbl.Text = sources + " envanterden çıkarılacak ve ana kaynaktan " + targets.Count + " kopya oluşturulacak. Onaylıyor musunuz?";
                 else
                     MesajLbl.Text = sources + " envanterden çıkarılacak ve " + targets.Count + " yeni hedef oluşturulacak. Onaylıyor musunuz?";
 
