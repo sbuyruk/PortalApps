@@ -15,7 +15,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
     // The exit form owns the final confirmation. Editing these rows only changes the draft.
     internal sealed class TasinmazHedefSecici : Panel, INamingContainer
     {
-        private readonly Panel sourcePanel = new Panel { ID = "KaynakAlani" };
+        private readonly Panel sourcePanel = new Panel { ID = "KaynakAlani", CssClass = "exit-merge-sources" };
         private readonly Label sourceLabel = new Label { AssociatedControlID = "Kaynaklar", CssClass = "form-label fw-bold" };
         private readonly ListBox extraSources = new ListBox { ID = "Kaynaklar", SelectionMode = ListSelectionMode.Multiple,
             Rows = 6, AutoPostBack = true, CssClass = "form-select" };
@@ -23,7 +23,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private readonly DropDownList mode = new DropDownList { ID = "Mod", AutoPostBack = true, CssClass = "form-select" };
         private readonly DropDownList existing = new DropDownList { ID = "Mevcut", CssClass = "form-select" };
         private readonly Panel rows = new Panel { ID = "Satirlar" };
-        private readonly Label countLabel = new Label { CssClass = "fw-bold" };
+        private readonly Label countLabel = new Label { CssClass = "exit-count" };
         private readonly Button add = new Button { ID = "Ekle", Text = "Bir hedef daha ekle", CausesValidation = false, CssClass = "btn btn-outline-primary" };
         private readonly Button remove = new Button { ID = "Kaldir", Text = "Son hedefi kaldır", CausesValidation = false, CssClass = "btn btn-outline-secondary" };
         public string Sebep { get { return ViewState["Sebep"] as string; } }
@@ -32,13 +32,13 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         protected override void OnInit(EventArgs e)
         {
             base.OnInit(e);
-            CssClass = "tbys-hedef-secimi border rounded p-3 my-2";
+            CssClass = "tbys-hedef-secimi";
             Controls.Add(sourcePanel);
             sourcePanel.Controls.Add(sourceLabel);
             sourcePanel.Controls.Add(extraSources);
             sourcePanel.Controls.Add(sourceAmounts);
             extraSources.SelectedIndexChanged += (s, args) => UpdateSourceAmounts();
-            Controls.Add(new Label { Text = "Hedef seçimi", AssociatedControlID = mode.ID, CssClass = "form-label fw-bold" });
+            Controls.Add(new Label { Text = "Hedef seçimi", AssociatedControlID = mode.ID, CssClass = "exit-picker-title" });
             Controls.Add(mode);
             Controls.Add(existing);
             existing.Attributes["aria-label"] = "Mevcut tevhit hedefi";
@@ -197,7 +197,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             {
                 ID = "Hedef" + number;
                 GroupingText = number + ". yeni taşınmaz";
-                CssClass = "border rounded p-2 my-2";
+                CssClass = "exit-target";
                 foreach (var option in rule.Secenekler)
                     edinme.Items.Add(new ListItem(option.Kosul == null ? option.EdinmeSekli :
                         option.EdinmeSekli + " — " + option.Kosul, option.EdinmeSekli));
@@ -206,7 +206,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 edinme.SelectedValue = rule.Secenekler[0].EdinmeSekli;
                 Controls.Add(new Label { Text = "Edinme şekli", AssociatedControlID = edinme.ID });
                 Controls.Add(edinme);
-                var grid = new Panel { CssClass = "row g-2" };
+                var grid = new Panel { CssClass = "row g-3 mt-1" };
                 Controls.Add(grid);
                 ada = Field(grid, "Ada", "Ada");
                 parsel = Field(grid, "Parsel", "Parsel");
@@ -223,7 +223,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
 
             private static TextBox Field(Panel grid, string id, string caption)
             {
-                var group = new Panel { CssClass = "col-sm-4" };
+                var group = new Panel { CssClass = "col-12 col-sm-6 col-lg-4" };
                 var box = new TextBox { ID = id, CssClass = "form-control" };
                 group.Controls.Add(new Label { Text = caption, AssociatedControlID = id });
                 group.Controls.Add(box);
