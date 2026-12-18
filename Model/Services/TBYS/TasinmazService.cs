@@ -416,8 +416,10 @@ namespace Model.Services.TBYS
         {
             if (repository.SelectReplacementLinks(source.Id, transaction, context) != null)
                 throw new ValidationException("Bu taşınmaza hedefler daha önce bağlanmış. Kartı yeniden açınız.");
-            if (rule == null || rule.Secenekler.Count == 0)
+            if (rule == null || !rule.HedefSecilebilir)
                 throw new ValidationException("Bu çıkarma sebebi için hedef taşınmaz oluşturulamaz.");
+            if (rule.YalnizTekKopya && (targets.Count != 1 || !targets[0].KaynaktanKopyala || targets[0].MevcutHedefId != 0))
+                throw new ValidationException("İntifa Hakkı Terkini için kaynak taşınmazın yalnızca bir kopyası oluşturulabilir.");
             bool merge = rule.CikarmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
             if (merge && targets.Count != 1) throw new ValidationException("Tevhit için tek bir hedef seçiniz.");
 

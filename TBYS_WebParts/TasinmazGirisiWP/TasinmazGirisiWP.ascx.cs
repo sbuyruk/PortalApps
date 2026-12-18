@@ -222,7 +222,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                         }
                     }
                     var rule = TasinmazEdinmeKurali.Bul(envanterdenCikanTasinmaz.EnvanterdenCikmaSebebi);
-                    HedefSecBtn.Visible = links == null && rule != null && rule.Secenekler.Count > 0;
+                    HedefSecBtn.Visible = links == null && rule?.HedefSecilebilir == true;
 
                 }
             }
