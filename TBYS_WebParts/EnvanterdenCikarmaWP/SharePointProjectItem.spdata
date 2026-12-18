@@ -3,6 +3,7 @@
   <Files>
     <ProjectItemFile Source="Elements.xml" Target="EnvanterdenCikarmaWP\" Type="ElementManifest" />
     <ProjectItemFile Source="EnvanterdenCikarmaWP.webpart" Target="EnvanterdenCikarmaWP\" Type="ElementFile" />
+    <ProjectItemFile Source="EnvanterdenCikarmaKilavuzu.pdf" Target="LAYOUTS\TBYS_WebParts\Kilavuzlar\" Type="TemplateFile" />
   </Files>
   <SafeControls>
     <SafeControl Name="SafeControlEntry1" Assembly="$SharePoint.Project.AssemblyFullName$" Namespace="TBYS_WebParts.EnvanterdenCikarmaWP" TypeName="*" IsSafe="true" IsSafeAgainstScript="false" />

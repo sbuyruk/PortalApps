@@ -1110,6 +1110,7 @@
       <LastGenOutput>EnvanterdenCikanTasinmazListesiWP.ascx.g.cs</LastGenOutput>
     </Content>
     <Content Include="EnvanterdenCikarmaWP\Elements.xml" />
+    <Content Include="EnvanterdenCikarmaWP\EnvanterdenCikarmaKilavuzu.pdf" />
     <Content Include="EnvanterdenCikarmaWP\EnvanterdenCikarmaWP.ascx">
       <Generator>SharePointWebPartCodeGenerator</Generator>
       <LastGenOutput>EnvanterdenCikarmaWP.ascx.g.cs</LastGenOutput>

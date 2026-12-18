@@ -131,6 +131,7 @@
                             <div><dt>İlçe / İl</dt><dd><asp:Label ID="Il_IlceLbl" runat="server" /></dd></div>
                             <div><dt>Adres</dt><dd><asp:Label ID="AdresLbl" runat="server" /></dd></div>
                         </dl>
+                        <p class="mt-3 mb-0"><a href="/_layouts/15/TBYS_WebParts/Kilavuzlar/EnvanterdenCikarmaKilavuzu.pdf" target="_blank" rel="noopener noreferrer" title="Kılavuzu yeni sekmede aç">Envanterden çıkarma kılavuzu (PDF)</a></p>
                     </aside>
                     <div class="exit-work">
                         <section class="exit-section">
