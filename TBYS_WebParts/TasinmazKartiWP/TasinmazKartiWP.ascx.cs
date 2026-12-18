@@ -208,6 +208,8 @@ namespace TBYS_WebParts.TasinmazKartiWP
         private void TumTablolariDoldur(Tasinmaz tasinmaz)
         {
             TasinmazBilgileriniDoldur(tasinmaz);
+            var gecmis = new TasinmazService(LoggingContext).GetPropertyLineage(tasinmaz.Id);
+            DonusumGecmisiPanel.Visible = TasinmazDonusumGecmisi.Goster(gecmis, GecmisMerkez, GecmisKaynaklar, GecmisHedefler);
             Bagis bagis = new Bagis();
             bagis = new BagisService(LoggingContext).GetByTasinmazId(tasinmaz.Id);
             if (bagis != null)

@@ -14,7 +14,6 @@ using System.Globalization;
 using System.Linq;
 using System.Web.Script.Serialization;
 using System.Web.UI;
-using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using System.Web.UI.WebControls.WebParts;
 using Utility.HelperClasses;
@@ -186,10 +185,14 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             bool tasinmazBulunamadi = true;
             int tasinmazId = (TasinmazIdQS.ConvertToInt());
             //TasinmazDuzenle açilacak
-            Tasinmaz tasinmaz = new Tasinmaz();
-            tasinmaz = new TasinmazService(LoggingContext).Select(tasinmazId);
+            var service = new TasinmazService(LoggingContext);
+            Tasinmaz tasinmaz = service.Select(tasinmazId);
             if (tasinmaz != null)
             {
+                bool envanterdenCikmis = tasinmaz.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;
+                CardHeader.Attributes["class"] = envanterdenCikmis ? "card-header tbys-envanter-disi" : "card-header";
+                TitleLbl.CssClass = envanterdenCikmis ? "tbys-durum-basligi fw-bold mb-1" : "col-form-label fw-bold mb-1 text-primary";
+                TitleLbl.Text = envanterdenCikmis ? "Envanterden Çıkarılmış Taşınmaz" : "Taşınmaz Bilgi Güncelleme";
                 AdresLbl.Text = tasinmaz.Adres;
                 Tasinmaz.SatisPlaniDurumu satisPlaniDurumu = (Tasinmaz.SatisPlaniDurumu)tasinmaz.SatisPlani;
                 SatisPlaniLbl.Text = UtilityHelper.GetEnumDisplayName(satisPlaniDurumu); ;
@@ -203,24 +206,14 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             if (EnvanterdeMiQS.Equals(ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI.ToString()))
             {
                 Tasinmaz envanterdenCikanTasinmaz = new Tasinmaz();
-                envanterdenCikanTasinmaz = new TasinmazService(LoggingContext).SelectEnvanterdenCikanTasinmaz(tasinmazId);
+                envanterdenCikanTasinmaz = service.SelectEnvanterdenCikanTasinmaz(tasinmazId);
                 if (envanterdenCikanTasinmaz != null)
                 {
                     tasinmazBulunamadi = false;
                     IdLbl.Text = "Taşınmaz Id: " + tasinmazId.ToString();
                     TasinmazFormunuDoldur(envanterdenCikanTasinmaz);
-                    DataTable links = new TasinmazService(LoggingContext).GetReplacementLinks(tasinmazId);
-                    BagliHedeflerPanel.Visible = links != null;
-                    BagliHedefler.Items.Clear();
-                    if (links != null)
-                    {
-                        foreach (DataRow link in links.Rows)
-                        {
-                            string id = link["HedefTasinmazId"].ToString();
-                            string url = "?DestinationApp=TD&TasinmazId=" + id + "&EnvanterdeMi=" + link["EnvanterdeMi"];
-                            BagliHedefler.Items.Add(new ListItem("Taşınmaz #" + id, url));
-                        }
-                    }
+                    DataTable links = service.GetReplacementLinks(tasinmazId);
+                    IliskiliTasinmazlariGoster(BagliHedeflerPanel, BagliHedefler, links);
                     var rule = TasinmazEdinmeKurali.Bul(envanterdenCikanTasinmaz.EnvanterdenCikmaSebebi);
                     HedefSecBtn.Visible = links == null && rule?.HedefSecilebilir == true;
 
@@ -234,11 +227,24 @@ namespace TBYS_WebParts.TasinmazGirisiWP
 
             }
             TuremeAgaciBtn.Visible = tasinmaz != null && !tasinmazBulunamadi;
+            if (tasinmaz != null && !tasinmazBulunamadi)
+                IliskiliTasinmazlariGoster(OncekiTasinmazlarPanel, OncekiTasinmazlar, service.GetReplacementSources(tasinmazId));
             if (tasinmazBulunamadi)
                 Messages.Error("Taşınmaz Bulunamadı!");
 
 
         }
+        private void IliskiliTasinmazlariGoster(System.Web.UI.WebControls.Panel panel, GridView tablo, DataTable kayitlar)
+        {
+            panel.Visible = kayitlar != null && kayitlar.Rows.Count > 0;
+            if (!panel.Visible) return;
+            var kartAlani = (HyperLinkField)tablo.Columns[0];
+            kartAlani.DataNavigateUrlFormatString = new Uri(Page.Request.Url, ProjeConstants.PAGE_TASINMAZ_GIRIS).AbsolutePath
+                + "?DestinationApp=TD&TasinmazId={0}&EnvanterdeMi={1}";
+            tablo.DataSource = kayitlar;
+            tablo.DataBind();
+        }
+
         private void GorunumAyarlariniYap()
         {
             if (TasinmazIdQS.ConvertToInt() > 0)
@@ -256,9 +262,6 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 SigortaBtn.Visible = false;
                 DeleteBtn.Visible = true;
                 BackBtn.Visible = true;
-                //CardHeader.Attributes["Class"] = "bg-info";
-                TitleLbl.CssClass = "col-form-label fw-bold mb-1 text-primary";
-                TitleLbl.Text = "Taşınmaz Bilgi Güncelleme";
                 IdLbl.Visible = true;
             }
             else
@@ -275,7 +278,6 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 DeleteBtn.Visible = false;
                 BackBtn.Visible = false;
                 IdLbl.Visible = false;
-                //CardHeader.Attributes["Class"] = "bg-success";
                 TitleLbl.CssClass = "col-form-label fw-bold mb-1 text-danger";
                 TitleLbl.Text = "Taşınmaz Girişi";
             }
@@ -296,8 +298,6 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 DeleteBtn.Visible = true;
                 BackBtn.Visible = true;
                 IdLbl.Visible = true;
-                TitleLbl.CssClass = "col-form-label fw-bold mb-1 text-secondary";
-                TitleLbl.Text = "Envanterden Çıkarılmış Taşınmaz";
             }
             if (AltBolumChk.Checked)
             {
@@ -1205,16 +1205,11 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             {
                 int id = TasinmazIdQS.ConvertToInt();
                 var data = new TasinmazService(LoggingContext).GetPropertyLineage(id);
-                var rows = data?.Rows.Cast<DataRow>().ToList();
-                var current = rows?.FirstOrDefault(row => (int)row["Yon"] == 0);
-                if (current == null)
+                if (!TasinmazDonusumGecmisi.Goster(data, TuremeMerkezi, TuremeKaynaklari, TuremeHedefleri))
                 {
                     Messages.Error("Taşınmaz kaydı bulunamadı. Listeyi yenileyiniz.");
                     return;
                 }
-                TuremeDugumuEkle(TuremeMerkezi, current, false);
-                TuremeDallariniGoster(TuremeKaynaklari, rows.Where(row => (int)row["Yon"] == -1), id, "Kayıtlı kaynak taşınmaz yok.");
-                TuremeDallariniGoster(TuremeHedefleri, rows.Where(row => (int)row["Yon"] == 1), id, "Kayıtlı hedef taşınmaz yok.");
                 ScriptManager.RegisterStartupScript(TableUpdatePanel, GetType(), "TuremeAgaci_" + ClientID,
                     "openTasinmazTuremeAgaci('" + TuremeAgaciModal.ClientID + "','" + TuremeAgaciBtn.ClientID + "');", true);
             }
@@ -1223,52 +1218,6 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                 if (error is System.Threading.ThreadAbortException) throw;
                 TbysWebPartLog.ReportError(LoggingContext, "TBYS.TasinmazGirisiWP.TuremeAgaci", error);
             }
-        }
-
-        private static void TuremeDallariniGoster(PlaceHolder alan, IEnumerable<DataRow> dallar, int merkezId, string bosMesaj)
-        {
-            // Rows arrive nearest to farthest. Attach a shared node under each parent, and expand it only once.
-            var dugumler = new Dictionary<int, System.Web.UI.Control> { { merkezId, alan } };
-            foreach (var grup in dallar.GroupBy(row => (int)row["UstId"]))
-            {
-                var liste = new HtmlGenericControl("ul");
-                dugumler[grup.Key].Controls.Add(liste);
-                foreach (var row in grup)
-                {
-                    int id = (int)row["Id"];
-                    var oge = new HtmlGenericControl("li");
-                    liste.Controls.Add(oge);
-                    TuremeDugumuEkle(oge, row, true);
-                    if (!dugumler.ContainsKey(id)) dugumler.Add(id, oge);
-                }
-            }
-            if (!alan.HasControls()) alan.Controls.Add(new HtmlGenericControl("p") { InnerText = bosMesaj });
-        }
-
-        private static void TuremeDugumuEkle(System.Web.UI.Control alan, DataRow row, bool baglanti)
-        {
-            int id = (int)row["Id"];
-            var baslik = new List<string> { "Taşınmaz #" + id };
-            string ada = row["AdaNo"].ToString(), parsel = row["ParselNo"].ToString(), bolum = row["BagimsizBolumNo"].ToString();
-            if (!string.IsNullOrWhiteSpace(ada)) baslik.Add("Ada " + ada);
-            if (!string.IsNullOrWhiteSpace(parsel)) baslik.Add("Parsel " + parsel);
-            if (!string.IsNullOrWhiteSpace(bolum)) baslik.Add("Bölüm " + bolum);
-            string metin = string.Join(" · ", baslik);
-            if (baglanti)
-            {
-                var link = new HtmlAnchor
-                {
-                    HRef = ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + id + "&EnvanterdeMi=" + row["EnvanterdeMi"],
-                    Target = "_blank", InnerText = metin
-                };
-                link.Attributes["rel"] = "noopener";
-                alan.Controls.Add(link);
-            }
-            else alan.Controls.Add(new HtmlGenericControl("strong") { InnerText = metin });
-            string edinme = row["EdinmeSekli"].ToString();
-            var neden = new HtmlGenericControl("span") { InnerText = "Edinme şekli: " + (string.IsNullOrWhiteSpace(edinme) ? "Belirtilmemiş" : edinme) };
-            neden.Attributes["class"] = "lineage-method";
-            alan.Controls.Add(neden);
         }
 
         protected void HedefSecBtn_Click(object sender, EventArgs e)

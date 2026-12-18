@@ -8,6 +8,11 @@
 <%@ Register TagPrefix="WebPartPages" Namespace="Microsoft.SharePoint.WebPartPages" Assembly="Microsoft.SharePoint, Version=16.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c" %>
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="TasinmazGirisiWP.ascx.cs" Inherits="TBYS_WebParts.TasinmazGirisiWP.TasinmazGirisiWP" %> 
 <style type="text/css">
+    .card-header.tbys-envanter-disi { background-color: #fff3d6; border-inline-start: 5px solid #975700; }
+    .tbys-envanter-disi .tbys-durum-basligi {
+        display: inline-block; padding: .25em .65em; border-radius: .35em;
+        background-color: #683c00; color: #fff; line-height: 1.4;
+    }
     .tbys-lineage .modal-body { overflow-wrap: anywhere; }
     .tbys-lineage .lineage-current { padding: 12px 16px; margin-bottom: 18px; background: #edf4f6; border-left: 4px solid #346575; }
     .tbys-lineage .lineage-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -679,9 +684,31 @@
                     </div>
 
                 </div>
+                <asp:Panel ID="OncekiTasinmazlarPanel" runat="server" Visible="false" CssClass="px-3 pb-2">
+                    <strong>Önceki taşınmazlar</strong>
+                    <div class="table-responsive">
+                        <asp:GridView ID="OncekiTasinmazlar" runat="server" AutoGenerateColumns="false" GridLines="None" CssClass="table table-sm align-middle mb-0">
+                            <Columns>
+                                <asp:HyperLinkField HeaderText="Taşınmaz" DataTextField="KaynakTasinmazId" DataTextFormatString="Taşınmaz #{0}" DataNavigateUrlFields="KaynakTasinmazId,EnvanterdeMi" />
+                                <asp:BoundField HeaderText="Edinme şekli" DataField="EdinmeSekli" NullDisplayText="—" />
+                                <asp:BoundField HeaderText="Cinsi" DataField="Cinsi" NullDisplayText="—" />
+                                <asp:BoundField HeaderText="Adres" DataField="Adres" NullDisplayText="—" />
+                            </Columns>
+                        </asp:GridView>
+                    </div>
+                </asp:Panel>
                 <asp:Panel ID="BagliHedeflerPanel" runat="server" Visible="false" CssClass="px-3 pb-2">
                     <strong>Bağlı hedef taşınmazlar</strong>
-                    <asp:BulletedList ID="BagliHedefler" runat="server" DisplayMode="HyperLink" />
+                    <div class="table-responsive">
+                        <asp:GridView ID="BagliHedefler" runat="server" AutoGenerateColumns="false" GridLines="None" CssClass="table table-sm align-middle mb-0">
+                            <Columns>
+                                <asp:HyperLinkField HeaderText="Taşınmaz" DataTextField="HedefTasinmazId" DataTextFormatString="Taşınmaz #{0}" DataNavigateUrlFields="HedefTasinmazId,EnvanterdeMi" />
+                                <asp:BoundField HeaderText="Edinme şekli" DataField="EdinmeSekli" NullDisplayText="—" />
+                                <asp:BoundField HeaderText="Cinsi" DataField="Cinsi" NullDisplayText="—" />
+                                <asp:BoundField HeaderText="Adres" DataField="Adres" NullDisplayText="—" />
+                            </Columns>
+                        </asp:GridView>
+                    </div>
                 </asp:Panel>
                 <%-- Butonlar --%>
                 <div class="card-footer">
@@ -693,7 +720,7 @@
 
                     <asp:LinkButton ID="SigortaBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Sigorta" Visible="false" OnClick="SigortaBtn_Click" />
                     <asp:LinkButton ID="TasinmazKartiBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Taşınmaz Kartı" Visible="false" OnClick="TasinmazKartiBtn_Click" />
-                    <asp:LinkButton ID="TuremeAgaciBtn" CssClass="btn btn-outline-primary" runat="server" Text="Türeme ağacı" Visible="false" CausesValidation="false" aria-haspopup="dialog" OnClick="TuremeAgaciBtn_Click" />
+                    <asp:LinkButton ID="TuremeAgaciBtn" CssClass="btn btn-outline-primary" runat="server" Text="Taşınmaz Geçmişi" Visible="false" CausesValidation="false" aria-haspopup="dialog" OnClick="TuremeAgaciBtn_Click" />
                     <asp:LinkButton ID="OnarimlarBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Onarımlar" Visible="false" OnClick="OnarimlarBtn_Click" />
                     <asp:LinkButton ID="ResimlerBtn" CssClass="btn btn-outline-secondary" runat="server" Text="Resimler" Visible="false" OnClick="ResimlerBtn_Click" />
                     <asp:LinkButton ID="EnvanterdenCikarBtn" CssClass="btn btn-outline-danger" runat="server" Text="Envanterden Çıkar" Visible="false" OnClick="EnvanterdenCikarBtn_Click" />
@@ -702,11 +729,11 @@
                     <asp:LinkButton ID="PrevBtn" CssClass="btn btn-outline-secondary float-end mr-2" runat="server" Text="<=Önceki" Visible="false" OnClick="PrevBtn_Click" />
                 </div>
             </div>
-            <div class="modal tbys-lineage" id="TuremeAgaciModal" runat="server" role="dialog" aria-label="Taşınmazın türeme ağacı" tabindex="-1">
+            <div class="modal tbys-lineage" id="TuremeAgaciModal" runat="server" role="dialog" aria-label="Taşınmazın Dönüşüm Geçmişi" tabindex="-1">
                 <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h2 class="modal-title fs-5">Taşınmazın türeme ağacı</h2>
+                            <h2 class="modal-title fs-5">Taşınmazın Dönüşüm Geçmişi</h2>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                         </div>
                         <div class="modal-body">

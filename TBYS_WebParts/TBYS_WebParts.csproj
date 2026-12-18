@@ -558,6 +558,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>TasinmazGirisiWP.ascx</DependentUpon>
     </Compile>
+    <Compile Include="TasinmazDonusumGecmisi.cs" />
     <Compile Include="TasinmazKartiWP\TasinmazKartiWP.ascx.cs">
       <DependentUpon>TasinmazKartiWP.ascx</DependentUpon>
     </Compile>
