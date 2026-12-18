@@ -425,15 +425,35 @@ namespace Model.Services.TBYS
                 {
                     if (!TasinmazEdinmeKurali.EdinmeSekilleri.Contains(selection.EdinmeSekli))
                         throw new ValidationException("Her yeni taşınmaz için listeden bir edinme şekli seçiniz.");
-                    var target = new Tasinmaz
+                    var target = selection.KaynaktanKopyala ? CopyPropertyCard(source) : new Tasinmaz();
+                    target.EnvanterdeMi = ProjeConstants.TASINMAZ_ENVANTERDE;
+                    target.EdinmeSekli = selection.EdinmeSekli;
+                    target.EnvantereGirisTarihi = source.EnvanterdenCikmaTarihi;
+                    target.AdaNo = selection.AdaNo;
+                    target.ParselNo = selection.ParselNo;
+                    target.BagimsizBolumNo = selection.BagimsizBolumNo;
+                    target.Yuzolcumu = selection.Yuzolcumu;
+                    target.VakifHissesi = selection.VakifHissesi;
+                    target.Aciklama = selection.Tanim;
+                    target.Adres = selection.Adres;
+                    if (selection.KaynaktanKopyala && string.Equals(selection.Ili, (source.Ili ?? "").Trim()) &&
+                        string.Equals(selection.Ilcesi, (source.Ilcesi ?? "").Trim()))
                     {
-                        EnvanterdeMi = ProjeConstants.TASINMAZ_ENVANTERDE, EdinmeSekli = selection.EdinmeSekli,
-                        EnvantereGirisTarihi = source.EnvanterdenCikmaTarihi,
-                        AdaNo = selection.AdaNo, ParselNo = selection.ParselNo, BagimsizBolumNo = selection.BagimsizBolumNo,
-                        Yuzolcumu = selection.Yuzolcumu, VakifHissesi = selection.VakifHissesi,
-                        Aciklama = selection.Tanim, Adres = selection.Adres
-                    };
-                    if (!string.IsNullOrEmpty(selection.Ili) || !string.IsNullOrEmpty(selection.Ilcesi))
+                        target.Ili = source.Ili;
+                        target.IlId = source.IlId;
+                        target.Ilcesi = source.Ilcesi;
+                        target.IlceId = source.IlceId;
+                        target.SorumluBolge = source.SorumluBolge;
+                        if (selection.Adres == (source.Adres ?? "").Trim())
+                        {
+                            target.Mahalle = source.Mahalle;
+                            target.Koy = source.Koy;
+                            target.Cadde = source.Cadde;
+                            target.Sokak = source.Sokak;
+                            target.Mevki = source.Mevki;
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(selection.Ili) || !string.IsNullOrEmpty(selection.Ilcesi))
                     {
                         DataTable location = repository.SelectTargetLocation(selection.Ili, selection.Ilcesi, transaction, context);
                         if (location == null || location.Rows.Count != 1)
@@ -450,6 +470,28 @@ namespace Model.Services.TBYS
                 foreach (int sourceId in sourceIds)
                     SaveReplacementLink(sourceId, id, i + 1, rule.CikarmaSebebi, transaction);
             }
+        }
+
+        private static Tasinmaz CopyPropertyCard(Tasinmaz source)
+        {
+            // Copy the card itself. Inventory history, audit, donors, photos and related records belong to the source.
+            return new Tasinmaz
+            {
+                Cinsi = source.Cinsi, Nitelik = source.Nitelik, MulkiyetSekli = source.MulkiyetSekli,
+                KullanimSekli = source.KullanimSekli, KirayaUygunluk = source.KirayaUygunluk,
+                PaftaNo = source.PaftaNo, CiltNo = source.CiltNo, SahifeNo = source.SahifeNo,
+                YevmiyeNo = source.YevmiyeNo, TapuTasinmazNo = source.TapuTasinmazNo, EmlakSicilNo = source.EmlakSicilNo,
+                TapuTarihi = source.TapuTarihi, TapuIslemTarihi = source.TapuIslemTarihi, TapuKayitTarihi = source.TapuKayitTarihi,
+                ArsaPayi = source.ArsaPayi, TamHisse = source.TamHisse, HisseMiktariPay = source.HisseMiktariPay,
+                HisseMiktariPayda = source.HisseMiktariPayda, MalikSayisi = source.MalikSayisi,
+                BulunduguKat = source.BulunduguKat, ToplamKatSayisi = source.ToplamKatSayisi, Blok = source.Blok, Giris = source.Giris,
+                KatMulkiyeti = source.KatMulkiyeti, KatIrtifaki = source.KatIrtifaki, AltBolum = source.AltBolum,
+                BagimsizBolumSayisi = source.BagimsizBolumSayisi, BBNitelik = source.BBNitelik, AnaTasinmazNitelik = source.AnaTasinmazNitelik,
+                BBBrutAlan = source.BBBrutAlan, BBNetAlan = source.BBNetAlan, Metrekare = source.Metrekare,
+                ToplamMetrekare = source.ToplamMetrekare, ProjeM2 = source.ProjeM2, ZeminTipi = source.ZeminTipi,
+                ZeminHisse = source.ZeminHisse, InsaYili = source.InsaYili, YapiTarzi = source.YapiTarzi,
+                InsaatinSinifi = source.InsaatinSinifi, ArazininCinsi = source.ArazininCinsi
+            };
         }
 
         public int CopyOutOfInventory(int sourceId)
