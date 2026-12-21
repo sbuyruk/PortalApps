@@ -172,7 +172,7 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.CssClass = "col-form-label text-info fw-bold mb-1";
             @__ctrl.ID = "TitleLbl";
-            @__ctrl.Text = "Düzenli Nakit Bağışçı Listesi";
+            @__ctrl.Text = "Düzenli Nakit Bağışçı Listesi ";
             return @__ctrl;
         }
         
@@ -811,6 +811,7 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP {
                             <th>Adı Soyadı</th>
                             <th>TCKN</th>
                             <th>Tutar</th>
+                            <th>Toplam Bağış</th>
                             <th>Bağış Adedi</th>
                             <th>Başlama Tarihi</th>
                             <th>Telefon</th>
