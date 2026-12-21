@@ -36,6 +36,8 @@ namespace NBYS_WebParts.Logging
                 case NbysGiftWriteResult.InvalidAmount: warning = "Bağış miktarı sıfır veya pozitif bir sayı olmalıdır."; break;
                 case NbysGiftWriteResult.InvalidDate: warning = "Geçerli bir bağış tarihi girin."; break;
                 case NbysGiftWriteResult.InvalidStatus: warning = "Geçerli bir armağan durumu seçin."; break;
+                case NbysGiftWriteResult.SecondYearThanksSent: warning = NbysRegularFeedback.SecondYearThanksSent; break;
+                case NbysGiftWriteResult.MissingMonthlyDonations: warning = NbysRegularFeedback.MissingMonthlyDonations; break;
                 case NbysGiftWriteResult.RefundProtected: warning = "Para iadesi durumunu bu ekrandan değiştiremezsiniz. Para iadesi için Bağış İadesi ekranını kullanın."; break;
                 case NbysGiftWriteResult.NotSent: warning = "Belge iadesi yalnızca durumu ‘Gönderildi’ olan armağanlarda yapılabilir. Listeyi yenileyip durumu kontrol edin."; break;
                 case NbysGiftWriteResult.Conflict: warning = "Kaydın bağışçı bağlantısı değişmiş. Sayfayı yenileyip tekrar deneyin."; break;

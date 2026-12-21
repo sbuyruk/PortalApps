@@ -14,7 +14,7 @@ using Utility.ProjeGlobal;
 
 namespace Model.Services.NBYS
 {
-    public enum NbysGiftWriteResult { Completed, Unchanged, InvalidSelection, NotFound, Forbidden, InvalidDefinition, InvalidAmount, InvalidDate, InvalidStatus, RefundProtected, NotSent, Conflict, Changed }
+    public enum NbysGiftWriteResult { Completed, Unchanged, InvalidSelection, NotFound, Forbidden, InvalidDefinition, InvalidAmount, InvalidDate, InvalidStatus, RefundProtected, NotSent, Conflict, Changed, SecondYearThanksSent, MissingMonthlyDonations }
 
     public sealed class NbysGiftEditSnapshot
     {
@@ -76,6 +76,15 @@ namespace Model.Services.NBYS
                 string status = current.Durum == ProjeConstants.DURUM_PARAIADE ? current.Durum : input.Durum;
                 if (current.Durum != ProjeConstants.DURUM_PARAIADE && status != current.Durum && !IsEditableStatus(status)) return NbysGiftWriteResult.InvalidStatus;
                 if (gifts.Definition(input.ArmaganTanimId, transaction) == null) return NbysGiftWriteResult.InvalidDefinition;
+                if (input.ArmaganTanimId == ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID && current.KacinciBelge == 2
+                    && (current.Durum != status || current.ArmaganTanimId != input.ArmaganTanimId)
+                    && Armagan.IsSentStatus(status))
+                {
+                    DataTable eligibility = gifts.SecondYearEligibility(current.Id, transaction);
+                    var check = NbysRegularWriteService.CheckSecondYear(eligibility == null ? null : eligibility.Rows[0]);
+                    if (check == NbysRegularWriteResult.SecondYearThanksSent) return NbysGiftWriteResult.SecondYearThanksSent;
+                    if (check != NbysRegularWriteResult.Completed) return NbysGiftWriteResult.MissingMonthlyDonations;
+                }
                 if (current.ArmaganTanimId == input.ArmaganTanimId && current.BagisMiktari == input.BagisMiktari
                     && current.Durum == status && current.Tarih == input.Tarih
                     && (current.Aciklama ?? string.Empty) == (input.Aciklama ?? string.Empty)

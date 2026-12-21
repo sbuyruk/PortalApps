@@ -33,6 +33,15 @@ namespace DAO.Repositories.NBYS
             return sql.Select(query, transaction);
         }
 
+        public DataTable SecondYearEligibility(int giftId, SqlTransactionContext transaction)
+        {
+            if (transaction == null) throw new ArgumentNullException("transaction");
+            SqlQuery query = new SqlQuery(NbysSecondYearCertificateSql.GiftCheck);
+            query.AddParameter("@GiftId", giftId);
+            NbysSecondYearCertificateSql.AddParameters(query);
+            return sql.Select(query, transaction);
+        }
+
         public void Update(int id, int definitionId, decimal amount, string status, DateTime date,
             string description, string certificateName, bool hideAmount, string actor, SqlTransactionContext transaction)
         {

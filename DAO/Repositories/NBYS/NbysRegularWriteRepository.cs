@@ -57,6 +57,14 @@ namespace DAO.Repositories.NBYS
             return Select(query, transaction);
         }
 
+        public DataTable SecondYearEligibility(int regularId, SqlTransactionContext transaction)
+        {
+            SqlQuery query = new SqlQuery(NbysSecondYearCertificateSql.CreationCheck);
+            query.AddParameter("@RegularId", regularId);
+            NbysSecondYearCertificateSql.AddParameters(query);
+            return Select(query, transaction);
+        }
+
         public DataTable Certificate(int donorId, int definitionId, int number, SqlTransactionContext transaction)
         {
             SqlQuery query = new SqlQuery(@"SELECT TOP (1) * FROM Armagan_Table WITH (UPDLOCK, HOLDLOCK)

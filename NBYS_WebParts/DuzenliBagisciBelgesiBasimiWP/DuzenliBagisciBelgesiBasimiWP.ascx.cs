@@ -346,44 +346,15 @@ namespace NBYS_WebParts.DuzenliBagisciBelgesiBasimiWP
         }
         private void TabloOlustur()
         {
-            var jsonData = GetData(); //veri çekilip json'a çevriliyor
-
-            bool jasonDataBosMu = string.IsNullOrWhiteSpace(jsonData.Replace("[", "").Replace("]", "").Replace("{", "").Replace("}", ""));
-            if (!jasonDataBosMu)
-            {
-                DosyaOlusturBtn.Visible = true;
-                AdresOlusturBtn.Visible = true;
-                var jsString = CreateDataTable(jsonData); //javascript kodu hazırlanıyor.
-                UtilityHelper.ScriptCalistir(jsString);
-            }
-            else
+            var batch = GetDocumentBatch();
+            DosyaOlusturBtn.Visible = AdresOlusturBtn.Visible = DurumChk.Visible = batch.Count > 0;
+            if (batch.Count == 0)
             {
                 TableDataLbl.Text = "Düzenli Bağışçı Belgesi bulunmamaktadır.";
-                DosyaOlusturBtn.Visible = false;
-                AdresOlusturBtn.Visible = false;
+                return;
             }
-        }
-        private string GetData()
-        {
-            int rowCount = 0;
-            DateTime bastar = GetBasTar();
-            DateTime bittar = GetBitTar();
-
-            var json = new ArmaganService(LoggingContext).ListByDurumTarihJson(ProjeConstants.DURUM_KONTROLEDILDI, bastar, bittar, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID.ToString(), ref rowCount, BolgeDDL.SelectedItem.Value.ConvertToInt(), ProjeConstants.HEPSI_INT);
-            TableDataLbl.Text = rowCount + " adet Düzenli Bağışçı Belgesi mevcut";
-            if (rowCount > 0)
-            {
-                DosyaOlusturBtn.Visible = true;
-                AdresOlusturBtn.Visible = true;
-                DurumChk.Visible = true;
-            }
-            else
-            {
-                DosyaOlusturBtn.Visible = false;
-                AdresOlusturBtn.Visible = false;
-                DurumChk.Visible = false;
-            }
-            return json;
+            TableDataLbl.Text = batch.Count + " adet Düzenli Bağışçı Belgesi mevcut";
+            UtilityHelper.ScriptCalistir(CreateDataTable(new Armagan().ToJSON(batch.Rows)));
         }
 
         private string CreateDataTable(string jsonData)
@@ -436,6 +407,7 @@ namespace NBYS_WebParts.DuzenliBagisciBelgesiBasimiWP
         }
         private void FillDurumValues()
         {
+            documentBatch = null;
             BelgeTable.Controls.Clear();
             DosyaOlusturBtn.Visible = false;
             DurumChk.Visible = false;
@@ -454,28 +426,7 @@ namespace NBYS_WebParts.DuzenliBagisciBelgesiBasimiWP
                     string adet = row["Adet"].ReturnEmptyIfNull().ToString();
                     if (durum == ProjeConstants.DURUM_KONTROLEDILDI)
                     {
-                        if (adet.ConvertToInt() > 0)
-                        {
-                            DosyaOlusturBtn.Visible = true;
-                            AdresOlusturBtn.Visible = true;
-                            DurumChk.Visible = true;
-                            //durumChk.Enabled = true;
-                        }
-                        else
-                        {
-                            DosyaOlusturBtn.Visible = false;
-                            AdresOlusturBtn.Visible = false;
-                            DurumChk.Visible = false;
-                        }
-
-                    }
-                    else if (durum == ProjeConstants.DURUM_GONDERILDI)
-                    {
-                        if (adet.ConvertToInt() > 0)
-                        {
-                            //etiketBtn.Enabled = true;
-                        }
-
+                        adet = GetDocumentBatch().Count.ToString();
                     }
 
                     System.Web.UI.WebControls.TableRow tblrow = new System.Web.UI.WebControls.TableRow();

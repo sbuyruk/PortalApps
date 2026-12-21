@@ -1,5 +1,6 @@
 using Model.Ortak;
 using System;
+using Utility.ProjeGlobal;
 
 namespace Model.NBYS
 {
@@ -25,5 +26,11 @@ namespace Model.NBYS
         public bool DuzenliBagis { get; set; }= false;
         // Düzenli bağışta hak kazanılan 12 bağışlık yıl: 12 => 1, 24 => 2, 36 => 3.
         public int KacinciBelge { get; set; }= 0;
+
+        public static bool IsSentStatus(string status)
+        {
+            return status == ProjeConstants.DURUM_GONDERILDI || status == ProjeConstants.DURUM_ERKENGONDERILDI
+                || status == ProjeConstants.DURUM_EDEVLETTENBELGEGONDERILDI;
+        }
     }
 }

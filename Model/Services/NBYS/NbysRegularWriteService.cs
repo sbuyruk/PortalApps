@@ -14,7 +14,7 @@ using Utility.ProjeGlobal;
 
 namespace Model.Services.NBYS
 {
-    public enum NbysRegularWriteResult { Completed, ExistingCertificate, AlreadyMatched, NotFound, InvalidSelection, Inactive, NoCertificateWanted, NotEligible, NoDonation, Conflict, MissingPeriodDonation }
+    public enum NbysRegularWriteResult { Completed, ExistingCertificate, AlreadyMatched, NotFound, InvalidSelection, Inactive, NoCertificateWanted, NotEligible, NoDonation, Conflict, MissingPeriodDonation, SecondYearThanksSent, MissingMonthlyDonations }
 
     public sealed class NbysRegularImportResult
     {
@@ -176,6 +176,13 @@ namespace Model.Services.NBYS
             return NbysRegularWriteResult.Completed;
         }
 
+        public static NbysRegularWriteResult CheckSecondYear(DataRow row)
+        {
+            if (row == null || row.IsNull("DonationId")) return NbysRegularWriteResult.MissingMonthlyDonations;
+            return Convert.ToBoolean(row["ThanksSent"])
+                ? NbysRegularWriteResult.SecondYearThanksSent : NbysRegularWriteResult.Completed;
+        }
+
         public NbysRegularWriteResult CreateCertificate(int regularId, int donorId)
         {
             if (regularId <= 0 || donorId <= 0) return NbysRegularWriteResult.InvalidSelection;
@@ -190,6 +197,15 @@ namespace Model.Services.NBYS
                 if (donor.BelgeIstemiyor) return NbysRegularWriteResult.NoCertificateWanted;
                 int number = DuzenliNakitBagisci.GetHakedilenBelgeSirasi(regular.BagisAdedi);
                 if (number <= 0) return NbysRegularWriteResult.NotEligible;
+                int secondYearDonationId = 0;
+                if (number == 2)
+                {
+                    DataTable eligibility = repository.SecondYearEligibility(regular.Id, transaction);
+                    DataRow row = eligibility == null ? null : eligibility.Rows[0];
+                    NbysRegularWriteResult result = CheckSecondYear(row);
+                    if (result != NbysRegularWriteResult.Completed) return result;
+                    secondYearDonationId = Convert.ToInt32(row["DonationId"]);
+                }
                 Armagan gift = First<Armagan>(repository.Certificate(donor.Id, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, number, transaction));
                 existing = gift != null;
                 if (existing)
@@ -205,14 +221,17 @@ namespace Model.Services.NBYS
                     if (regular.OncekiDonemBagisAdedi == 0 && number > 1)
                         regular.OncekiDonemBagisAdedi = repository.CertifiedDonationsBefore(donor.Id, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, regular.BaslamaTarihi, transaction);
                     NakitBagisHareket donation;
-                    if (regular.OncekiDonemBagisAdedi > 0)
+                    if (number == 2)
+                    {
+                        donation = First<NakitBagisHareket>(new NbysBagisciWriteRepository(context).SelectDonation(secondYearDonationId, transaction));
+                        if (donation == null || donation.BagisciId != donor.Id) return NbysRegularWriteResult.Conflict;
+                    }
+                    else if (regular.OncekiDonemBagisAdedi > 0)
                     {
                         int position = regular.BagisAdedi - regular.OncekiDonemBagisAdedi;
                         if (position <= 0) return NbysRegularWriteResult.NotEligible;
                         donation = First<NakitBagisHareket>(repository.RegularDonationAtPosition(donor.Id, regular.BaslamaTarihi, position, transaction));
                         if (donation == null) return NbysRegularWriteResult.MissingPeriodDonation;
-                        if (donation.ArmaganId > 0 && repository.IsValidRegularCertificate(donation.ArmaganId, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, transaction))
-                            return NbysRegularWriteResult.Conflict;
                     }
                     else
                     {
@@ -223,6 +242,9 @@ namespace Model.Services.NBYS
                         donation = First<NakitBagisHareket>(repository.LastDonation(donor.Id, start, transaction));
                         if (donation == null) return NbysRegularWriteResult.NoDonation;
                     }
+                    if ((number == 2 || regular.OncekiDonemBagisAdedi > 0) && donation.ArmaganId > 0
+                        && repository.IsValidRegularCertificate(donation.ArmaganId, ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID, transaction))
+                        return NbysRegularWriteResult.Conflict;
                     string status = donor.Ulasilamiyor ? ProjeConstants.DURUM_ULASILAMADI : ProjeConstants.DURUM_GONDERILMEDI;
                     if (repository.HasRefundGift(donor.Id, ProjeConstants.DURUM_PARAIADE, transaction)) status = ProjeConstants.DURUM_DAHAONCEIADE;
                     gift = new Armagan
