@@ -164,13 +164,48 @@ namespace DAO.Repositories.TBYS
 
         public DataTable SelectMergeTargets(int sourceId, int? regionId)
         {
-            return db.SelectFromDb(MergeCandidateQuery(sourceId, null, regionId, ProjeConstants.TASINMAZ_ENVANTERDE, false), "");
+            return SelectReplacementTargets(sourceId, regionId, false);
+        }
+
+        public DataTable SelectReplacementTargets(int sourceId, int? regionId, bool includeExited)
+        {
+            return db.SelectFromDb(MergeCandidateQuery(sourceId, null, regionId,
+                includeExited ? (int?)null : ProjeConstants.TASINMAZ_ENVANTERDE, false), "");
         }
 
         public bool IsActiveMergeTarget(int sourceId, int targetId, int? regionId,
             SqlTransactionContext transaction, PortalLogContext context)
         {
-            return db.SelectFromDb(MergeCandidateQuery(sourceId, targetId, regionId, ProjeConstants.TASINMAZ_ENVANTERDE, false), transaction, context) != null;
+            return IsEligibleReplacementTarget(sourceId, targetId, regionId, false, transaction, context);
+        }
+
+        public bool IsEligibleReplacementTarget(int sourceId, int targetId, int? regionId, bool includeExited,
+            SqlTransactionContext transaction, PortalLogContext context)
+        {
+            return db.SelectFromDb(MergeCandidateQuery(sourceId, targetId, regionId,
+                includeExited ? (int?)null : ProjeConstants.TASINMAZ_ENVANTERDE, false), transaction, context) != null;
+        }
+
+        public bool WouldCreateReplacementCycle(int sourceId, int targetId, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            // Keep visited edges and empty outgoing ranges stable until the link is committed.
+            var query = new SqlQuery(@"DECLARE @Visited TABLE (Id int PRIMARY KEY, Depth int);
+                INSERT INTO @Visited VALUES (@TargetId, 0);
+                DECLARE @Depth int = 0;
+                WHILE EXISTS (SELECT 1 FROM @Visited WHERE Depth=@Depth)
+                  AND NOT EXISTS (SELECT 1 FROM @Visited WHERE Id=@SourceId)
+                BEGIN
+                    INSERT INTO @Visited
+                    SELECT DISTINCT R.HedefTasinmazId, @Depth+1
+                    FROM @Visited V JOIN dbo.TasinmazKaynakHedef_Table R WITH (HOLDLOCK)
+                      ON R.KaynakTasinmazId=V.Id
+                    WHERE V.Depth=@Depth AND NOT EXISTS (SELECT 1 FROM @Visited P WHERE P.Id=R.HedefTasinmazId);
+                    SET @Depth=@Depth+1;
+                END;
+                SELECT Id FROM @Visited WHERE Id=@SourceId");
+            query.AddParameter("@SourceId", sourceId);
+            query.AddParameter("@TargetId", targetId);
+            return db.SelectFromDb(query, transaction, context) != null;
         }
 
         public DataTable SelectMergeSources(int sourceId, int state, int? regionId)
@@ -183,18 +218,26 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(MergeCandidateQuery(0, id, regionId, state, true), transaction, context) != null;
         }
 
-        private static SqlQuery MergeCandidateQuery(int sourceId, int? candidateId, int? regionId, int state, bool selectSources)
+        private static SqlQuery MergeCandidateQuery(int sourceId, int? candidateId, int? regionId, int? state, bool selectSources)
         {
             string lockHint = candidateId.HasValue ? " WITH (UPDLOCK, HOLDLOCK)" : string.Empty;
-            SqlQuery query = new SqlQuery(@"SELECT T.Id, CONCAT(N'#', T.Id, N' · ', T.Ili, N' / ', T.Ilcesi,
+            SqlQuery query = new SqlQuery(@"SELECT T.Id, T.EdinmeSekli, T.EnvanterdeMi, CONCAT(N'#', T.Id, N' · ', T.Ili, N' / ', T.Ilcesi,
                     N' · Ada ', T.AdaNo, N' · Parsel ', T.ParselNo,
                     CASE WHEN NULLIF(T.BagimsizBolumNo, N'') IS NOT NULL
                          THEN CONCAT(N' · Bölüm ', T.BagimsizBolumNo) ELSE N'' END) AS TapuBilgisi
                 FROM dbo.Tasinmaz_Table T" + lockHint + @"
                 LEFT JOIN dbo.IL_Table I ON I.Id=T.IlId
-                WHERE T.EnvanterdeMi=@Durum AND T.Id<>@KaynakId");
+                WHERE T.Id<>@KaynakId");
             query.AddParameter("@KaynakId", sourceId);
-            query.AddParameter("@Durum", state);
+            if (state.HasValue)
+            {
+                query.Sql += " AND T.EnvanterdeMi=@Durum";
+                query.AddParameter("@Durum", state.Value);
+            }
+            else query.Sql += " AND T.EnvanterdeMi IN (0,1)";
+            if (!selectSources && !candidateId.HasValue)
+                query.Sql += @" AND NOT EXISTS (SELECT 1 FROM dbo.TasinmazKaynakHedef_Table R
+                    WHERE R.KaynakTasinmazId=@KaynakId AND R.HedefTasinmazId=T.Id)";
             if (selectSources)
             {
                 query.Sql += " AND NOT EXISTS (SELECT 1 FROM dbo.TasinmazKaynakHedef_Table R WHERE R.KaynakTasinmazId=T.Id)";

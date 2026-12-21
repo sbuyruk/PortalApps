@@ -170,7 +170,11 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 }
                 UpdateBtn.Visible = alreadyExited;
                 EnvanterdenCikarBtn.Visible = !alreadyExited;
-                ViewState["HedefVar"] = alreadyExited && service.GetReplacementLinks(source.Id) != null;
+                if (alreadyExited)
+                {
+                    ViewState["BagliHedefSayisi"] = service.GetReplacementLinks(source.Id)?.Rows.Count ?? 0;
+                    if (BagliHedefSayisi > 0) CikarmaSebebiDDL.Enabled = false;
+                }
                 HedefButonunuAyarla();
                 if (SadeceHedefSecimi)
                 {
@@ -187,7 +191,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                     }
                     OpenTargetEditor(service, source);
                     UpdateBtn.Text = "Seçilen hedefleri kaydet";
-                    UpdateBtn.Visible = true;
+                    UpdateBtn.Visible = hedefSecici.Visible;
                 }
             }
         }
@@ -240,8 +244,10 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private void HedefButonunuAyarla()
         {
             var rule = TasinmazEdinmeKurali.Bul(CikarmaSebebiDDL.SelectedValue);
-            HedefSecBtn.Visible = !Equals(ViewState["HedefVar"], true) && rule?.HedefSecilebilir == true;
+            HedefSecBtn.Visible = rule?.HedefEklenebilir(BagliHedefSayisi) == true;
         }
+
+        private int BagliHedefSayisi => (int?)ViewState["BagliHedefSayisi"] ?? 0;
 
         protected void CikarmaSebebiDegisti(object sender, EventArgs e)
         {
@@ -278,8 +284,19 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         {
             string reason = CikarmaSebebiDDL.SelectedValue;
             bool tevhit = reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
+            bool exited = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;
+            var linked = exited ? service.GetReplacementLinks(source.Id) : null;
+            ViewState["BagliHedefSayisi"] = linked?.Rows.Count ?? 0;
+            if (TasinmazEdinmeKurali.Bul(reason)?.HedefEklenebilir(BagliHedefSayisi) != true)
+            {
+                HedefSecBtn.Visible = false;
+                hedefSecici.Visible = false;
+                Messages.Error("Bu taşınmaz için başka hedef eklenemez.");
+                return;
+            }
             hedefSecici.Open(source, reason, !SadeceHedefSecimi,
-                tevhit ? service.GetMergeTargets(source.Id) : null, tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi) : null);
+                exited || tevhit ? service.GetReplacementTargets(source.Id, exited) : null,
+                tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi) : null, linked);
             HedefSecBtn.Visible = false;
         }
 
@@ -378,17 +395,18 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 var service = new TasinmazService(LoggingContext);
                 if (SadeceHedefSecimi)
                 {
-                    service.SetTargetsAfterExit(TasinmazIdQS.ConvertToInt(), reason, targets, extraSources.Keys);
+                    service.SetTargetsAfterExit(TasinmazIdQS.ConvertToInt(), reason, targets, extraSources.Keys, BagliHedefSayisi);
                     RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&EnvanterdeMi=0&TasinmazId=" + TasinmazIdQS.ConvertToInt());
                     return;
                 }
                 service.SaveInventoryExit(TasinmazIdQS.ConvertToInt(), alreadyExited, reason,
-                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text, targets, extraSources);
+                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text, targets, extraSources, BagliHedefSayisi);
                 if (alreadyExited)
                 {
                     if (targets.Count > 0)
                     {
-                        ViewState["HedefVar"] = true;
+                        ViewState["BagliHedefSayisi"] = BagliHedefSayisi + targets.Count;
+                        CikarmaSebebiDDL.Enabled = false;
                         hedefSecici.Visible = false;
                         HedefButonunuAyarla();
                     }

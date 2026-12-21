@@ -74,13 +74,13 @@
                 .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
         function bindSourceSearch() {
-            document.querySelectorAll('.tbys-exit .exit-merge-sources').forEach(function (panel) {
+            document.querySelectorAll('.tbys-exit .exit-merge-sources, .tbys-exit .exit-target-search').forEach(function (panel) {
                 var input = panel.querySelector('.exit-search');
                 if (!input || input.dataset.bound) return;
                 input.dataset.bound = '1';
                 var status = panel.querySelector('.exit-search-status');
                 var entries = Array.from(panel.querySelectorAll('.exit-source-list li'), function (li) {
-                    return { row: li, text: searchText(li.textContent), box: li.querySelector('input[type=checkbox]') };
+                    return { row: li, text: searchText(li.textContent), box: li.querySelector('input') };
                 });
                 function filter() {
                     var words = searchText(input.value.trim()).split(/\s+/);
@@ -91,7 +91,8 @@
                         if (matches) visible++;
                         if (entry.box.checked) selected++;
                     });
-                    status.textContent = (visible ? visible + ' kaynak gösteriliyor' : 'Eşleşen kaynak bulunamadı') +
+                    var kind = panel.classList.contains('exit-target-search') ? 'hedef' : 'kaynak';
+                    status.textContent = (visible ? visible + ' ' + kind + ' gösteriliyor' : 'Eşleşen ' + kind + ' bulunamadı') +
                         ' · ' + selected + ' seçili';
                 }
                 input.addEventListener('input', filter);

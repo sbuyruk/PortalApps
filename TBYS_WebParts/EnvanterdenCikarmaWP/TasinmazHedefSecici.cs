@@ -23,7 +23,14 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             AutoPostBack = true, CssClass = "exit-source-list" };
         private readonly Panel sourceAmounts = new Panel { ID = "KaynakBedelleri" };
         private readonly DropDownList mode = new DropDownList { ID = "Mod", AutoPostBack = true, CssClass = "form-select" };
-        private readonly DropDownList existing = new DropDownList { ID = "Mevcut", CssClass = "form-select" };
+        private readonly Label linkedSummary = new Label { ID = "BagliHedefler", CssClass = "exit-count" };
+        private readonly Panel existingPanel = new Panel { ID = "MevcutHedefAlani", CssClass = "exit-target-search" };
+        private readonly Label targetLabel = new Label { AssociatedControlID = "HedefAra" };
+        private readonly TextBox targetSearch = new TextBox { ID = "HedefAra", CssClass = "form-control exit-search", TextMode = TextBoxMode.Search };
+        private readonly RadioButtonList singleTarget = new RadioButtonList { ID = "TekHedef", RepeatLayout = RepeatLayout.UnorderedList, CssClass = "exit-source-list" };
+        private readonly CheckBoxList multipleTargets = new CheckBoxList { ID = "MevcutHedefler", RepeatLayout = RepeatLayout.UnorderedList, CssClass = "exit-source-list" };
+        private ListControl ExistingTargets => Tevhit || YalnizTekKopya ? (ListControl)singleTarget : multipleTargets;
+        private bool AfterExit => Equals(ViewState["CikisSonrasi"], true);
         private readonly Panel rows = new Panel { ID = "Satirlar" };
         private readonly Panel copies = new Panel { ID = "Kopyalar" };
         private Panel ActiveRows { get { return mode.SelectedValue == "kopya" ? copies : rows; } }
@@ -49,8 +56,14 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             extraSources.SelectedIndexChanged += (s, args) => UpdateSourceAmounts();
             Controls.Add(new Label { Text = "Hedef seçimi", AssociatedControlID = mode.ID, CssClass = "exit-picker-title" });
             Controls.Add(mode);
-            Controls.Add(existing);
-            existing.Attributes["aria-label"] = "Mevcut tevhit hedefi";
+            Controls.Add(linkedSummary);
+            Controls.Add(existingPanel);
+            existingPanel.Controls.Add(targetLabel);
+            targetSearch.Attributes["placeholder"] = "Kayıt no, il, ilçe, ada veya parsel ara";
+            existingPanel.Controls.Add(targetSearch);
+            existingPanel.Controls.Add(singleTarget);
+            existingPanel.Controls.Add(multipleTargets);
+            existingPanel.Controls.Add(new LiteralControl("<p class='exit-search-status' role='status'></p>"));
             Controls.Add(countLabel);
             Controls.Add(rows);
             Controls.Add(copies);
@@ -78,9 +91,14 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             foreach (int id in (int[])ViewState["BedelKaynaklari"] ?? new int[0]) AddSourceAmount(id);
         }
 
-        public void Open(Tasinmaz source, string reason, bool allowDeferral, DataTable mergeTargets, DataTable mergeSources)
+        public void Open(Tasinmaz source, string reason, bool allowDeferral, DataTable candidates, DataTable mergeSources, DataTable linked)
         {
             ViewState["Sebep"] = reason;
+            ViewState["CikisSonrasi"] = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;
+            bool hasLinks = linked != null && linked.Rows.Count > 0;
+            linkedSummary.Visible = hasLinks;
+            if (hasLinks)
+                linkedSummary.Text = "Bağlı hedefler: " + string.Join(", ", linked.Rows.Cast<DataRow>().Select(r => "#" + r["HedefTasinmazId"]));
             ViewState["Il"] = source.Ili;
             ViewState["Ilce"] = source.Ilcesi;
             ViewState["Adres"] = source.Adres;
@@ -103,7 +121,24 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             mode.Items.Add(new ListItem(allowDeferral ? "Hedefi daha sonra seç" : "Hedef türünü seçiniz", ""));
             if (!YalnizTekKopya) mode.Items.Add(new ListItem("Yeni taşınmaz oluştur", "yeni"));
             mode.Items.Add(new ListItem("Taşınmazın kopyasını oluştur", "kopya"));
-            existing.Items.Clear();
+            targetSearch.Text = "";
+            singleTarget.Items.Clear();
+            multipleTargets.Items.Clear();
+            singleTarget.Visible = Tevhit || YalnizTekKopya;
+            multipleTargets.Visible = !Tevhit && !YalnizTekKopya;
+            if (AfterExit || Tevhit)
+            {
+                mode.Items.Add(new ListItem("Mevcut taşınmaza bağla", "mevcut"));
+                if (candidates != null)
+                    foreach (DataRow row in candidates.Rows)
+                    {
+                        string status = Convert.ToInt32(row["EnvanterdeMi"]) == 0 ? "Envanterden çıkmış" : "Envanterde";
+                        string method = Convert.ToString(row["EdinmeSekli"]);
+                        string text = row["TapuBilgisi"] + " · " + status + " · Edinme şekli: " +
+                            (string.IsNullOrWhiteSpace(method) ? "Belirtilmemiş" : method);
+                        ExistingTargets.Items.Add(new ListItem(HttpUtility.HtmlEncode(text), Convert.ToString(row["Id"])));
+                    }
+            }
             if (Tevhit)
             {
                 bool active = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDE;
@@ -112,11 +147,6 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 if (mergeSources != null)
                     foreach (DataRow row in mergeSources.Rows)
                         extraSources.Items.Add(new ListItem(HttpUtility.HtmlEncode(Convert.ToString(row["TapuBilgisi"])), Convert.ToString(row["Id"])));
-                mode.Items.Add(new ListItem("Mevcut taşınmaza bağla", "mevcut"));
-                existing.Items.Add(new ListItem("Tevhit hedefini seçiniz", ""));
-                if (mergeTargets != null)
-                    foreach (DataRow row in mergeTargets.Rows)
-                        existing.Items.Add(new ListItem(Convert.ToString(row["TapuBilgisi"]), Convert.ToString(row["Id"])));
             }
             Visible = true;
         }
@@ -192,24 +222,33 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             countLabel.Text = "Oluşturulacak taşınmaz sayısı: " + ActiveRows.Controls.Count;
             add.Visible = EkHedefEklenebilir;
             remove.Visible = add.Visible && ActiveRows.Controls.Count > 1;
-            existing.Visible = mode.SelectedValue == "mevcut";
+            existingPanel.Visible = IncludeExistingTargets;
+            targetLabel.Text = CreatesTarget ? "Ayrıca bağlanacak mevcut hedefleri ara (isteğe bağlı)" : "Mevcut hedef taşınmazları ara";
             base.OnPreRender(e);
         }
+
+        private bool IncludeExistingTargets => mode.SelectedValue == "mevcut" ||
+            (AfterExit && EkHedefEklenebilir);
 
         public List<TasinmazHedefSecimi> Read(string reason)
         {
             var result = new List<TasinmazHedefSecimi>();
             if (!Visible || mode.SelectedValue == "") return result;
             if (reason != Sebep) throw new ValidationException("Çıkarma sebebi değişti. Hedefleri yeniden seçiniz.");
-            if (mode.SelectedValue == "mevcut")
+            if (IncludeExistingTargets)
             {
-                int id;
-                if (!Tevhit || !int.TryParse(existing.SelectedValue, out id) || id <= 0)
-                    throw new ValidationException("Mevcut tevhit hedefini seçiniz.");
-                if (extraSources.Items.FindByValue(existing.SelectedValue)?.Selected == true)
-                    throw new ValidationException("Bir kaynak taşınmaz kendi tevhit grubunun hedefi olamaz.");
-                result.Add(new TasinmazHedefSecimi { MevcutHedefId = id });
-                return result;
+                foreach (ListItem item in ExistingTargets.Items)
+                {
+                    if (!item.Selected) continue;
+                    if (extraSources.Items.FindByValue(item.Value)?.Selected == true)
+                        throw new ValidationException("Kaynak taşınmaz hedef olarak seçilemez.");
+                    result.Add(new TasinmazHedefSecimi { MevcutHedefId = int.Parse(item.Value) });
+                }
+                if (mode.SelectedValue == "mevcut")
+                {
+                    if (result.Count == 0) throw new ValidationException("En az bir mevcut hedef seçiniz.");
+                    return result;
+                }
             }
             foreach (HedefSatiri row in ActiveRows.Controls)
             {

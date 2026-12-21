@@ -23,6 +23,8 @@ namespace Model.TBYS
         public IReadOnlyList<EdinmeSecenegi> Secenekler { get; }
         public bool YalnizTekKopya => CikarmaSebebi == ENVANTERDEN_CIKARMA_INTIFA_HT;
         public bool HedefSecilebilir => YalnizTekKopya || Secenekler.Count > 0;
+        public bool TekHedef => YalnizTekKopya || CikarmaSebebi == ENVANTERDEN_CIKARMA_TEVHIT;
+        public bool HedefEklenebilir(int kayitliHedefSayisi) => HedefSecilebilir && (!TekHedef || kayitliHedefSayisi == 0);
         public static IReadOnlyList<string> EdinmeSekilleri { get; } = Array.AsReadOnly(new[]
         {
             EDINMESEKLI_BAGIS,

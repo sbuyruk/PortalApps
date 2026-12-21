@@ -265,6 +265,11 @@ namespace Model.Services.TBYS
             return repository.SelectMergeTargets(sourceId, GetMergeRegionId());
         }
 
+        public DataTable GetReplacementTargets(int sourceId, bool includeExited)
+        {
+            return repository.SelectReplacementTargets(sourceId, GetMergeRegionId(), includeExited);
+        }
+
         public DataTable GetMergeSources(int sourceId, int inventoryState)
         {
             return repository.SelectMergeSources(sourceId, inventoryState, GetMergeRegionId());
@@ -304,7 +309,14 @@ namespace Model.Services.TBYS
                 throw new InvalidOperationException("Bu taşınmaza daha önce başka bir hedef bağlanmış.");
             }
 
+            CheckReplacementCycle(sourceId, targetId, transaction);
             SaveReplacementLink(sourceId, targetId, 1, source.EnvanterdenCikmaSebebi, transaction);
+        }
+
+        private void CheckReplacementCycle(int sourceId, int targetId, SqlTransactionContext transaction)
+        {
+            if (repository.WouldCreateReplacementCycle(sourceId, targetId, transaction, context))
+                throw new ValidationException("#" + targetId + " numaralı taşınmazı bağlamak dönüşüm geçmişinde döngü oluşturur.");
         }
 
         private void SaveReplacementLink(int sourceId, int targetId, int order, string exitReason, SqlTransactionContext transaction)
@@ -324,6 +336,12 @@ namespace Model.Services.TBYS
 
         public void SaveInventoryExit(int sourceId, bool alreadyExited, string reason, DateTime date, decimal amount, string description,
             IReadOnlyList<TasinmazHedefSecimi> targets, IReadOnlyDictionary<int, decimal> extraSources)
+        {
+            SaveInventoryExit(sourceId, alreadyExited, reason, date, amount, description, targets, extraSources, 0);
+        }
+
+        public void SaveInventoryExit(int sourceId, bool alreadyExited, string reason, DateTime date, decimal amount, string description,
+            IReadOnlyList<TasinmazHedefSecimi> targets, IReadOnlyDictionary<int, decimal> extraSources, int expectedTargetCount)
         {
             var rule = TasinmazEdinmeKurali.Bul(reason);
             if (rule == null) throw new ValidationException("Geçerli bir çıkarma sebebi seçiniz.");
@@ -353,7 +371,7 @@ namespace Model.Services.TBYS
                     RecordAudit("UPDATE", id, item.Value, saved, transaction);
                     if (!alreadyExited) MarkDonationsOutOfInventory(id, transaction);
                 }
-                if (targets.Count > 0) SaveSelectedTargets(source, sources.Keys, rule, targets, regionId, transaction);
+                if (targets.Count > 0) SaveSelectedTargets(source, sources.Keys, rule, targets, regionId, alreadyExited, expectedTargetCount, transaction);
                 transaction.Complete();
             }
         }
@@ -402,6 +420,12 @@ namespace Model.Services.TBYS
         public void SetTargetsAfterExit(int sourceId, string expectedReason, IReadOnlyList<TasinmazHedefSecimi> targets,
             IReadOnlyCollection<int> additionalIds)
         {
+            SetTargetsAfterExit(sourceId, expectedReason, targets, additionalIds, 0);
+        }
+
+        public void SetTargetsAfterExit(int sourceId, string expectedReason, IReadOnlyList<TasinmazHedefSecimi> targets,
+            IReadOnlyCollection<int> additionalIds, int expectedTargetCount)
+        {
             if (targets.Count == 0) throw new ValidationException("En az bir hedef seçiniz.");
             int? regionId = additionalIds.Count > 0 || targets.Any(t => t.MevcutHedefId > 0) ? GetMergeRegionId() : null;
             using (var transaction = new SqlTransactionContext())
@@ -411,22 +435,33 @@ namespace Model.Services.TBYS
                 Tasinmaz source = Map(sources[sourceId]);
                 if (source.EnvanterdenCikmaSebebi != expectedReason)
                     throw new ValidationException("Taşınmazın çıkış bilgileri değişmiş. Kartı yeniden açınız.");
-                SaveSelectedTargets(source, sources.Keys, TasinmazEdinmeKurali.Bul(expectedReason), targets, regionId, transaction);
+                SaveSelectedTargets(source, sources.Keys, TasinmazEdinmeKurali.Bul(expectedReason), targets, regionId, true, expectedTargetCount, transaction);
                 transaction.Complete();
             }
         }
 
         private void SaveSelectedTargets(Tasinmaz source, ICollection<int> sourceIds, TasinmazEdinmeKurali rule,
-            IReadOnlyList<TasinmazHedefSecimi> targets, int? regionId, SqlTransactionContext transaction)
+            IReadOnlyList<TasinmazHedefSecimi> targets, int? regionId, bool alreadyExited, int expectedTargetCount, SqlTransactionContext transaction)
         {
-            if (repository.SelectReplacementLinks(source.Id, transaction, context) != null)
-                throw new ValidationException("Bu taşınmaza hedefler daha önce bağlanmış. Kartı yeniden açınız.");
+            var links = repository.SelectReplacementLinks(source.Id, transaction, context);
+            int savedCount = links?.Rows.Count ?? 0;
+            if (savedCount != expectedTargetCount || (!alreadyExited && savedCount > 0))
+                throw new ValidationException("Bağlı hedefler değişmiş. Kartı yeniden açınız.");
             if (rule == null || !rule.HedefSecilebilir)
                 throw new ValidationException("Bu çıkarma sebebi için hedef taşınmaz oluşturulamaz.");
-            if (rule.YalnizTekKopya && (targets.Count != 1 || !targets[0].KaynaktanKopyala || targets[0].MevcutHedefId != 0))
+            if (rule.TekHedef && (savedCount != 0 || targets.Count != 1))
+                throw new ValidationException("Bu çıkarma sebebi için yalnızca bir hedef bağlanabilir.");
+            if (rule.YalnizTekKopya && targets[0].MevcutHedefId == 0 && !targets[0].KaynaktanKopyala)
                 throw new ValidationException("İntifa Hakkı Terkini için kaynak taşınmazın yalnızca bir kopyası oluşturulabilir.");
             bool merge = rule.CikarmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
-            if (merge && targets.Count != 1) throw new ValidationException("Tevhit için tek bir hedef seçiniz.");
+            var linkedIds = new HashSet<int>();
+            int order = 0;
+            if (links != null)
+                foreach (DataRow link in links.Rows)
+                {
+                    linkedIds.Add((int)link["HedefTasinmazId"]);
+                    order = Math.Max(order, (int)link["HedefSiraNo"]);
+                }
 
             for (int i = 0; i < targets.Count; i++)
             {
@@ -434,9 +469,11 @@ namespace Model.Services.TBYS
                 int id = selection.MevcutHedefId;
                 if (id != 0)
                 {
-                    if (sourceIds.Contains(id)) throw new ValidationException("Bir kaynak taşınmaz kendi tevhit grubunun hedefi olamaz.");
-                    if (!merge || !repository.IsActiveMergeTarget(source.Id, id, regionId, transaction, context))
-                        throw new ValidationException("Mevcut hedef olarak erişebildiğiniz aktif bir tevhit hedefi seçiniz.");
+                    if (sourceIds.Contains(id)) throw new ValidationException("Kaynak taşınmaz hedef olarak seçilemez.");
+                    if (!linkedIds.Add(id)) throw new ValidationException("#" + id + " numaralı hedef zaten bağlı veya birden fazla seçilmiş.");
+                    if ((!alreadyExited && !merge) || !repository.IsEligibleReplacementTarget(source.Id, id, regionId, alreadyExited, transaction, context))
+                        throw new ValidationException("Seçilen hedef bu işlem için uygun değil. Hedef listesini yenileyiniz.");
+                    foreach (int sourceId in sourceIds) CheckReplacementCycle(sourceId, id, transaction);
                 }
                 else
                 {
@@ -485,7 +522,7 @@ namespace Model.Services.TBYS
                     id = Save(target, transaction);
                 }
                 foreach (int sourceId in sourceIds)
-                    SaveReplacementLink(sourceId, id, i + 1, rule.CikarmaSebebi, transaction);
+                    SaveReplacementLink(sourceId, id, order + i + 1, rule.CikarmaSebebi, transaction);
             }
         }
 
