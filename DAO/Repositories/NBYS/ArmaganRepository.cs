@@ -1,4 +1,5 @@
 using Utility.Logging;
+using Utility.ProjeGlobal;
 using DAO.Ortak;
 using System;
 using System.Data;
@@ -187,6 +188,14 @@ namespace DAO.Repositories.NBYS
             string durum, DateTime baslangic, DateTime bitis, int? armaganTanimId,
             int? bolgeId, int? ilId, SqlTransactionContext transaction)
         {
+            return SelectByDurumTarih(durum, baslangic, bitis, armaganTanimId, bolgeId, ilId, transaction, false);
+        }
+
+        public DataTable SelectByDurumTarih(
+            string durum, DateTime baslangic, DateTime bitis, int? armaganTanimId,
+            int? bolgeId, int? ilId, SqlTransactionContext transaction, bool forPrinting)
+        {
+            bool checkSecondYear = forPrinting && armaganTanimId == ProjeConstants.ARMAGAN_DUZENLIBAGISCIBELGESIID;
             string durumKosulu = durum == null ? string.Empty : " AND A.Durum=@Durum";
             string tanimKosulu = armaganTanimId.HasValue ? " AND A.ArmaganTanimId=@ArmaganTanimId" : string.Empty;
             string bolgeKosulu = bolgeId.HasValue
@@ -211,8 +220,11 @@ namespace DAO.Repositories.NBYS
                 LEFT JOIN ArmaganTanim_Table D ON D.Id=A.ArmaganTanimId
                 LEFT JOIN Il_Table E ON E.Id=B.Ili
                 LEFT JOIN Ilce_Table F ON F.Id=B.Ilcesi AND F.IlId=E.Id
+                " + (checkSecondYear ? NbysSecondYearCertificateSql.GiftApply(transaction != null) : "") + @"
                 WHERE A.Tarih BETWEEN @Baslangic AND @Bitis" + durumKosulu + tanimKosulu + bolgeKosulu + ilKosulu +
+                (checkSecondYear ? NbysSecondYearCertificateSql.PrintFilter : "") +
                 " ORDER BY A.Id");
+            if (checkSecondYear) NbysSecondYearCertificateSql.AddParameters(query);
             query.AddParameter("@Baslangic", baslangic);
             query.AddParameter("@Bitis", bitis);
             if (durum != null) query.AddParameter("@Durum", durum);

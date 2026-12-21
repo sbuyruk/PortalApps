@@ -61,6 +61,7 @@
     <Compile Include="Repositories\NBYS\NbysAuditPolicy.cs" />
     <Compile Include="Repositories\NBYS\NbysFtkWriteRepository.cs" />
     <Compile Include="Repositories\NBYS\NbysRegularWriteRepository.cs" />
+    <Compile Include="Repositories\NBYS\NbysSecondYearCertificateSql.cs" />
     <Compile Include="Repositories\NBYS\NbysGiftWriteRepository.cs" />
     <Compile Include="Repositories\NBYS\NbysDocumentWriteRepository.cs" />
     <Compile Include="Repositories\Portal\ToplantiRepository.cs" />

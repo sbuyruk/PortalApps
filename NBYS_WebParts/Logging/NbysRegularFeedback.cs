@@ -8,6 +8,9 @@ namespace NBYS_WebParts.Logging
 {
     internal static class NbysRegularFeedback
     {
+        internal const string SecondYearThanksSent = "İkinci yılda 10.000 TL veya üzeri Teşekkür Belgesi gönderildiği için 2. yıl belgesi verilmeyecek.";
+        internal const string MissingMonthlyDonations = "2. yıl belgesi için ilk 24 ayın her birinde bir düzenli bağış olmalıdır. Bağış hareketlerini kontrol edin.";
+
         internal static void Show(PortalLogContext context, NbysRegularWriteResult result, string success, Action refresh)
         {
             if (result == NbysRegularWriteResult.Completed || result == NbysRegularWriteResult.ExistingCertificate || result == NbysRegularWriteResult.AlreadyMatched)
@@ -34,6 +37,8 @@ namespace NBYS_WebParts.Logging
                 case NbysRegularWriteResult.InvalidSelection: warning = "Geçerli bir düzenli bağışçı ve bağışçı seçin."; break;
                 case NbysRegularWriteResult.Inactive: warning = "Düzenli bağışçı kaydı aktif değil. İşlem yapılmadı."; break;
                 case NbysRegularWriteResult.NoCertificateWanted: warning = "Bağışçı belge istemiyor. Belge oluşturulmadı."; break;
+                case NbysRegularWriteResult.SecondYearThanksSent: warning = SecondYearThanksSent; break;
+                case NbysRegularWriteResult.MissingMonthlyDonations: warning = MissingMonthlyDonations; break;
                 case NbysRegularWriteResult.NotEligible: warning = "Belge yalnızca geçerli bir başlangıç tarihiyle 12 bağış ve katlarında oluşturulabilir."; break;
                 case NbysRegularWriteResult.NoDonation: warning = "İlgili bağış yılında nakit bağış hareketi bulunamadı. Bağış kayıtlarını kontrol edin."; break;
                 case NbysRegularWriteResult.MissingPeriodDonation: warning = "Yeni dönemde belge için yeterli sayıda düzenli bağış hareketi bulunamadı. Dönem başlangıcını ve hareketlerin bağış tipini kontrol edin."; break;

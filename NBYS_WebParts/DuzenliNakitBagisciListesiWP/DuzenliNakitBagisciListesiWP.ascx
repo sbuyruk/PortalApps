@@ -97,6 +97,7 @@
                             <th>Adı Soyadı</th>
                             <th>TCKN</th>
                             <th>Tutar</th>
+                            <th>Toplam Bağış</th>
                             <th>Bağış Adedi</th>
                             <th>Başlama Tarihi</th>
                             <th>Telefon</th>

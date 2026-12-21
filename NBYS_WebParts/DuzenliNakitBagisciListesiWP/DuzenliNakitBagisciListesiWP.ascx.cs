@@ -360,6 +360,8 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP
                         bool bBelgeIstemiyor = row["bBelgeIstemiyor"].ReturnFalseIfNull().ConvertToBool();
                         string bDurum = row["bDurum"].ReturnEmptyIfNull().ToString();
                         int eKacinciBelge = row["KacinciBelge"].ReturnZeroIfNull().ConvertToInt();
+                        var ikinciYilKontrolu = aBagisAdedi == 24 || eKacinciBelge == 2
+                            ? NbysRegularWriteService.CheckSecondYear(row) : NbysRegularWriteResult.Completed;
 
                         BagisciListItem listItem = new BagisciListItem();
                         listItem.aBagisciId = aBagisciId;
@@ -390,7 +392,8 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP
                         listItem.bBelgeIstemiyor = bBelgeIstemiyor;
                         listItem.bDurum = bDurum;
                         listItem.BagisciEslestir = BagisciEslestirLinkGetir(aBagisciId,aArmaganId,aBagisciAdi,bAdi,bDurum,aDuzenliBagisciId,aEslesmeBilgisi);
-                        listItem.DuzenliBagisciBelgesi = DuzenliBagisciBelgesiLinkiGetir(aBagisciId, aArmaganId, aBaslamaTarihi, bBelgeIstemiyor, bDurum, aDuzenliBagisciId,aBagisAdedi,eKacinciBelge); //property içindeki logic çalıştırılıyor
+                        listItem.DuzenliBagisciBelgesi = DuzenliBagisciBelgesiLinkiGetir(aBagisciId, aArmaganId, aBaslamaTarihi,
+                            bBelgeIstemiyor, bDurum, aDuzenliBagisciId, aBagisAdedi, eKacinciBelge, ikinciYilKontrolu);
                         listItem.Adi = AdiLinkGetir(aBagisciId,aBagisciAdi,bAdi,aEslesmeBilgisi);
                         list.Add(listItem);
                     }
@@ -447,12 +450,19 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP
             return link;
         }
 
-        private string DuzenliBagisciBelgesiLinkiGetir(int aBagisciId, int aArmaganId, DateTime aBaslamaTarihi, bool bBelgeIstemiyor, string bDurum, int aDuzenliBagisciId, int aBagisAdedi, int kacinciBelge)
+        private string DuzenliBagisciBelgesiLinkiGetir(int aBagisciId, int aArmaganId, DateTime aBaslamaTarihi,
+            bool bBelgeIstemiyor, string bDurum, int aDuzenliBagisciId, int aBagisAdedi, int kacinciBelge,
+            NbysRegularWriteResult ikinciYilKontrolu)
         {
             if (aBagisciId < 1)
-            return "Bağışçı bulunamadı";
+                return "Bağışçı bulunamadı";
             if (bBelgeIstemiyor)
-            return "Belge İstemiyor";
+                return "Belge İstemiyor";
+            if (!Armagan.IsSentStatus(bDurum))
+            {
+                if (ikinciYilKontrolu == NbysRegularWriteResult.SecondYearThanksSent) return NbysRegularFeedback.SecondYearThanksSent;
+                if (ikinciYilKontrolu == NbysRegularWriteResult.MissingMonthlyDonations) return NbysRegularFeedback.MissingMonthlyDonations;
+            }
 
             int belgeSirasi = DuzenliNakitBagisci.GetHakedilenBelgeSirasi(aBagisAdedi);
             int mevcutBelgeSirasi = kacinciBelge > 0 ? kacinciBelge : 1;
@@ -498,7 +508,8 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP
                 columns: [
                     { data: 'Adi',width: '15%'},
                     { data: 'bTCKimlikNo' },
-                    { data: 'Tutar', width: '10%', className: 'text-end' },
+                    { data: 'Tutar', className: 'text-end bagis-tutari' },
+                    { data: 'aBagisToplami', className: 'text-end bagis-tutari', render: jQuery.fn.dataTable.render.number('.', ',', 2) },
                     { data: 'aBagisAdedi', width: '5%', className: 'text-end' },
                     { data: 'BaslamaTarihi', width: '10%'},
                     { data: 'Telefon' },
@@ -510,7 +521,7 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP
                     { data: 'DuzenliBagisciBelgesi', className: 'text-center' },
                     { data: 'BagisciEslestir', width: '12%', className: 'text-center' },
                 ],
-                'order': [[4, 'desc']],
+                'order': [[5, 'desc']],
 
                 'language': {
                     'url': '" + UtilityHelper.TurkishTxtURLGetir() + @"',
@@ -537,6 +548,7 @@ namespace NBYS_WebParts.DuzenliNakitBagisciListesiWP
                           format: {
                               body: function(data, row, column, node) {
                                   data = $('<p>' + data + '</p>').text();
+                                  if ($(node).hasClass('bagis-tutari')) return data.replace(/\./g, '').replace(',', '.');
                                   return $.isNumeric(data.replace(',', '.')) ? data.replace(',', '.') : data;
                               }
                           }

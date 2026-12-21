@@ -143,6 +143,7 @@ namespace DAO.Repositories.NBYS
                     ,Ulasilamiyor bUlasilamiyor
                     ,BelgeIstemiyor bBelgeIstemiyor
                     ,E.Durum bDurum,E.KacinciBelge
+                    ,Y.ThanksSent, Y.DonationId
                     ,F.KisaAdi bBolgeKisaAdi
                 FROM DuzenliNakitBagisci_Table A
                     LEFT JOIN NakitBagisci_Table B ON A.BagisciId = B.Id
@@ -158,12 +159,14 @@ namespace DAO.Repositories.NBYS
                             AND ISNULL(NULLIF(G.KacinciBelge, 0), 1) = A.BagisAdedi / 12
                         ORDER BY G.Id DESC
                     ) E
+                    " + NbysSecondYearCertificateSql.ListApply + @"
                     LEFT JOIN Bolge_Table F ON F.Id = C.BolgeId
                 WHERE A.Aktif = 1
                     AND BaslamaTarihi >= @BaslangicTarihi
                     AND BaslamaTarihi < @BitisTarihi
                     AND (@SadeceBelgeOlusturulmadi = 0 OR E.Id IS NULL)
                     AND (@DurumFiltrele = 0 OR E.Durum = @Durum)");
+            NbysSecondYearCertificateSql.AddParameters(query);
             query.AddParameter("@DuzenliBagisciBelgesiId", duzenliBagisciBelgesiId);
             query.AddParameter("@BaslangicTarihi", baslangicTarihi);
             query.AddParameter("@BitisTarihi", bitisTarihi);

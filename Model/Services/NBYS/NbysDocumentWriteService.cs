@@ -74,7 +74,7 @@ namespace Model.Services.NBYS
         {
             int? region = IsCentral(batch.RegionId) ? (int?)null : batch.RegionId;
             return gifts.SelectByDurumTarih(ProjeConstants.DURUM_KONTROLEDILDI, batch.Start, batch.End,
-                batch.DefinitionId, region, null, transaction);
+                batch.DefinitionId, region, null, transaction, forPrinting: true);
         }
 
         private static DataTable ValidRows(DataTable source)
