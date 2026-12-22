@@ -657,6 +657,8 @@ namespace Model.Services.TBYS
                     throw new InvalidOperationException("Bu taşınmazın hedef kayıtları daha önce oluşturulmuş.");
                 }
                 string exitReason = target.EnvanterdenCikmaSebebi;
+                if (exitReason == ProjeConstants.ENVANTERDEN_CIKARMA_KAMU)
+                    throw new ValidationException("Kamulaştırma nedeniyle çıkarılan taşınmazdan yeni bir hedef oluşturulamaz.");
 
                 // Read and lock the entire transfer set before creating the new property.
                 DataTable sourceSections = sectionRepository.SelectAllByTasinmazId(sourceId, transaction, context);
