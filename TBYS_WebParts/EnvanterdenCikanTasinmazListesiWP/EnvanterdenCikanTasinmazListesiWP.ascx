@@ -32,12 +32,16 @@
                     <thead>
                         <tr>
                             <th>T.No</th>
+                            <th>Bölge</th>
                             <th>Bağışçı</th>
                             <th>Kullanım Şekli</th>
                             <th>Çıkarma Sebebi</th>
                             <th>Çıkarma Yılı</th>
                             <th>Bağış Yılı</th>
+                            <th>Bağış Tarihi</th>
                             <th>Adres</th>
+                            <th>İl</th>
+                            <th>İlçe</th>
                             <th>Açıklama</th>
                             <th>Taşınmaz</th>
                             <th>Hedef taşınmazlar</th>

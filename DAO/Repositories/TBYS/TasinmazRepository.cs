@@ -425,7 +425,7 @@ namespace DAO.Repositories.TBYS
         public DataTable SelectAllOutOfInventoryReport()
         {
             return db.SelectFromDb(new SqlQuery(@"
-                SELECT ROW_NUMBER() OVER(ORDER BY T.Id) AS Sirano,T.Id,T.Id TasinmazId,B.Adi+' '+B.Soyadi Bagisci,B.Id BagisciId,T.BagisYili,
+                SELECT ROW_NUMBER() OVER(ORDER BY T.Id) AS Sirano,T.Id,T.Id TasinmazId,B.Adi+' '+B.Soyadi Bagisci,B.Id BagisciId,T.BagisYili,A.BagisTarihi,
                     T.Cinsi,T.Ili,T.Ilcesi,T.Ili+'/'+T.Ilcesi IliIlcesi,T.SigortaDurumu,T.Adres,T.Adres+' '+T.Ili+'/'+T.Ilcesi AdresIlIlce,
                     T.MulkiyetSekli,T.KiraDurumu,IIF(T.KatMulkiyeti=1,'Kat Mülkiyeti Var','Kat Mülkiyeti Yok') KatMulkiyeti,
                     T.SorumluBolge,T.EdinmeSekli,T.BagisYili,T.EmlakSicilNo,T.EmlakBeyanDegeri,T.TahminiRayicDegeri,T.TapuTarihi,
