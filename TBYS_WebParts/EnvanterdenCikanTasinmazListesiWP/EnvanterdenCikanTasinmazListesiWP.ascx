@@ -15,7 +15,7 @@
     }
 
 </script>
-<div class="container ">
+<div class="container-fluid px-0">
     <div class="card shadow">
         <div class="card-header">
             <asp:LinkButton ID="CloseBtn" class="close" runat="server" OnClick="CloseBtn_Click">&times;</asp:LinkButton>

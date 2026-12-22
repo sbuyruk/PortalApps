@@ -62,30 +62,6 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
             InitializeControl();
             this.ChromeType = PartChromeType.None;
         }
-        private string SecilenIdQS
-        {
-            get
-            {
-
-                if (ViewState["SecilenId"] == null)
-                {
-                    if (Page.Request.QueryString["SecilenId"] != null)
-                    {
-                        ViewState["SecilenId"] = Page.Request.QueryString["SecilenId"];
-                    }
-                    else
-                    {
-                        ViewState["SecilenId"] = "0";
-                    }
-                }
-                return ViewState["SecilenId"].ToString();
-            }
-
-            set
-            {
-                ViewState["SecilenId"] = value;
-            }
-        }
         protected void Page_Load(object sender, EventArgs e)
         {
             try
@@ -190,21 +166,28 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
         }
         private string CreateDataTable(string jsonData)
         {
-           
+            var query = Page.Request.QueryString;
+            int selectedId;
+            if (!int.TryParse(query["TasinmazId"] ?? query["SecilenId"], out selectedId) || selectedId <= 0)
+                selectedId = 0;
+
             string tableString = @"
             jQuery(document).ready(function () {
 
                     jQuery('#CustomDataTable').DataTable({
-            'initComplete': function (settings, json) {//tablo yüklendiginde
+            initComplete: function () {
+                var selectedId = " + selectedId + @";
+                if (!selectedId) return;
                 var api = this.api();
-                var row = api.row(function (idx, data, node) { //secilen satira gider
-                    return data['TasinmazId'] == " + SecilenIdQS + @";
-                });
-                if (row.length > 0) {
-                    row.select()
-                        .show()
-                        .draw(false);
-                }
+                var row = api.row(function (idx, data) { return Number(data.TasinmazId) === selectedId; });
+                if (!row.any()) return;
+
+                var position = api.rows({ order: 'applied', search: 'applied' }).indexes().toArray().indexOf(row.index());
+                if (position < 0) return;
+                var pageLength = api.page.len();
+                if (pageLength > 0) api.page(Math.floor(position / pageLength)).draw('page');
+                if (typeof row.select === 'function') row.select();
+                else jQuery(row.node()).addClass('selected table-active');
             },
 
              data: " + jsonData + @",
