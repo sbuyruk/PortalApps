@@ -475,7 +475,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
             @__parser.AddParsedSubObject(@__ctrl6);
             @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"</dd></div>
                         </dl>
-                        <p class=""mt-3 mb-0""><a href=""/_layouts/15/TBYS_WebParts/Kilavuzlar/EnvanterdenCikarmaKilavuzu.pdf"" target=""_blank"" rel=""noopener noreferrer"" title=""Kılavuzu yeni sekmede aç"">Envanterden çıkarma kılavuzu (PDF) </a></p>
+                        <p class=""mt-3 mb-0""><a href=""/_layouts/15/TBYS_WebParts/Kilavuzlar/EnvanterdenCikarmaKilavuzu.pdf"" target=""_blank"" rel=""noopener noreferrer"" title=""Kılavuzu yeni sekmede aç"">Envanterden çıkarma kılavuzu (PDF)</a></p>
                     </aside>
                     <div class=""exit-work"">
                         <section class=""exit-section"">
@@ -715,34 +715,35 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP {
                         "ction () {\r\n        function searchText(text) {\r\n            return text.toLocal" +
                         "eLowerCase(\'tr-TR\').replace(/ı/g, \'i\')\r\n                .normalize(\'NFD\').replac" +
                         "e(/[\\u0300-\\u036f]/g, \'\');\r\n        }\r\n        function bindSourceSearch() {\r\n  " +
-                        "          document.querySelectorAll(\'.tbys-exit .exit-merge-sources\').forEach(fu" +
-                        "nction (panel) {\r\n                var input = panel.querySelector(\'.exit-search\'" +
-                        ");\r\n                if (!input || input.dataset.bound) return;\r\n                " +
-                        "input.dataset.bound = \'1\';\r\n                var status = panel.querySelector(\'.e" +
-                        "xit-search-status\');\r\n                var entries = Array.from(panel.querySelect" +
-                        "orAll(\'.exit-source-list li\'), function (li) {\r\n                    return { row" +
-                        ": li, text: searchText(li.textContent), box: li.querySelector(\'input[type=checkb" +
-                        "ox]\') };\r\n                });\r\n                function filter() {\r\n            " +
-                        "        var words = searchText(input.value.trim()).split(/\\s+/);\r\n              " +
-                        "      var visible = 0, selected = 0;\r\n                    entries.forEach(functi" +
-                        "on (entry) {\r\n                        var matches = words.every(function (word) " +
-                        "{ return entry.text.indexOf(word) >= 0; });\r\n                        entry.row.h" +
-                        "idden = !matches;\r\n                        if (matches) visible++;\r\n            " +
-                        "            if (entry.box.checked) selected++;\r\n                    });\r\n       " +
-                        "             status.textContent = (visible ? visible + \' kaynak gösteriliyor\' : " +
-                        "\'Eşleşen kaynak bulunamadı\') +\r\n                        \' · \' + selected + \' seç" +
-                        "ili\';\r\n                }\r\n                input.addEventListener(\'input\', filter" +
-                        ");\r\n                input.addEventListener(\'keydown\', function (event) {\r\n      " +
-                        "              if (event.key === \'Enter\') event.preventDefault();\r\n              " +
-                        "  });\r\n                panel.addEventListener(\'change\', filter);\r\n              " +
-                        "  filter();\r\n            });\r\n        }\r\n        if (window.Sys && Sys.Applicati" +
-                        "on) Sys.Application.add_load(bindSourceSearch);\r\n        else document.addEventL" +
-                        "istener(\'DOMContentLoaded\', bindSourceSearch);\r\n    })();\r\n    function OpenModa" +
-                        "l() {\r\n        var myModalInstance = bootstrap.Modal.getOrCreateInstance(documen" +
-                        "t.getElementById(\'ModalOnayDiv\'));\r\n        myModalInstance.show();\r\n    }\r\n    " +
-                        "function CloseModal() {\r\n        var myModalInstance = bootstrap.Modal.getOrCrea" +
-                        "teInstance(document.getElementById(\'ModalOnayDiv\'));\r\n        myModalInstance.hi" +
-                        "de();\r\n    }\r\n</script>\r\n"));
+                        "          document.querySelectorAll(\'.tbys-exit .exit-merge-sources, .tbys-exit " +
+                        ".exit-target-search\').forEach(function (panel) {\r\n                var input = pa" +
+                        "nel.querySelector(\'.exit-search\');\r\n                if (!input || input.dataset." +
+                        "bound) return;\r\n                input.dataset.bound = \'1\';\r\n                var " +
+                        "status = panel.querySelector(\'.exit-search-status\');\r\n                var entrie" +
+                        "s = Array.from(panel.querySelectorAll(\'.exit-source-list li\'), function (li) {\r\n" +
+                        "                    return { row: li, text: searchText(li.textContent), box: li." +
+                        "querySelector(\'input\') };\r\n                });\r\n                function filter(" +
+                        ") {\r\n                    var words = searchText(input.value.trim()).split(/\\s+/)" +
+                        ";\r\n                    var visible = 0, selected = 0;\r\n                    entri" +
+                        "es.forEach(function (entry) {\r\n                        var matches = words.every" +
+                        "(function (word) { return entry.text.indexOf(word) >= 0; });\r\n                  " +
+                        "      entry.row.hidden = !matches;\r\n                        if (matches) visible" +
+                        "++;\r\n                        if (entry.box.checked) selected++;\r\n               " +
+                        "     });\r\n                    var kind = panel.classList.contains(\'exit-target-s" +
+                        "earch\') ? \'hedef\' : \'kaynak\';\r\n                    status.textContent = (visible" +
+                        " ? visible + \' \' + kind + \' gösteriliyor\' : \'Eşleşen \' + kind + \' bulunamadı\') +" +
+                        "\r\n                        \' · \' + selected + \' seçili\';\r\n                }\r\n    " +
+                        "            input.addEventListener(\'input\', filter);\r\n                input.addE" +
+                        "ventListener(\'keydown\', function (event) {\r\n                    if (event.key ==" +
+                        "= \'Enter\') event.preventDefault();\r\n                });\r\n                panel.a" +
+                        "ddEventListener(\'change\', filter);\r\n                filter();\r\n            });\r\n" +
+                        "        }\r\n        if (window.Sys && Sys.Application) Sys.Application.add_load(b" +
+                        "indSourceSearch);\r\n        else document.addEventListener(\'DOMContentLoaded\', bi" +
+                        "ndSourceSearch);\r\n    })();\r\n    function OpenModal() {\r\n        var myModalInst" +
+                        "ance = bootstrap.Modal.getOrCreateInstance(document.getElementById(\'ModalOnayDiv" +
+                        "\'));\r\n        myModalInstance.show();\r\n    }\r\n    function CloseModal() {\r\n     " +
+                        "   var myModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElement" +
+                        "ById(\'ModalOnayDiv\'));\r\n        myModalInstance.hide();\r\n    }\r\n</script>\r\n"));
             global::System.Web.UI.HtmlControls.HtmlGenericControl @__ctrl1;
             @__ctrl1 = this.@__BuildControlMainPanel();
             @__parser.AddParsedSubObject(@__ctrl1);
