@@ -515,6 +515,7 @@ namespace Utility.ProjeGlobal
         public const string ENVANTERDEN_CIKARMA_KAT_KI = "Kat Karşılığı İnşaat";
         //13
         public const string ENVANTERDEN_CIKARMA_KAMU = "Kamulaştırma";
+        public const string ENVANTERDEN_CIKARMA_KISMI_KAMULASTIRMA = "Kısmi Kamulaştırma";
         //14
         public const string ENVANTERDEN_CIKARMA_IMARUYGULAMASI= "İmar Uygulaması";
         //15
@@ -531,6 +532,7 @@ namespace Utility.ProjeGlobal
         public const string ENVANTERDEN_TAPUSUOLMAYANTASINMAZ = "Tapusu Olmayan Taşınmaz";
         //21
         public const string ENVANTERDEN_KADASTROUYGULAMASI= "Kadastro Uygulaması";
+        public const string ENVANTERDEN_YENILEMENIN_TESCILI_22A = "3402 S.Y.nın 22/A Md.Gereğince Yenilemenin Tescili";
         //22
         public const string ENVANTERDEN_CIKARMA_INTIFA_HT = "İntifa Hakkı Terkini";
         //23
