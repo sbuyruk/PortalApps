@@ -147,18 +147,21 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
                 string kullanimSekli = row["KullanimSekli"].ToString();
                 string envanterdenCikmaSebebi = row["EnvanterdenCikmaSebebi"].ToString();
                 string envanterdenCikmaYili = row["EnvanterdenCikmaYili"].ToString();
-                string adresIlIlce = row["AdresIlIlce"].ToString();
                 string aciklama = row["Aciklama"].ToString();
 
 
                 EnvanterdenCikanListesiListItem envanterdenCikanListesiListItem = new EnvanterdenCikanListesiListItem();
                 envanterdenCikanListesiListItem.TasinmazId = tasinmazId;
+                envanterdenCikanListesiListItem.Bolge = row["SorumluBolge"].ToString();
                 envanterdenCikanListesiListItem.Bagisci = row["Bagisci"].ToString();
                 envanterdenCikanListesiListItem.KullanimSekli = kullanimSekli;
                 envanterdenCikanListesiListItem.EnvanterdenCikmaSebebi = envanterdenCikmaSebebi;
                 envanterdenCikanListesiListItem.EnvanterdenCikmaYili = envanterdenCikmaYili;
                 envanterdenCikanListesiListItem.BagisYili = row["BagisYili"].ToString();
-                envanterdenCikanListesiListItem.AdresIlIlce = adresIlIlce;
+                envanterdenCikanListesiListItem.BagisTarihi = row["BagisTarihi"].ConvertToDatetimeEmptyIfNull();
+                envanterdenCikanListesiListItem.Adres = row["Adres"].ToString();
+                envanterdenCikanListesiListItem.Il = row["Ili"].ToString();
+                envanterdenCikanListesiListItem.Ilce = row["Ilcesi"].ToString();
                 envanterdenCikanListesiListItem.Aciklama = aciklama;
 
 
@@ -207,18 +210,24 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
              data: " + jsonData + @",
             columns: [
                 { data: 'TasinmazId' },
+                { data: 'Bolge', render: jQuery.fn.dataTable.render.text() },
                 { data: 'Bagisci' },
                 { data: 'KullanimSekli' },
                 { data: 'EnvanterdenCikmaSebebi' },
                 { data: 'EnvanterdenCikmaYili' },
                 { data: 'BagisYili' },
-                { data: 'AdresIlIlce' , 'width':'20%'},
+                { data: 'BagisTarihi', type: 'string', render: function (data, type) {
+                    return type === 'sort' ? data.split('.').reverse().join('') : data;
+                } },
+                { data: 'Adres', width: '20%', render: jQuery.fn.dataTable.render.text() },
+                { data: 'Il', render: jQuery.fn.dataTable.render.text() },
+                { data: 'Ilce', render: jQuery.fn.dataTable.render.text() },
                 { data: 'Aciklama' , 'width':'20%'},
                 { data: 'Tasinmaz' },
                 { data: 'HedefTasinmazlar' },
                 { data: 'Duzenle' },
             ],
-            'order': [[2, 'desc']],//AdiSoyadi Sirali
+            'order': [[3, 'desc']], // Kullanım şekli
             'language': {
                 'url': '" + UtilityHelper.TurkishTxtURLGetir() + @"',
                 'decimal': ',',
@@ -329,12 +338,16 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
         private class EnvanterdenCikanListesiListItem
         {
             public string TasinmazId { get; set; }
+            public string Bolge { get; set; }
             public string Bagisci { get; set; }
             public string KullanimSekli { get; set; }
             public string EnvanterdenCikmaSebebi { get; set; }
             public string BagisYili { get; set; }
             public string EnvanterdenCikmaYili { get; set; }
-            public string AdresIlIlce { get; set; }
+            public string BagisTarihi { get; set; }
+            public string Adres { get; set; }
+            public string Il { get; set; }
+            public string Ilce { get; set; }
             public string Aciklama { get; set; }
             public string Tasinmaz { get; set; }
             public string HedefTasinmazlar { get; set; }
