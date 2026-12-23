@@ -238,7 +238,7 @@ namespace TBYS_WebParts.SigortaEkleSilWP
                 if (queryIndex > 0)
                     newUrl = newUrl.Substring(0, queryIndex);
 
-                Page.Response.Redirect(newUrl + "?TasinmazId=" + sigorta.TasinmazId + "&SenderApp=" + SenderAppQS, true);
+                Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl + "?TasinmazId=" + sigorta.TasinmazId + "&SenderApp=" + SenderAppQS), true);
             }
             catch (System.Threading.ThreadAbortException) { throw; }
             catch (Exception error)
@@ -256,7 +256,7 @@ namespace TBYS_WebParts.SigortaEkleSilWP
             else if (SenderAppQS.Equals("TD"))
             {
                 //Page.Response.Redirect("/pages/TasinmazGirisi.aspx?visible=TD&tId=" + tasinmazId);
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + TasinmazIdQS);
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + TasinmazIdQS));
             }
 
             else if (SenderAppQS.Equals("SigortaL"))
@@ -337,7 +337,7 @@ namespace TBYS_WebParts.SigortaEkleSilWP
                 DuzenleBtn.CssClass = "btn btn-outline-primary";
                 DuzenleBtn.Click += delegate
                 {
-                    RedirectToPage(ProjeConstants.PAGE_TASINMAZSIGORTA_GIRIS + "?SenderApp=SigortaES&DestinationApp=SigortaD&TasinmazId=" + tasinmaz.Id + "&SigortaId=" + sigorta.Id + "&EnvanterdeMi=" + EnvanterdeMiQS);
+                    RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZSIGORTA_GIRIS + "?SenderApp=SigortaES&DestinationApp=SigortaD&TasinmazId=" + tasinmaz.Id + "&SigortaId=" + sigorta.Id + "&EnvanterdeMi=" + EnvanterdeMiQS));
                 };
                 DuzenleCell.Controls.Add(DuzenleBtn);
                 row.Controls.Add(DuzenleCell);
@@ -361,7 +361,7 @@ namespace TBYS_WebParts.SigortaEkleSilWP
                         int queryIndex = newUrl.IndexOf("?");
                         if (queryIndex > 0)
                             newUrl = newUrl.Substring(0, queryIndex);
-                        Page.Response.Redirect(newUrl + "?TasinmazId=" + tasinmazId + "&SenderApp=" + SenderAppQS, true);
+                        Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl + "?TasinmazId=" + tasinmazId + "&SenderApp=" + SenderAppQS), true);
                     }
                     catch (System.Threading.ThreadAbortException) { throw; }
                     catch (Exception error)
@@ -412,7 +412,7 @@ namespace TBYS_WebParts.SigortaEkleSilWP
 
             if (EnvanterdeMiQS.Equals("2"))
                 RedirectToPage(ProjeConstants.PAGE_MULKIYETIOLMAYANTASINMAZ_GIRIS + "?TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD");
-            else RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&SenderApp=TD&TasinmazId=" + TasinmazIdQS);
+            else RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&SenderApp=TD&TasinmazId=" + TasinmazIdQS));
 
         }
 
@@ -420,7 +420,7 @@ namespace TBYS_WebParts.SigortaEkleSilWP
         {
             if (EnvanterdeMiQS.Equals("2"))
                 RedirectToPage(ProjeConstants.PAGE_PAGE_MULKIYETIOLMAYANTASINMAZ_LIST);
-            else RedirectToPage(ProjeConstants.PAGE_TASINMAZ_LIST);
+            else RedirectToPage(TasinmazListeGezintisi.Listeye(ProjeConstants.PAGE_TASINMAZ_LIST));
         }
 
         protected void SigortaListesiBtn_Click(object sender, EventArgs e)
