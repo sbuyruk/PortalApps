@@ -338,8 +338,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         protected void BackBtn_Click(object sender, EventArgs e)
         {
             if (SenderAppQS.Equals("TD"))
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?EnvanterdeMi=" + (DestinationAppQS == "ECD" ? "0" : "1")
-                    + "&TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD");
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?EnvanterdeMi=" + (DestinationAppQS == "ECD" ? "0" : "1")
+                    + "&TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD"));
             else if (SenderAppQS.Equals("STL"))
                 RedirectToPage(ProjeConstants.PAGE_ENVANTERDENCIKANTASINMAZ_LIST + "?TasinmazId=" + TasinmazIdQS);
 
@@ -396,7 +396,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 if (SadeceHedefSecimi)
                 {
                     service.SetTargetsAfterExit(TasinmazIdQS.ConvertToInt(), reason, targets, extraSources.Keys, BagliHedefSayisi);
-                    RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&EnvanterdeMi=0&TasinmazId=" + TasinmazIdQS.ConvertToInt());
+                    RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&EnvanterdeMi=0&TasinmazId=" + TasinmazIdQS.ConvertToInt()));
                     return;
                 }
                 service.SaveInventoryExit(TasinmazIdQS.ConvertToInt(), alreadyExited, reason,

@@ -293,7 +293,7 @@ namespace TBYS_WebParts.BagimsizBolumWP
             {
                 string currentUrl = System.Web.HttpContext.Current.Request.Url.ToString();
                 string newUrl = currentUrl.Substring(0, currentUrl.LastIndexOf("/")) + "/" + ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + TasinmazIdQS + "&EnvanterdeMi=" + EnvanterdeMiQS;
-                Page.Response.Redirect(newUrl);
+                Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl));
             }
             catch (Exception ex)
             {
@@ -476,7 +476,7 @@ namespace TBYS_WebParts.BagimsizBolumWP
                 if (queryIndex > 0)
                     newUrl = newUrl.Substring(0, queryIndex);
 
-                Page.Response.Redirect(newUrl + "?TasinmazId=" + TasinmazIdQS, true);
+                Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl + "?TasinmazId=" + TasinmazIdQS), true);
             }
             catch (Exception error)
             {
@@ -518,7 +518,7 @@ namespace TBYS_WebParts.BagimsizBolumWP
                         if (queryIndex > 0)
                             newUrl = newUrl.Substring(0, queryIndex);
 
-                        Page.Response.Redirect(newUrl + "?TasinmazId=" + TasinmazIdQS, true);
+                        Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl + "?TasinmazId=" + TasinmazIdQS), true);
                     }
                     else
                     {
@@ -559,7 +559,7 @@ namespace TBYS_WebParts.BagimsizBolumWP
                         if (queryIndex > 0)
                             newUrl = newUrl.Substring(0, queryIndex);
 
-                        Page.Response.Redirect(newUrl + "?TasinmazId=" + TasinmazIdQS, true);
+                        Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl + "?TasinmazId=" + TasinmazIdQS), true);
                     }
                     else
                     {

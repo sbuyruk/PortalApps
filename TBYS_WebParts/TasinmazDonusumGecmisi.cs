@@ -63,7 +63,7 @@ namespace TBYS_WebParts
                 // Resolve against the displayed page so links also work in the exported card.
                 var link = new HtmlGenericControl("a") { InnerText = metin };
                 string kartUrl = ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + id + "&EnvanterdeMi=" + row["EnvanterdeMi"];
-                link.Attributes["href"] = new Uri(alan.Page.Request.Url, kartUrl).AbsoluteUri;
+                link.Attributes["href"] = new Uri(alan.Page.Request.Url, TasinmazListeGezintisi.Detaya(kartUrl)).AbsoluteUri;
                 link.Attributes["target"] = "_blank";
                 link.Attributes["rel"] = "noopener";
                 alan.Controls.Add(link);

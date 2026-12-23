@@ -206,7 +206,7 @@ namespace TBYS_WebParts.TasinmazResimleriWP
         {
             baglanti.CssClass = hedefId.HasValue ? "btn btn-outline-secondary" : "btn btn-outline-secondary disabled";
             baglanti.Attributes["aria-disabled"] = hedefId.HasValue ? "false" : "true";
-            baglanti.NavigateUrl = hedefId.HasValue ? Page.Request.Path + "?DestinationApp=TD&TasinmazId=" + hedefId.Value : string.Empty;
+            baglanti.NavigateUrl = hedefId.HasValue ? TasinmazListeGezintisi.Detaya(Page.Request.Path + "?DestinationApp=TD&TasinmazId=" + hedefId.Value) : string.Empty;
         }
 
         private static string KonumDegeri(string deger)
@@ -230,8 +230,8 @@ namespace TBYS_WebParts.TasinmazResimleriWP
             string hedefSayfa = EnvanterdeMiQS.Equals(ProjeConstants.MULKIYETTE_OLMAYAN_TASINMAZ.ToString())
                 ? ProjeConstants.PAGE_MULKIYETIOLMAYANTASINMAZ_GIRIS
                 : ProjeConstants.PAGE_TASINMAZ_GIRIS;
-            RedirectToPage(hedefSayfa + "?DestinationApp=TD&TasinmazId=" + HttpUtility.UrlEncode(TasinmazIdQS) +
-                "&EnvanterdeMi=" + HttpUtility.UrlEncode(EnvanterdeMiQS));
+            RedirectToPage(TasinmazListeGezintisi.Detaya(hedefSayfa + "?DestinationApp=TD&TasinmazId=" + HttpUtility.UrlEncode(TasinmazIdQS) +
+                "&EnvanterdeMi=" + HttpUtility.UrlEncode(EnvanterdeMiQS)));
         }
 
         protected void SaveBtn_Click(object sender, EventArgs e)
@@ -248,8 +248,8 @@ namespace TBYS_WebParts.TasinmazResimleriWP
             bool belgelerKaydedildi = PDFKaydet(tasinmaz.Id);
             if (fotograflarKaydedildi && belgelerKaydedildi)
             {
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_RESIMLER + "?Mesaj=true&DestinationApp=TD&TasinmazId=" + tasinmaz.Id +
-                    "&EnvanterdeMi=" + HttpUtility.UrlEncode(EnvanterdeMiQS));
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_RESIMLER + "?Mesaj=true&DestinationApp=TD&TasinmazId=" + tasinmaz.Id +
+                    "&EnvanterdeMi=" + HttpUtility.UrlEncode(EnvanterdeMiQS)));
                 return;
             }
 

@@ -559,6 +559,7 @@
       <DependentUpon>TasinmazGirisiWP.ascx</DependentUpon>
     </Compile>
     <Compile Include="TasinmazDonusumGecmisi.cs" />
+    <Compile Include="TasinmazListeGezintisi.cs" />
     <Compile Include="TasinmazKartiWP\TasinmazKartiWP.ascx.cs">
       <DependentUpon>TasinmazKartiWP.ascx</DependentUpon>
     </Compile>

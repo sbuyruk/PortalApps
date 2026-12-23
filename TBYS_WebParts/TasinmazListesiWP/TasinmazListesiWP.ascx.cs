@@ -10,6 +10,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Globalization;
 using System.IO;
+using System.Web;
 using System.Web.Script.Serialization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -129,30 +130,6 @@ namespace TBYS_WebParts.TasinmazListesiWP
                 ViewState["CurrentUserName"] = value;
             }
         }
-        private string SecilenIdQS
-        {
-            get
-            {
-
-                if (ViewState["SecilenId"] == null)
-                {
-                    if (Page.Request.QueryString["SecilenId"] != null)
-                    {
-                        ViewState["SecilenId"] = Page.Request.QueryString["SecilenId"];
-                    }
-                    else
-                    {
-                        ViewState["SecilenId"] = "0";
-                    }
-                }
-                return ViewState["SecilenId"].ToString();
-            }
-
-            set
-            {
-                ViewState["SecilenId"] = value;
-            }
-        }
         private IFormatProvider culturInfo = new CultureInfo(ProjeConstants.CULTUREINFO, true);
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -176,9 +153,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
         {
             try
             {
-                string currentUrl = System.Web.HttpContext.Current.Request.Url.ToString();
-                string newUrl = currentUrl.Substring(0, currentUrl.LastIndexOf("/")) + "/" + pageUrl;
-                Page.Response.Redirect(newUrl);
+                Page.Response.Redirect(new Uri(Page.Request.Url, pageUrl).AbsoluteUri);
             }
             catch (Exception ex)
             {
@@ -246,6 +221,11 @@ namespace TBYS_WebParts.TasinmazListesiWP
         }
         private string CreateDataTable(string jsonData)
         {
+            var query = Page.Request.QueryString;
+            int selectedId;
+            if (!int.TryParse(query["TasinmazId"] ?? query["SecilenId"], out selectedId) || selectedId <= 0)
+                selectedId = 0;
+
             string duzenleGorunsun = string.IsNullOrEmpty(AuthQS) || !AuthQS.Equals(ProjeConstants.TBYS_YETKILI_BIRIM) ||
                 (BolgeIdQS != ProjeConstants.HEPSI_INT && BolgeIdQS != ProjeConstants.BOLGE_GENELMUDURLUK_INT )
                 ? "{ targets:12, visible:false},"
@@ -338,13 +318,18 @@ namespace TBYS_WebParts.TasinmazListesiWP
                                 .on('click keydown keypress keyup', function (e) { e.stopPropagation(); })
                                 .on('input', function () { yil.search(this.value, false, false).draw(); });
 
-                            var secilenId = " + SecilenIdQS.ConvertToInt() + @";
-                            if (secilenId > 0) {
-                                var row = api.row(function (idx, data) { return Number(data.Id) === secilenId; });
-                                if (row.any() && typeof row.select === 'function' && typeof row.show === 'function') {
-                                    row.select().show().draw(false);
-                                }
-                            }
+                            var selectedId = " + selectedId + @";
+                            if (!selectedId) return;
+                            var row = api.row(function (idx, data) { return Number(data.Id) === selectedId; });
+                            if (!row.any()) return;
+
+                            var position = api.rows({ order: 'applied', search: 'applied' }).indexes().toArray().indexOf(row.index());
+                            if (position < 0) return;
+                            var pageLength = api.page.len();
+                            if (pageLength > 0) api.page(Math.floor(position / pageLength)).draw('page');
+                            if (typeof row.select === 'function') row.select();
+                            else $(row.node()).addClass('selected table-active');
+                            row.node().scrollIntoView({ block: 'nearest' });
                         }
                     });
 
@@ -412,15 +397,18 @@ namespace TBYS_WebParts.TasinmazListesiWP
                 tasinmazListesiListItem.BagisYili = bagisYili.Trim();
                 tasinmazListesiListItem.BagisTarihi = row["BagisKayitTarihi"].ConvertToDatetimeEmptyIfNull();
 
-                tasinmazListesiListItem.TasinmazKarti = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZ_KARTI + "?SenderApp=TL&TasinmazId=" + tasinmazId + " class='btn btn-outline-info'>Tasinmaz Karti</a>";
-                tasinmazListesiListItem.Resimler = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZ_RESIMLER + "?TasinmazId=" + tasinmazId + " class='btn btn-outline-info'>Resimler/Belgeler</a>";
+                string kartUrl = TasinmazListeGezintisi.Listeden(ProjeConstants.PAGE_TASINMAZ_KARTI + "?SenderApp=TL&TasinmazId=" + tasinmazId);
+                string resimlerUrl = TasinmazListeGezintisi.Listeden(ProjeConstants.PAGE_TASINMAZ_RESIMLER + "?TasinmazId=" + tasinmazId);
+                tasinmazListesiListItem.TasinmazKarti = "<a target='_blank' href='" + HttpUtility.HtmlAttributeEncode(kartUrl) + "' class='btn btn-outline-info'>Tasinmaz Karti</a>";
+                tasinmazListesiListItem.Resimler = "<a target='_blank' href='" + HttpUtility.HtmlAttributeEncode(resimlerUrl) + "' class='btn btn-outline-info'>Resimler/Belgeler</a>";
 
                 bool duzenleGorunsunMu = !string.IsNullOrEmpty(AuthQS) ||
                     AuthQS.Equals(ProjeConstants.TBYS_YETKILI_BIRIM) ||
                     (BolgeIdQS != ProjeConstants.HEPSI_INT && BolgeIdQS != ProjeConstants.BOLGE_GENELMUDURLUK_INT);
                 if (duzenleGorunsunMu)
                 {
-                    tasinmazListesiListItem.Duzenle = "<a href=" + ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + tasinmazId + " class='btn btn-outline-primary'>Düzenle</a>";
+                    string duzenleUrl = TasinmazListeGezintisi.Listeden(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + tasinmazId);
+                    tasinmazListesiListItem.Duzenle = "<a href='" + HttpUtility.HtmlAttributeEncode(duzenleUrl) + "' class='btn btn-outline-primary'>Düzenle</a>";
                 }
                 else
                 {
@@ -595,7 +583,7 @@ namespace TBYS_WebParts.TasinmazListesiWP
         #endregion
         protected void YeniKayitBtn_Click(object sender, EventArgs e)
         {
-            RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS);
+            RedirectToPage(TasinmazListeGezintisi.Listeden(ProjeConstants.PAGE_TASINMAZ_GIRIS));
         }
         protected void ExcelBtn_Click(object sender, EventArgs e)
         {

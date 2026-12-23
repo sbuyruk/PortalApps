@@ -579,7 +579,7 @@ namespace TBYS_WebParts.TasinmazBagisciKartiWP
             {
                 if (SenderAppQS.Equals("TD") && !string.IsNullOrEmpty(TasinmazIdQS))
                 {
-                    RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + TasinmazIdQS);
+                    RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&TasinmazId=" + TasinmazIdQS));
                 }
                 else
                 {

@@ -532,7 +532,7 @@ namespace TBYS_WebParts.TasinmazSigortaGirisWP
                 int queryIndex = newUrl.IndexOf("?");
                 if (queryIndex > 0)
                     newUrl = newUrl.Substring(0, queryIndex);
-                RedirectToPage(newUrl + "?DestinationApp=SigortaD&sigortaId=" + sigorta.Id);
+                Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl + "?DestinationApp=SigortaD&sigortaId=" + sigorta.Id));
 
             }
             return sigorta;
@@ -599,11 +599,11 @@ namespace TBYS_WebParts.TasinmazSigortaGirisWP
                 RedirectToPage(ProjeConstants.PAGE_TASINMAZSIGORTA_LIST + "?SigortaId=" + SigortaIdQS);
             else
                 if (SenderAppQS.Equals("SigortaES"))
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZSIGORTA_EKLESIL + "?TasinmazId=" + TasinmazIdQS + "&EnvanterdeMi=" + EnvanterdeMiQS);
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZSIGORTA_EKLESIL + "?TasinmazId=" + TasinmazIdQS + "&EnvanterdeMi=" + EnvanterdeMiQS));
             else if (EnvanterdeMiQS.Equals("2"))
                 RedirectToPage(ProjeConstants.PAGE_MULKIYETIOLMAYANTASINMAZ_GIRIS + "?TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD" + "&EnvanterdeMi=" + EnvanterdeMiQS);
             else if (SenderAppQS.Equals("TD"))
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD");
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD"));
         }
         protected void SaveBtn_Click(object sender, EventArgs e)
         {
@@ -722,7 +722,7 @@ namespace TBYS_WebParts.TasinmazSigortaGirisWP
             if (EnvanterdeMiQS.Equals("2"))
                 RedirectToPage(ProjeConstants.PAGE_MULKIYETIOLMAYANTASINMAZ_GIRIS + "?TasinmazId=" + TasinmazIdQS + "&DestinationApp=TD");
             else
-                RedirectToPage(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&SenderApp=TL&TasinmazId=" + TasinmazIdQS);
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&SenderApp=TL&TasinmazId=" + TasinmazIdQS));
         }
         protected void KullanimAmaciGetirBtn_Click(object sender, EventArgs e)
         {
@@ -738,7 +738,7 @@ namespace TBYS_WebParts.TasinmazSigortaGirisWP
         {
             if (EnvanterdeMiQS.Equals("2"))
                 RedirectToPage(ProjeConstants.PAGE_PAGE_MULKIYETIOLMAYANTASINMAZ_LIST);
-            else RedirectToPage(ProjeConstants.PAGE_TASINMAZ_LIST);
+            else RedirectToPage(TasinmazListeGezintisi.Listeye(ProjeConstants.PAGE_TASINMAZ_LIST));
         }
         protected void SigortaListesiBtn_Click(object sender, EventArgs e)
         {
@@ -756,7 +756,7 @@ namespace TBYS_WebParts.TasinmazSigortaGirisWP
                 newUrl = newUrl.Substring(0, queryIndex);
             newUrl = newUrl + "?DestinationApp=SigortaD&SenderApp=SigortaL&SigortaId=" + sonrakiSigorta.Id + "&TasinmazId=" + sonrakiSigorta.TasinmazId ;
 
-            Page.Response.Redirect(newUrl, true);
+            Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl), true);
         }
         protected void PrevBtn_Click(object sender, EventArgs e)
         {
@@ -768,7 +768,7 @@ namespace TBYS_WebParts.TasinmazSigortaGirisWP
             if (queryIndex > 0)
                 newUrl = newUrl.Substring(0, queryIndex);
             newUrl = newUrl + "?DestinationApp=SigortaD&SenderApp=SigortaL&SigortaId=" + oncekiSigorta.Id + "&TasinmazId=" + oncekiSigorta.TasinmazId;
-            Page.Response.Redirect(newUrl, true);
+            Page.Response.Redirect(TasinmazListeGezintisi.Detaya(newUrl), true);
         }
 
         protected void MulkiyetiOlmayanTasinmazBtn_Click(object sender, EventArgs e)
