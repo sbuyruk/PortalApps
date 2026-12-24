@@ -50,36 +50,77 @@ namespace Model.Services.Portal
         public static PortalToplantiDispatchResult ProcessPending(string connectionString, int batchSize,
             Action<int, Guid, Exception> reportError)
         {
-            if (batchSize < 1 || batchSize > 100) throw new ArgumentOutOfRangeException("batchSize", "Parti büyüklüğü 1 ile 100 arasında olmalıdır.");
+            return ProcessPending(connectionString, batchSize, reportError, null);
+        }
+
+        public static PortalToplantiDispatchResult ProcessPending(string connectionString, int batchSize,
+            Action<int, Guid, Exception> reportError, string jengaSender)
+        {
+            if (batchSize < 1 || batchSize > 20)
+                throw new ArgumentOutOfRangeException("batchSize", "Parti büyüklüğü 1 ile 20 arasında olmalıdır.");
             var repository = new PortalToplantiOutboxRepository(connectionString);
             var result = new PortalToplantiDispatchResult();
+            repository.ReconcileWaiting(batchSize);
             for (int index = 0; index < batchSize; index++)
             {
                 PortalToplantiOutboxItem item = repository.Claim();
                 if (item == null) break;
-                bool complete = false;
-                string error = "Bazı alıcılara bildirim gönderilemedi. Alıcı adreslerini, bildirim gruplarını ve SMTP erişimini kontrol edin.";
                 try
+                {
+                    string state;
+                    if (item.SourceApp == "JENGA" && item.MessageKind == "HtmlEmail")
+                        state = PortalEmailDelivery.SendHtml(repository, item, jengaSender, reportError);
+                    else if (item.SourceApp == "PortalApps" && item.MessageKind == "Meeting" && item.MeetingId.HasValue)
+                        state = SendMeeting(repository, item, reportError);
+                    else
+                        throw new InvalidOperationException("Bildirim kaynağı, türü veya toplantı kimliği geçersiz.");
+
+                    result.Processed++;
+                    if (state == "Sent") result.Sent++;
+                    else if (state == "Pending" || state == "Failed" || state == "Incomplete") result.Incomplete++;
+                }
+                catch (System.Threading.ThreadAbortException) { throw; }
+                catch (Exception failure)
+                {
+                    // Preserve the lease on a failed persistence operation, including after SMTP acceptance.
+                    ReportFailure(reportError, item, failure);
+                    throw;
+                }
+            }
+            return result;
+        }
+
+        private static string SendMeeting(PortalToplantiOutboxRepository repository, PortalToplantiOutboxItem item,
+            Action<int, Guid, Exception> reportError)
+        {
+            var service = new PortalToplantiNotificationService(repository, item, reportError);
+            bool complete = false;
+            string error;
+            try
+            {
+                if (item.AttemptsExhausted)
+                {
+                    complete = service.AllDelivered();
+                    error = "Son denemenin süresi doldu. Yeniden denemeden önce toplantı teslimlerini kontrol edin.";
+                }
+                else
                 {
                     var change = PortalToplantiOutboxPayload.Deserialize(item.Payload);
                     if (change == null || (change.Before == null && change.After == null)
                         || change.PreviousParticipants == null || change.Participants == null)
                         throw new InvalidOperationException("Bildirim içeriği geçersiz.");
-                    complete = new PortalToplantiNotificationService(repository, item, reportError).Send(change);
+                    complete = service.Send(change);
+                    error = service.LastError ?? "Toplantı alıcılarını ve bildirim gruplarını kontrol edin.";
                 }
-                catch (System.Threading.ThreadAbortException) { throw; }
-                catch (Exception failure)
-                {
-                    // Never persist raw recipient data or credentials from exception messages.
-                    error = "Bildirim işlenemedi. Hata türü: " + failure.GetType().Name;
-                    ReportFailure(reportError, item, failure);
-                }
-                // A persistence failure must stop the worker; the lease allows recovery on the next run.
-                repository.Finish(item, complete, error);
-                result.Processed++;
-                if (complete) result.Sent++; else result.Incomplete++;
             }
-            return result;
+            catch (System.Threading.ThreadAbortException) { throw; }
+            catch (Exception failure)
+            {
+                error = PortalEmailDelivery.Describe(failure);
+                ReportFailure(reportError, item, failure);
+            }
+            repository.Finish(item, complete, error);
+            return complete ? "Sent" : "Incomplete";
         }
 
         internal static void ReportFailure(Action<int, Guid, Exception> reportError,

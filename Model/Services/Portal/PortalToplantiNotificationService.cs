@@ -11,7 +11,6 @@ using System.Net.Mime;
 using System.Text;
 using System.Web;
 using System.Web.Script.Serialization;
-using Utility.Logging;
 using Utility.ProjeGlobal;
 
 namespace Model.Services.Portal
@@ -29,7 +28,6 @@ namespace Model.Services.Portal
     public sealed class PortalToplantiNotificationService
     {
         private const string Footer = "TYS™ Bilgi Sistemleri Kısmı tarafından geliştirilmiştir.";
-        private readonly PortalLogContext context;
         private readonly PortalToplantiOutboxRepository repository;
         private readonly PortalToplantiOutboxItem outboxItem;
         private readonly Action<int, Guid, Exception> reportError;
@@ -37,8 +35,19 @@ namespace Model.Services.Portal
         internal PortalToplantiNotificationService(PortalToplantiOutboxRepository repository,
             PortalToplantiOutboxItem item, Action<int, Guid, Exception> reportError)
         {
-            this.repository = repository; outboxItem = item; context = item.Context;
+            this.repository = repository; outboxItem = item;
             this.reportError = reportError;
+        }
+
+        internal string LastError { get; private set; }
+
+        internal bool AllDelivered()
+        {
+            if (outboxItem.DeliveryPlan == null) return false;
+            var saved = PlanSerializer().Deserialize<List<PortalToplantiMail>>(outboxItem.DeliveryPlan);
+            if (saved == null || saved.Count == 0) return false;
+            var sent = repository.Delivered(outboxItem.Id);
+            return saved.All(mail => sent.Contains(mail.Recipient));
         }
 
         internal bool Send(PortalToplantiChange change)
@@ -226,10 +235,8 @@ namespace Model.Services.Portal
             catch (Exception error)
             {
                 complete = false;
-                if (reportError == null)
-                    PortalTechnicalLog.WriteError(context, "Portal.Toplanti.Notification", error);
-                else
-                    PortalToplantiOutboxDispatcher.ReportFailure(reportError, outboxItem, error);
+                LastError = PortalEmailDelivery.Describe(error);
+                PortalToplantiOutboxDispatcher.ReportFailure(reportError, outboxItem, error);
             }
         }
         private static JavaScriptSerializer PlanSerializer()
@@ -250,8 +257,7 @@ namespace Model.Services.Portal
         {
             if (deliveries == null || deliveries.Count == 0) throw new InvalidOperationException("Bildirim alıcı planı boş.");
             var sent = repository.Delivered(outboxItem.Id);
-            string smtp = Parameter(ProjeConstants.PARAM_SMTP_ADRESI_LBL);
-            if (string.IsNullOrWhiteSpace(smtp)) smtp = ProjeConstants.PARAM_ALTERNATIVE_SMTP_IP_ADRESI;
+            string smtp = PortalEmailDelivery.Server(repository);
             bool complete = true;
             foreach (PortalToplantiMail delivery in deliveries)
             {

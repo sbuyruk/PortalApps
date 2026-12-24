@@ -14,7 +14,7 @@ namespace Portal_WebParts.Jobs
     {
         public const string JobName = "portalapps-toplanti-bildirim";
         private static readonly SPDiagnosticsCategory Category = new SPDiagnosticsCategory(
-            "PortalApps Toplantı Bildirimleri", TraceSeverity.Unexpected, EventSeverity.Error);
+            "PortalApps Toplantı Bildirimleri", TraceSeverity.Medium, EventSeverity.Error);
 
         // SharePoint needs a public parameterless constructor to restore persisted jobs.
         public ToplantiBildirimJob() { }
@@ -27,26 +27,23 @@ namespace Portal_WebParts.Jobs
 
         public override string Description
         {
-            get { return "Toplantı bildirim kuyruğundaki bekleyen e-postaları gönderir."; }
+            get { return "PortalApps toplantı bildirimlerini ve JENGA e-postalarını ortak kuyruktan gönderir."; }
         }
 
         public override void Execute(Guid targetInstanceId)
         {
             try
             {
-                string connectionString = ReadConnectionString(WebApplication);
-                var result = PortalToplantiOutboxDispatcher.ProcessPending(connectionString, 20,
-                    (outboxId, operationId, error) => WriteFailure(outboxId, operationId, error));
-                if (result.Processed > 0)
-                {
-                    SPDiagnosticsService.Local.WriteTrace(0, Category,
-                        result.Incomplete > 0 ? TraceSeverity.Unexpected : TraceSeverity.Medium,
-                        "WebApplicationId={0}; Processed={1}; Sent={2}; Incomplete={3}",
-                        new object[] { WebApplication.Id, result.Processed, result.Sent, result.Incomplete });
-                }
+                string sender;
+                string connectionString = ReadSettings(WebApplication, out sender);
+                var result = PortalToplantiOutboxDispatcher.ProcessPending(connectionString, 20, WriteFailure, sender);
+                SPDiagnosticsService.Local.WriteTrace(0, Category,
+                    result.Incomplete > 0 ? TraceSeverity.Unexpected : TraceSeverity.Medium,
+                    "QueueVersion=20261223; WebApplicationId={0}; Processed={1}; Sent={2}; Incomplete={3}",
+                    new object[] { WebApplication.Id, result.Processed, result.Sent, result.Incomplete });
                 if (result.Incomplete > 0)
                     throw new InvalidOperationException(
-                        "Bazı toplantı bildirimleri gönderilemedi. Bildirim kuyruğunu ve ULS kayıtlarını kontrol edin.");
+                        "Bazı e-posta bildirimleri gönderilemedi. Bildirim kuyruğunu ve ULS kayıtlarını kontrol edin.");
             }
             catch (System.Threading.ThreadAbortException) { throw; }
             catch (Exception error)
@@ -54,11 +51,17 @@ namespace Portal_WebParts.Jobs
                 WriteFailure(0, Guid.Empty, error);
                 // Do not expose configuration values or raw SMTP/SQL errors in timer job history.
                 throw new InvalidOperationException(
-                    "Toplantı bildirim görevi tamamlanamadı. Bildirim kuyruğunu, servis hesabının erişimini ve ULS kayıtlarını kontrol edin.");
+                    "E-posta bildirim görevi tamamlanamadı. Bildirim kuyruğunu, servis hesabının erişimini ve ULS kayıtlarını kontrol edin.");
             }
         }
 
         internal static string ReadConnectionString(SPWebApplication application)
+        {
+            string sender;
+            return ReadSettings(application, out sender);
+        }
+
+        private static string ReadSettings(SPWebApplication application, out string sender)
         {
             if (application == null || application.IsAdministrationWebApplication)
                 throw new InvalidOperationException("Toplantı bildirimleri için içerik web uygulamasını seçin.");
@@ -79,6 +82,8 @@ namespace Portal_WebParts.Jobs
             ConnectionStringSettings connection = configuration.ConnectionStrings.ConnectionStrings["TSKGV_Connection"];
             if (connection == null || string.IsNullOrWhiteSpace(connection.ConnectionString))
                 throw new ConfigurationErrorsException("Web uygulamasında TSKGV_Connection bağlantısı bulunamadı.");
+            var setting = configuration.AppSettings.Settings["PortalApps.JengaMailFrom"];
+            sender = setting == null ? null : setting.Value;
             return connection.ConnectionString;
         }
 
