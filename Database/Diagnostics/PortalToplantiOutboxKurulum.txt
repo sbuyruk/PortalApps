@@ -1,4 +1,12 @@
-TOPLANTI BİLDİRİM KUYRUĞU — SHAREPOINT TIMER JOB KURULUMU
+PORTALAPPS VE JENGA ORTAK E-POSTA KUYRUĞU — SHAREPOINT TIMER JOB KURULUMU
+
+Tek gönderici "PortalApps Toplantı Bildirimleri" (portalapps-toplanti-bildirim).
+PortalApps/Meeting kayıtları XML, JENGA/HtmlEmail kayıtları tek alıcılı hazır HTML
+taşır. Zamanlama ve özellik kimliği değişmedi. JENGA kendi kayıtlarını oluşturur,
+durum ve teslimleri okur, iptali ve elle yeniden denemeyi yönetir. SMTP kullanmaz.
+Test için aynı klasördeki PortalOrtakEpostaTestPlani.md dosyasını izleyin.
+Gerçek personele gönderimi önlemek için önce dışa kapalı bir SMTP yakalayıcı
+kurun ve yedek sunucu dahil tüm diğer SMTP çıkışlarını engelleyin.
 
 Toplantı, güncelleme ve silme bildirimleri mevcut kalıcı kuyruktan gönderilir.
 Gönderici Portal_WebParts.wsp içindeki web uygulaması kapsamlı ayrı feature'dır.
@@ -6,12 +14,22 @@ Windows Görev Zamanlayıcı, gönderim betiği veya ayrı DLL klasörü gerekme
 Önceden kaçırılmış ve kuyruğa hiç yazılmamış bildirimler kendiliğinden üretilmez.
 
 DEVREYE ALMA SIRASI (KULLANICI TARAFINDAN TEST SUNUCUSUNDA)
-1. Eski Send-PortalToplantiOutbox.ps1 görevini kurduysanız devre dışı bırakın ve
-   çalışan örneğin bitmesini bekleyin. İki göndericiyi birlikte çalıştırmayın.
-   Bekleyen kuyruk ve başarılı alıcı kayıtlarını silmeyin/sıfırlamayın.
-2. Kuyruk tabloları henüz yoksa veritabanı yedeği alıp
-   Database/Migrations/20261026_PortalToplantiOutbox.sql betiğini uygulayın.
-   Tablolar zaten varsa Timer Job'a geçiş için yeni şema değişikliği gerekmez.
+1. JENGA yayımını bekletin. Mevcut "PortalApps Toplantı Bildirimleri" web uygulaması
+   özelliğini devre dışı bırakın. Aynı veritabanını kullanan tüm web uygulamalarında
+   eski job'ı ve varsa eski Send-PortalToplantiOutbox.ps1 görevini durdurun.
+   Başlamış çalışmaların tamamlanmasını bekleyin. Bakım sırasında yeni yazımları
+   durdurun. Veritabanını yedekleyin ve geri yüklenebilirliğini doğrulayın.
+2. TSKGV_Connection ve JENGA DefaultConnection aynı uygulama veritabanını göstermeli.
+   İki tablo da yoksa önce Database/Migrations/20261026_PortalToplantiOutbox.sql
+   çalıştırın. Yalnızca biri varsa durun ve şema farkını araştırın.
+   Ardından Database/Migrations/20261223_PortalOrtakEposta.sql çalıştırın.
+   Bu geçiş ilk kurulumda da mevcut kurulumda da gereklidir. Şema değişikliği,
+   indekslerin yeniden oluşturulması ve geçmiş kayıtların UpdatedUtc alanının
+   doldurulması için yeterli bakım süresi ve işlem günlüğü alanı ayırın.
+   Eksik veya uyumsuz şemada hatayı giderene kadar yayına devam etmeyin.
+   Database/Diagnostics/PortalToplantiOutboxKontrol.sql ve JENGA deposundaki
+   docs/sql/2026-12-23-EmailQueue.sql ile doğrulayın. İkincisi salt okunur
+   şema kontrolüdür. Eski kayıtları ve teslimleri sıfırlamayın.
 3. Kullanıcı Visual Studio 2026/Test sunucusunda solution'ı derler, Portal_WebParts
    WSP paketini üretir ve ilgili SharePoint web uygulamasına dağıtır. Pakette
    Portal_WebParts.dll, Model.dll, DAO.dll ve Utility.dll aynı sürümden GAC'ye
@@ -25,11 +43,25 @@ DEVREYE ALMA SIRASI (KULLANICI TARAFINDAN TEST SUNUCUSUNDA)
    bağımlılıkları bulunmalıdır. Şifreli connectionStrings kullanılıyorsa servis
    hesabının bölümün şifresini çözme yetkisi de gerekir.
    Integrated Security kullanılıyorsa SQL bağlantısı Timer servis hesabıyla açılır.
-   Bu hesaba kuyruk/alıcı tablolarında SELECT/INSERT/UPDATE; OrtakParametre_Table
-   ve IletisimBilgileri_Table, Personel_Table, BirimTanim_Table üzerinde SELECT
-   yetkisi verin. Hesabın TSKGV etki alanındaki grup üyelerini/e-postalarını
-   okuyabilmesi ve SMTP'ye erişmesi
-   gerekir. SharePoint farm veritabanı yetkileri bu uygulama yetkilerini sağlamaz.
+   Gönderen için yalnızca yönetici denetimindeki bu web.config dosyasının
+   appSettings bölümünde isteğe bağlı PortalApps.JengaMailFrom anahtarını kullanın.
+   Örnek: <add key="PortalApps.JengaMailFrom" value="ikys@tskgv.org.tr" />
+   Tüm sunucularda aynı değeri kullanın. Eksik veya boşsa ikys@tskgv.org.tr,
+   toplantılarda her zaman tys@tskgv.org.tr kullanılır. Geçersiz bir özel değer
+   hata üretir. SMTP Adresi ortak parametresi boşsa mevcut yedek sunucu kullanılır.
+
+   Çalışma zamanı için bu kuyrukla ilgili asgari SQL izinleri
+   - Timer bağlantısı ile PortalToplantiOutbox_Table üzerinde SELECT ve UPDATE,
+     PortalToplantiDelivery_Table üzerinde SELECT ve INSERT, OrtakParametre_Table,
+     IletisimBilgileri_Table, Personel_Table ve BirimTanim_Table üzerinde SELECT.
+     Grup çözümü için mevcut TSKGV dizin okuma ve SMTP erişimini koruyun.
+   - PortalApps toplantı yazıcısı için kuyrukta INSERT. Mevcut toplantı izinleri kalır.
+   - JENGA için kuyrukta SELECT, INSERT ve UPDATE, teslimlerde yalnızca SELECT.
+     Kendi kayıtlarına ait kaynak ve tür filtresi JENGA uygulamasında uygulanır.
+     Tablo izinleri tek başına satır düzeyinde ayrım sağlamaz.
+   - Aynı kimlik kullanılıyorsa ilgili izinleri birlikte değerlendirin. Çalışma
+     zamanı hesaplarına DELETE veya şema değiştirme izni eklemeyin. Geçişi
+     ayrı yetkili hesapla uygulayın.
 5. WSP dağıtımı tamamlanınca job'ı çalıştırabilecek sunucularda SPTimerV4 servisini
    planlı olarak yeniden başlatın; aynı assembly sürümünde eski kodun bellekte
    kalmasını önleyin. Bu işlem diğer timer job'ları da etkileyebilir.
@@ -57,7 +89,29 @@ DEVREYE ALMA SIRASI (KULLANICI TARAFINDAN TEST SUNUCUSUNDA)
    if ($job.Count -ne 1) { throw "İlgili web uygulamasında tek bildirim işi bulunamadı." }
    Start-SPTimerJob -Identity $job[0].Id
 
+8. JENGA'yı henüz yayımlamadan, her uygun sunucuda paket DLL'lerini dağıtılan
+   sürümle karşılaştırın. Timer hizmeti yeniden başladıktan sonra ilgili web
+   uygulamasının başarılı iş geçmişini ve ULS'de QueueVersion=20261223 işaretini
+   doğrulayın. Gerekirse bakım sırasında ilgili kategoride Medium izlemeyi açın
+   ve doğrulama sonunda eski düzeye dönün. İşaret boş turda da yazılır.
+   Test planındaki örnek HTML ve toplantı kontrolleri geçince JENGA'yı yayımlayın.
+   Aynı satırın JENGA ekranındaki ve SQL'deki sonucunu karşılaştırın.
+
 ÇALIŞMA VE İZLEME
+- Zamanı gelen Pending ve süresi dolan Processing kayıtları uygunluk zamanı,
+  ardından Id sırasıyla ortak işlenir. Tanınmayan kaynak/türler alınmaz.
+  JENGA için SMTP öncesi sahiplik, teslim, bağımlılık ve durdurma yeniden okunur.
+  Doğrulama hataları da deneme sayılır. Durdurma ve teslim uzlaştırmaları sayılmaz.
+- JENGA kabulünde teslim satırı, Sent, SentUtc ve bağlı Waiting satırlarının sonucu
+  aynı işlemde yazılır. Sadece Sent ve Cancelled HTML gövdeleri boşaltılır.
+  Failed gövdesi elle tekrar için kalır. İşlemdeki iptal isteği etkin kilidi bozmaz.
+  Son kontrol ile SMTP çağrısı arasında da iptal gelebilir. SMTP kabulü varsa Sent,
+  aksi halde durdurulan gönderim Cancelled olur. Süresi dolmuş son denemede
+  teslim yoksa dokuzuncu gönderim yapılmaz. Toplantıda kayıtlı planla karşılaştırılır.
+- Bekleyen alt satır, aynı kaynağa, türe, alıcıya ve dolu BatchId değerine sahip
+  önceki satırın Sent durumu ve teslimi birlikte görülünce Pending olur.
+  Eşleşmeyen, durdurulan veya üst kaydı Failed/Cancelled olan alt kayıt iptal edilir.
+  Geç eklenen Waiting satırları sonraki turlarda incelenir. Job ek ileti üretmez.
 - Job adı portalapps-toplanti-bildirim; görünen ad PortalApps Toplantı Bildirimleri.
 - Web uygulaması başına bir tanım oluşturulur. SPJobLockType.Job bir çalışmanın
   farm sunucularında eşzamanlı çoğalmasını engeller. Mevcut SQL işleme hakkı ve
@@ -77,7 +131,7 @@ DEVREYE ALMA SIRASI (KULLANICI TARAFINDAN TEST SUNUCUSUNDA)
   sayfa mesajı içeren yanıt önbelleğe alınmaz, sonuç belirteci adres çubuğundan
   temizlenir. ASP.NET Session veya sunucuya özel cache gerektirmez. Birden fazla
   web sunucusunda web uygulamasının MachineKey ayarları aynı olmalıdır.
-- Alıcılar/gruplar tamamen çözümlenmeden SMTP başlamaz. Eksik adres veya grup
+- Toplantı alıcıları/grupları tamamen çözümlenmeden SMTP başlamaz. Eksik adres veya grup
   bütün olayın alıcı planını engelleyebilir. Plan kaydedildikten sonra yeniden
   denemelerde aynı plan kullanılır; başarılı alıcı kayıtları korunur.
 - Başarısızlıklar 2, 4, 8, 16, 32, 60 ve 60 dakika sonra yeniden denenir.
@@ -109,8 +163,8 @@ DEVREYE ALMA SIRASI (KULLANICI TARAFINDAN TEST SUNUCUSUNDA)
   açıkça seçilmiş bağlantı bilgisini kullanan repository üzerinden okunur. Katılımcı kimlikleri
   canlı toplantı tablosundan değil kuyruktaki olaydan alınır; silme bildiriminde
   silinmeden önceki katılımcılar kullanılır. İsimler ve metinler planla sabitlenir.
-- Bu içerik güncellemesi yeni tablo veya migration gerektirmez. Planı henüz
-  hazırlanmamış Pending olaylar yeni biçimi kullanır. Önceden kaydedilmiş planlar
+- Planı henüz hazırlanmamış Pending olaylar yeni biçimi kullanır.
+  Önceden kaydedilmiş planlar
   kendi HTML içeriğiyle devam eder; eksik TextBody eski paragraf gövdesinden
   türetilir. Planlar veya başarılı alıcı kayıtları güncellenmez/silinmez ve
   daha önce gönderilmiş e-postalar kendiliğinden yeniden gönderilmez.
@@ -167,14 +221,21 @@ KABUL KONTROLLERİ (KULLANICI TARAFINDAN)
     kaydın tamamlandığını söyleyen uyarı ve tekrar kaydetmeme bilgisi görünmeli.
 
 YENİDEN DENEME VE GERİ DÖNÜŞ
-Failed kaydını yeniden açmadan önce sebebi giderin ve toplantıdaki bildirim sırasını
-inceleyin. Kontrol SQL'indeki yorumlu örneği yalnızca ilgili Failed kimliği için
+Failed durumundaki toplantı bildirimini yeniden açmadan önce hatayı giderin ve
+bildirim sırasını inceleyin. Kontrol SQL'indeki yorumlu örneği yalnızca ilgili Failed kimliği için
 uygulayın; başarılı alıcıları silmeyin. Daha yeni bildirim gönderildiyse eski
 davetin açılması takvim durumunu karıştırabilir.
-Geri dönüşte önce yeni feature'ı devre dışı bırakıp çalışan job'ın bitmesini
-bekleyin; ardından önceki göndericiyi değerlendirin. İki göndericiyi birlikte
-etkinleştirmeyin. WSP'yi geri çekmeden önce feature'ı kapatın. Kuyruk/alıcı
-tablolarını koruyun; bu geçişte tablo temizliği veya yeni şema yoktur.
+JENGA için yalnızca yönetim ekranını kullanın. Durdurma, teslim ve iş kuralı
+kontrollerini atlamayın. SMTP kabulü ile SQL işleminin tamamlanması arasında
+kesinti yaşanırsa SQL'de teslim görünmeyebilir. Tekrar gönderim veya iptalin
+ulaşmaması mümkündür. Yeniden açmadan önce SMTP izleriyle karşılaştırın.
+Geri dönüşte JENGA yazımlarını durdurun, özelliği devre dışı bırakın ve çalışan
+job'ın bitmesini bekleyin. HTML kayıtları varken eski job'ı veya eski betiği
+KESİNLİKLE açmayın. Eski WSP gerekiyorsa gönderim özelliğini kapalı tutun.
+Ortak şemayı ve teslimleri koruyun. Uyumlu gönderici tekrar dağıtılıp timer
+hizmetleri yenilenene kadar gönderim kapalı kalsın. Yedeğe dönmek sonradan
+oluşan kayıtları ve teslimleri kaybettirebilir. Ayrı veri mutabakatı olmadan
+canlı kuyruğun üzerine yedek yüklemeyin.
 
 Bu dosyadaki derleme, dağıtım ve kabul adımları Codex tarafından çalıştırılmamıştır.
 Kaynaklar:
