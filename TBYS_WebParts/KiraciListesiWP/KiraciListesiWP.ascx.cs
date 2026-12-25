@@ -381,8 +381,9 @@ namespace TBYS_WebParts.KiraciListesiWP
         {
             GridView GridView1 = new GridView();
             GridView1.AllowPaging = false;
-            Kiraci kiraci = new Kiraci();
-            GridView1.DataSource = new Model.Services.TBYS.KiraciService(LoggingContext).GetAllReturnDataTable(KiraciSecimiDDL.SelectedItem.Value,ProjeConstants.BOLGE_HEPSI_INT);
+            string secim = KiraciSecimiDDL.SelectedItem.Value;
+            GridView1.DataSource = new Model.Services.TBYS.KiraciService(LoggingContext)
+                .GetAllReturnDataTable(secim, BolgeIdQS);
             GridView1.DataBind();
 
             Page.Response.Clear();
