@@ -61,13 +61,21 @@ namespace DAO.Repositories.TBYS
 
         public DataTable SelectForTenantList(string secim, int bolgeId)
         {
-            return secim == ProjeConstants.KIRASOZLESME_AKTIF_DEGIL_INT.ToString()
-                ? SelectWithoutActiveContract(bolgeId, true)
-                : SelectAllReturnDataTable(secim, bolgeId, true);
+            return SelectAllReturnDataTable(secim, bolgeId, true);
         }
 
         private DataTable SelectAllReturnDataTable(string secim, int bolgeId, bool includeLatestContract)
         {
+            bool active = secim == ProjeConstants.KIRASOZLESME_AKTIF_INT.ToString();
+            if (active || secim == ProjeConstants.KIRASOZLESME_AKTIF_DEGIL_INT.ToString())
+            {
+                string columns = TenantExcelColumns;
+                if (includeLatestContract)
+                    columns = "A.Id AS SonSozlesmeId, " + (active ? TenantExcelColumns : FormerTenantColumns);
+
+                return SelectTenantsByContractStatus(bolgeId, active, columns);
+            }
+
             StringBuilder sql = new StringBuilder(@"
                 SELECT " + (includeLatestContract ? @"
                     (SELECT TOP (1) K.Id FROM KiraSozlesme_Table K
@@ -100,28 +108,50 @@ namespace DAO.Repositories.TBYS
             if (!bolge.Equals(ProjeConstants.BOLGE_HEPSI)) query.AddParameter("@Bolge", bolge);
             return db.SelectFromDb(query, "");
         }
+
+        private const string FormerTenantColumns = @"
+            A.KiraciId, B.Adi, A.Aktif, B.Soyadi, A.Id AS SozlesmeId,
+            F.IlAdi AS Ili, D.IlceAdi AS Ilcesi, D.IlceAdi, D.IlceAdi +'-'+ F.IlAdi AS IlIlce, E.KisaAdi AS Bolge,
+            B.TCKimlikNo, B.VergiDairesi, B.VergiNo, B.Semt, B.Adres, B.Telefon, B.Eposta, B.KiralamaAmaci";
+
+        // Keep the existing Excel column order and the names assigned to the two unnamed aggregates.
+        private const string TenantExcelColumns = @"
+            F.IlAdi AS Ili, D.IlceAdi AS Ilcesi, D.IlceAdi, D.IlceAdi +'-'+ F.IlAdi AS IlIlce,
+            E.KisaAdi AS Bolge, A.KiraciId, B.Adi, B.Soyadi, A.SozBasTar AS Column1, A.SozlesmeSayisi AS Column2,
+            A.Id AS SozlesmeId, A.Aktif, A.KiraBedeli, A.OdemeSekli, B.TCKimlikNo, B.VergiDairesi, B.VergiNo,
+            B.Semt, B.Adres, B.Telefon, B.Eposta, B.KiralamaAmaci, B.Aciklama";
+
         public DataTable SelectWithoutActiveContract(int bolgeId)
         {
-            return SelectWithoutActiveContract(bolgeId, false);
+            return SelectTenantsByContractStatus(bolgeId, false, FormerTenantColumns);
         }
 
-        private DataTable SelectWithoutActiveContract(int bolgeId, bool includeLatestContract)
+        private DataTable SelectTenantsByContractStatus(int bolgeId, bool active, string columns)
         {
-            StringBuilder sql = new StringBuilder(@"
-                SELECT " + (includeLatestContract ? @"
-                    (SELECT TOP (1) K.Id FROM KiraSozlesme_Table K
-                     WHERE K.KiraciId=A.KiraciId AND K.Aktif=A.Aktif
-                     ORDER BY K.SozBasTar DESC) AS SonSozlesmeId," : "") + @"
-                    A.KiraciId,B.Adi,A.Aktif,B.Soyadi,MAX(A.Id) SozlesmeId,F.IlAdi Ili,D.IlceAdi Ilcesi,D.IlceAdi,D.IlceAdi +'-'+ F.IlAdi As IlIlce,E.KisaAdi As Bolge,
-                    TCKimlikNo,VergiDairesi,VergiNo,B.Semt,B.Adres,B.Telefon,B.Eposta,B.KiralamaAmaci
-                FROM Kiraci_Table B INNER JOIN KiraSozlesme_Table A ON A.KiraciId=B.Id
-                    LEFT JOIN Il_Table F ON F.Id=B.IlId LEFT JOIN Ilce_Table D ON D.Id=B.IlceId LEFT JOIN Bolge_Table E ON E.Id=A.BolgeId
-                WHERE NOT EXISTS (SELECT 1 FROM KiraSozlesme_Table C WHERE A.KiraciId=C.KiraciId AND A.Aktif=0 AND C.Aktif=1) AND A.Aktif=0 ");
-            SqlQuery query = new SqlQuery();
-            if (bolgeId != ProjeConstants.HEPSI_INT && bolgeId != ProjeConstants.BOLGE_GENELMUDURLUK_INT) { sql.Append(" AND A.BolgeId=@BolgeId "); query.AddParameter("@BolgeId", bolgeId); }
-            sql.Append(@" GROUP BY A.KiraciId,A.Aktif,B.Adi,B.Soyadi,TCKimlikNo,VergiDairesi,VergiNo,D.IlceAdi,F.IlAdi,D.IlceAdi +'-'+ F.IlAdi,E.KisaAdi,
-                B.Semt,B.Adres,B.Telefon,B.Eposta,B.KiralamaAmaci ORDER BY B.Adi ");
-            query.Sql = sql.ToString();
+            bool filterByRegion = bolgeId != ProjeConstants.HEPSI_INT && bolgeId != ProjeConstants.BOLGE_GENELMUDURLUK_INT;
+            // An active contract in any region excludes the tenant from the former tenant list.
+            string excludeActiveTenants = active ? "" : @"
+                AND NOT EXISTS (
+                    SELECT 1 FROM KiraSozlesme_Table C WHERE C.KiraciId=A.KiraciId AND C.Aktif=1
+                )";
+            SqlQuery query = new SqlQuery(@"
+                WITH SiraliSozlesmeler AS (
+                    SELECT S.Id, S.KiraciId, S.Aktif, S.BolgeId, S.SozBasTar, S.KiraBedeli, S.OdemeSekli,
+                        COUNT(*) OVER (PARTITION BY S.KiraciId) AS SozlesmeSayisi,
+                        ROW_NUMBER() OVER (PARTITION BY S.KiraciId ORDER BY S.SozBasTar DESC, S.Id DESC) AS Sira
+                    FROM KiraSozlesme_Table S
+                    WHERE S.Aktif=@Aktif " + (filterByRegion ? "AND S.BolgeId=@BolgeId" : "") + @"
+                )
+                SELECT " + columns + @"
+                FROM SiraliSozlesmeler A
+                INNER JOIN Kiraci_Table B ON B.Id=A.KiraciId
+                LEFT JOIN Il_Table F ON F.Id=B.IlId
+                LEFT JOIN Ilce_Table D ON D.Id=B.IlceId
+                LEFT JOIN Bolge_Table E ON E.Id=A.BolgeId
+                WHERE A.Sira=1 " + excludeActiveTenants + @"
+                ORDER BY B.Adi, A.KiraciId");
+            query.AddParameter("@Aktif", active);
+            if (filterByRegion) query.AddParameter("@BolgeId", bolgeId);
             return db.SelectFromDb(query, "");
         }
         public DataTable SelectByFilter(string filter)
