@@ -164,7 +164,7 @@ namespace IKYS_WebParts.MaasOlusturmaWP
                     listItem.Unvan = item.Unvan;
                     listItem.Derece = item.Derece;
                     listItem.Kademe = item.Kademe;
-                    listItem.DereceKademeIlerlemeTarihi = item.DereceKademeIlerlemeTarihi.ToString("dd.MM.yyyy");
+                    listItem.IlerlemeTarihi = item.DereceKademeIlerlemeTarihi;
 
                     listItem.DereceKademe = listItem.Derece + "/" + listItem.Kademe;
                     listItem.ProtokolSiraNo = item.ProtokolSiraNo;
@@ -204,29 +204,17 @@ namespace IKYS_WebParts.MaasOlusturmaWP
                         listItem.Soyadi = soyadi.Trim();
                         listItem.AdiSoyadi = adi.Trim() + " " + soyadi.Trim();
                         listItem.Unvan = unvan;
-                        listItem.DereceKademeIlerlemeTarihi = dereceKademeIlerlemeTarihi.ToString("dd.MM.yyyy");
-                        listItem.DereceKademeIlerlemeTarihiOrj = dereceKademeIlerlemeTarihi.ToString("dd.MM.yyyy");
                         listItem.Derece = derece;
-                        listItem.Kademe = kademe;
+                        listItem.KademeIlerlemesiniHesapla(kademe, dereceKademeIlerlemeTarihi, tarih);
                         listItem.Ucret = ucret.ToString("N", culturInfo);
                         listItem.Ikramiye = ikramiye.ToString("N", culturInfo);
-                        //DereceKademeIlerlemeTarihi'nin ay'i TarihDDLDen seçilen tarihin ay'i ile ayniysa
-                        //Kademeyi bir artir, kademe 10'dan büyük vey aesitse artirma
-                        if (kademe < 10)
+                        if (listItem.KademeArtti)
                         {
-                            if (dereceKademeIlerlemeTarihi.Month == tarih.Month && dereceKademeIlerlemeTarihi.Year < tarih.Year) // ayni yilda iki kez maas olusturulmayacak, bu yüzden tarih yili kontrolü de yapiliyor
-                            {
-                                listItem.DereceKademeIlerlemeTarihi = new DateTime(tarih.Year, tarih.Month, dereceKademeIlerlemeTarihi.Day).ToString("dd.MM.yyyy"); // DereceKademeDegisim'in tarihi, maasin olusturuldugu tarih olacak
-                                listItem.Kademe = kademe + 1; // Kademe'yi 1 artir
-                                Personel personel = new Personel();
-                                personel = new PersonelService().GetById(personelId, LoggingContext);
-                                //maasi yeni kademeye göre bul
-                                UcretTanim ucretTanim = new UcretTanim();
-                                ucret = new UcretTanimService().GetUcretByGrupDereceKademe(personel,grupId, derece, listItem.Kademe, LoggingContext);
-                                listItem.Ucret = ucret.ToString("N", culturInfo); // Ucret'i güncelle
-                                listItem.Ikramiye = ucret.ToString("N", culturInfo);
-                                ikramiye = IkramiyeChk.Checked ? ucret : 0;
-                            }
+                            Personel personel = new PersonelService().GetById(personelId, LoggingContext);
+                            ucret = new UcretTanimService().GetUcretByGrupDereceKademe(personel, grupId, derece, listItem.Kademe, LoggingContext);
+                            listItem.Ucret = ucret.ToString("N", culturInfo);
+                            listItem.Ikramiye = ucret.ToString("N", culturInfo);
+                            ikramiye = IkramiyeChk.Checked ? ucret : 0;
                         }
 
                         listItem.DereceKademe = listItem.Derece + "/" + listItem.Kademe;
@@ -382,82 +370,50 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
                 if (list.Count == 0) throw new InvalidOperationException("Maaş oluşturulacak personel bulunamadı.");
                 foreach (MaasListItem item in list)
                 {
-                    MaasHareket maasHareket = new MaasHareket();
-                maasHareket.Adi = item.Adi;
-                maasHareket.Soyadi = item.Soyadi;
-                maasHareket.Unvan = item.Unvan;
-                maasHareket.DereceKademeIlerlemeTarihi = item.DereceKademeIlerlemeTarihiOrj.ConvertToDatetime();
-                if (maasHareket.DereceKademeIlerlemeTarihi.Month == tarih.Month && maasHareket.DereceKademeIlerlemeTarihi.Year < tarih.Year)
-                {
-
-                    //Kademeyi bir artir, kademe 10'dan büyük vey aesitse artirma
-                    if (item.Kademe < 10)
+                    if (item.KademeArtti)
                     {
-                        // Bunu yapmak için: DereceKademeDegisim_Table'a bu personel için bir kayit ekle
-                        DereceKademeDegisim dereceKademeDegisim = new DereceKademeDegisim();
-
-                        dereceKademeDegisim.Derece = item.Derece;
-                        //dereceKademeDegisim.Aciklama alanina içinde bulundugumuz ay/yil maasi olusturulurken otomatik güncellendigini yaz
-                    dereceKademeDegisim.Aciklama = tarih.ToString("MMMM yyyy") + " maaşı oluşturulurken otomatik güncellendi.";
-                        dereceKademeDegisim.Kademe = item.Kademe; // Kademe getDataList içinde 1 artirildi
-                        dereceKademeDegisim.Derece = item.Derece;
-                        dereceKademeDegisim.PersonelId = item.PersonelId;
-                        dereceKademeDegisim.DegisimTarihi = new DateTime(tarih.Year, tarih.Month, item.DereceKademeIlerlemeTarihi.ConvertToDatetime().Day); // DereceKademeDegisim'in tarihi, maasin olusturuldugu tarih olacak
-                        dereceKademeDegisim.Degisim = "Kademe Yükseltme";
-                        dereceKademeDegisim.Derece = item.Derece; // Derece'yi de ayni sekilde al
-                        new DereceKademeDegisimService().Save(dereceKademeDegisim, transaction, context);
-                        maasHareket.DereceKademeIlerlemeTarihi = dereceKademeDegisim.DegisimTarihi;
-                        //IsBligileri_Table'da Derece,Kademe ve DereceKademeIlerlemeTarihi alanlari güncellensin
-                        //IsBilgileri personelIsBilgileri = new IsBilgileri();
-                        //personelIsBilgileri = personelIsBilgileri.SelectByPersonelId(item.PersonelId);
-                        //if (personelIsBilgileri != null)
-                        //{
-                        //    personelIsBilgileri.Derece = item.Derece;
-                        //    personelIsBilgileri.Kademe = dereceKademeDegisim.Kademe;
-                        //    personelIsBilgileri.DereceKademeIlerlemeTarihi = dereceKademeDegisim.DegisimTarihi;
-                        //    personelIsBilgileri.Update();
-                        //}
-                        item.Kademe = dereceKademeDegisim.Kademe;
+                        DereceKademeDegisim degisim = new DereceKademeDegisim
+                        {
+                            PersonelId = item.PersonelId,
+                            Derece = item.Derece,
+                            Kademe = item.Kademe,
+                            DegisimTarihi = item.IlerlemeTarihi,
+                            Degisim = "Kademe Yükseltme",
+                            Aciklama = tarih.ToString("MMMM yyyy", culturInfo) + " maaşı oluşturulurken otomatik güncellendi."
+                        };
+                        new DereceKademeDegisimService().Save(degisim, transaction, context);
                     }
-                }
-                maasHareket.Derece = item.Derece;
-                maasHareket.Kademe = item.Kademe;
-                maasHareket.Ucret = item.Ucret.ConvertToDecimal();
-                maasHareket.Agi = item.Agi.ConvertToDecimal();
-                maasHareket.ToplamUcret = item.Toplam.ConvertToDecimal();
-                maasHareket.ProtokolSiraNo = item.ProtokolSiraNo;
-                maasHareket.GrupId = item.GrupId;
-                maasHareket.Tarih = TarihDDL.SelectedItem.Value.ConvertToDatetime();
+
+                    MaasHareket maasHareket = new MaasHareket
+                    {
+                        PersonelId = item.PersonelId,
+                        Adi = item.Adi,
+                        Soyadi = item.Soyadi,
+                        Unvan = item.Unvan,
+                        DereceKademeIlerlemeTarihi = item.IlerlemeTarihi,
+                        Derece = item.Derece,
+                        Kademe = item.Kademe,
+                        Ucret = item.Ucret.ConvertToDecimal(),
+                        Agi = item.Agi.ConvertToDecimal(),
+                        ToplamUcret = item.Toplam.ConvertToDecimal(),
+                        ProtokolSiraNo = item.ProtokolSiraNo,
+                        GrupId = item.GrupId,
+                        Tarih = tarih
+                    };
                     new MaasHareketService().Save(maasHareket, transaction, context);
                 }
                 transaction.Complete();
             }
         }
 
-        private void TabloyuSil()
-        {
-            PortalLogContext context = LoggingContext;
-            using (SqlTransactionContext transaction = new SqlTransactionContext())
-            {
-                MaasHareketService service = new MaasHareketService();
-                MaasHareket item = service.GetByTarih(TarihDDL.SelectedItem.Value.ConvertToDatetime(), transaction, context);
-                if (item == null)
-                {
-                    Messages.Info("Silinecek bir maaş kaydı bulunamadı.");
-                    return;
-                }
-                if (!service.DeleteByGrupId(item, item.GrupId, transaction, context))
-                    throw new InvalidOperationException("Maaş tablosu silinemedi.");
-                transaction.Complete();
-            }
-        }
         private void KaydetModalAc()
         {
 
             MessageTitleLbl.Text = "Maaş Oluşturma";
             MessageTextLbl.Text = TarihDDL.SelectedItem.Text + " maaşı kaydedilsin ve sabitlensin mi?";
             KaydetNowBtn.Visible = true;
-            SilNowBtn.Visible = true;
+            SilNowBtn.Visible = false;
+            SilNowBtn.CommandArgument = string.Empty;
             var openPopup = "OpenModal();";
             UtilityHelper.ScriptCalistir(openPopup);
             TabloOlustur();
@@ -467,7 +423,8 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
         {
 
             MessageTitleLbl.Text = "Maaş Silme";
-            MessageTextLbl.Text = TarihDDL.SelectedItem.Text + " maaşı silinsin mi?";
+            MessageTextLbl.Text = "Yalnızca " + TarihDDL.SelectedItem.Text + " tarihli maaş kayıtları silinsin mi?";
+            SilNowBtn.CommandArgument = TarihDDL.SelectedValue;
             KaydetNowBtn.Visible = false;
             SilNowBtn.Visible = true;
             var openPopup = "OpenModal();";
@@ -508,15 +465,19 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
         {
             try
             {
-                DateTime tarih = TarihDDL.SelectedItem.Value.ConvertToDatetime();
-
-                MaasHareket maasHareket = new MaasHareket();
-                maasHareket = new MaasHareketService().GetByTarih(tarih, LoggingContext);
-                if (maasHareket != null)
+                string onayTarihi = SilNowBtn.CommandArgument;
+                SilNowBtn.CommandArgument = string.Empty;
+                DateTime tarih;
+                if (onayTarihi != TarihDDL.SelectedValue ||
+                    !DateTime.TryParseExact(onayTarihi, "dd.MM.yyyy", culturInfo, DateTimeStyles.None, out tarih))
                 {
-                    TabloyuSil();
-                    TabloOlustur();
+                    Messages.Info("Maaş tarihi doğrulanamadı. Lütfen tarihi seçip silme işlemini yeniden onaylayın.");
                 }
+                else if (!new MaasHareketService().DeleteByTarih(tarih, LoggingContext))
+                {
+                    Messages.Info("Seçilen tarihte silinecek maaş kaydı bulunamadı.");
+                }
+                TabloOlustur();
                 GorunumuAyarla();
             }
             catch (Exception exception)
@@ -574,8 +535,11 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
             public string AdiSoyadi { get; set; }
             public string Unvan { get; set; }
             public int ProtokolSiraNo { get; set; }
-            public string DereceKademeIlerlemeTarihi { get; set; }
-            public string DereceKademeIlerlemeTarihiOrj { get; set; }
+            [ScriptIgnore]
+            public DateTime IlerlemeTarihi { get; set; }
+            [ScriptIgnore]
+            public bool KademeArtti { get; private set; }
+            public string DereceKademeIlerlemeTarihi { get { return IlerlemeTarihi.ToString("dd.MM.yyyy"); } }
             public int Derece{ get; set; }
             public int Kademe { get; set; }
             public string DereceKademe { get; set; }
@@ -585,6 +549,17 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
             public string Toplam { get; set; }
             public int GrupId  { get; set; }
             public int PersonelId  { get; set; }
+
+            public void KademeIlerlemesiniHesapla(int mevcutKademe, DateTime sonDegisim, DateTime maasTarihi)
+            {
+                // Üst sınır, artıştan önceki kademeye uygulanır.
+                KademeArtti = mevcutKademe < 10 && sonDegisim.Month == maasTarihi.Month
+                    && sonDegisim.Year < maasTarihi.Year;
+                Kademe = KademeArtti ? mevcutKademe + 1 : mevcutKademe;
+                IlerlemeTarihi = KademeArtti
+                    ? new DateTime(maasTarihi.Year, maasTarihi.Month, sonDegisim.Day)
+                    : sonDegisim.Date;
+            }
         }
         #endregion
 
@@ -624,7 +599,7 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
                     listItem.Unvan = item.Unvan;
                     listItem.Derece = item.Derece;
                     listItem.Kademe = item.Kademe;
-                    listItem.DereceKademeIlerlemeTarihi = item.DereceKademeIlerlemeTarihi.ToString("dd.MM.yyyy");
+                    listItem.IlerlemeTarihi = item.DereceKademeIlerlemeTarihi;
 
                     listItem.DereceKademe = listItem.Derece + "/" + listItem.Kademe;
                     listItem.ProtokolSiraNo = item.ProtokolSiraNo;
@@ -664,29 +639,17 @@ jQuery(row).find('td').css({'color':'red','font-weight':'bold'});
                         listItem.Soyadi = soyadi.Trim();
                         listItem.AdiSoyadi = adi.Trim() + " " + soyadi.Trim();
                         listItem.Unvan = unvan;
-                        listItem.DereceKademeIlerlemeTarihi = dereceKademeIlerlemeTarihi.ToString("dd.MM.yyyy");
-                        listItem.DereceKademeIlerlemeTarihiOrj = dereceKademeIlerlemeTarihi.ToString("dd.MM.yyyy");
                         listItem.Derece = derece;
-                        listItem.Kademe = kademe;
+                        listItem.KademeIlerlemesiniHesapla(kademe, dereceKademeIlerlemeTarihi, tarih);
                         listItem.Ucret = ucret.ToString("N", culturInfo);
                         listItem.Ikramiye = ikramiye.ToString("N", culturInfo);
-                        //DereceKademeIlerlemeTarihi'nin ay'i TarihDDLDen seçilen tarihin ay'i ile ayniysa
-                        //Kademeyi bir artir, kademe 10'dan büyük vey aesitse artirma
-                        if (kademe < 10)
+                        if (listItem.KademeArtti)
                         {
-                            if (dereceKademeIlerlemeTarihi.Month == tarih.Month && dereceKademeIlerlemeTarihi.Year < tarih.Year) // ayni yilda iki kez maas olusturulmayacak, bu yüzden tarih yili kontrolü de yapiliyor
-                            {
-                                listItem.DereceKademeIlerlemeTarihi = new DateTime(tarih.Year, tarih.Month, dereceKademeIlerlemeTarihi.Day).ToString("dd.MM.yyyy"); // DereceKademeDegisim'in tarihi, maasin olusturuldugu tarih olacak
-                                listItem.Kademe = kademe + 1; // Kademe'yi 1 artir
-                                Personel personel = new Personel();
-                                personel = new PersonelService().GetById(personelId, transaction, context);
-                                //maasi yeni kademeye göre bul
-                                UcretTanim ucretTanim = new UcretTanim();
-                                ucret = new UcretTanimService().GetUcretByGrupDereceKademe(personel,grupId, derece, listItem.Kademe, transaction, context);
-                                listItem.Ucret = ucret.ToString("N", culturInfo); // Ucret'i güncelle
-                                listItem.Ikramiye = ucret.ToString("N", culturInfo);
-                                ikramiye = IkramiyeChk.Checked ? ucret : 0;
-                            }
+                            Personel personel = new PersonelService().GetById(personelId, transaction, context);
+                            ucret = new UcretTanimService().GetUcretByGrupDereceKademe(personel, grupId, derece, listItem.Kademe, transaction, context);
+                            listItem.Ucret = ucret.ToString("N", culturInfo);
+                            listItem.Ikramiye = ucret.ToString("N", culturInfo);
+                            ikramiye = IkramiyeChk.Checked ? ucret : 0;
                         }
 
                         listItem.DereceKademe = listItem.Derece + "/" + listItem.Kademe;

@@ -45,8 +45,28 @@ namespace DAO.Repositories.IKYS
         public DataTable SelectByTarih(DateTime tarih, PortalLogContext context)
         { SqlQuery query = new SqlQuery("SELECT * FROM MaasHareket_Table WHERE Tarih=@Tarih ORDER BY Derece,Kademe"); query.AddParameter("@Tarih", tarih); return TraceSelect(query, "MaasHareket.SelectByTarih", context); }
 
+        // Ücret grubunun tamamını kaldıran SalaryScaleWriteRepository tarafından kullanılır.
         public bool DeleteByGrupId(int grupId, SqlTransactionContext transaction, PortalLogContext context)
         { if (transaction == null) throw new ArgumentNullException("transaction"); SqlQuery query = new SqlQuery("DELETE FROM MaasHareket_Table WHERE GrupId=@GrupId"); query.AddParameter("@GrupId", grupId); return TraceWrite(query, "DELETE", "MaasHareket.DeleteByGrupId", transaction, context); }
+
+        public int DeleteByTarih(DateTime tarih, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            if (transaction == null) throw new ArgumentNullException("transaction");
+            SqlQuery query = new SqlQuery("DELETE FROM MaasHareket_Table WHERE Tarih=@Tarih");
+            query.AddParameter("@Tarih", tarih);
+            Stopwatch clock = Stopwatch.StartNew();
+            bool succeeded = false;
+            try
+            {
+                int affected = transaction.ExecuteAffectedRows(query);
+                succeeded = true;
+                return affected;
+            }
+            finally
+            {
+                transaction.DeferSqlTrace(context, "DELETE", "MaasHareket.DeleteByTarih", clock.ElapsedMilliseconds, succeeded);
+            }
+        }
         private DataTable TraceSelect(SqlQuery query, string name, SqlTransactionContext transaction, PortalLogContext context)
         { Stopwatch clock = Stopwatch.StartNew(); bool succeeded = false; try { DataTable result = transaction.Select(query); succeeded = true; return result; } finally { transaction.DeferSqlTrace(context, "SELECT", name, clock.ElapsedMilliseconds, succeeded); } }
         private DataTable TraceSelect(SqlQuery query, string name, PortalLogContext context)
@@ -72,13 +92,6 @@ namespace DAO.Repositories.IKYS
             SqlQuery query = new SqlQuery("SELECT * FROM MaasHareket_Table WITH (UPDLOCK, HOLDLOCK) WHERE Tarih=@Tarih ORDER BY Derece,Kademe");
             query.AddParameter("@Tarih", tarih);
             return PortalSqlReadExecutor.Select(query, context, "MaasHareket.SelectByTarih", transaction);
-        }
-        public DataTable SelectByGroupForDelete(int grupId, SqlTransactionContext transaction, PortalLogContext context)
-        {
-            if (transaction == null) throw new ArgumentNullException("transaction");
-            SqlQuery query = new SqlQuery("SELECT * FROM MaasHareket_Table WITH (UPDLOCK, HOLDLOCK) WHERE GrupId=@GrupId");
-            query.AddParameter("@GrupId", grupId);
-            return PortalSqlReadExecutor.Select(query, context, "MaasHareket.SelectByGroupForDelete", transaction);
         }
     }
 }

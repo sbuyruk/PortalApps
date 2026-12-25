@@ -59,22 +59,24 @@ namespace Model.Services.IKYS
             if (context == null) throw new ArgumentNullException("context"); if (item == null || item.Id <= 0) return false;
             using (SqlTransactionContext transaction = new SqlTransactionContext()) { MaasHareket old = Map(repository.SelectById(item.Id, transaction, context)); if (old == null || !repository.Delete(item.Id, transaction, context)) return false; int auditId = new PortalLogRepository().RecordAudit(context, "DELETE", "MaasHareket", item.Id.ToString(CultureInfo.InvariantCulture), transaction); RecordChanges(old, null, auditId, transaction); transaction.Complete(); return true; }
         }
-        public bool DeleteByGrupId(MaasHareket item, int grupId, PortalLogContext context)
+        public bool DeleteByTarih(DateTime tarih, PortalLogContext context)
         {
             using (SqlTransactionContext transaction = new SqlTransactionContext())
             {
-                bool result = DeleteByGrupId(item, grupId, transaction, context);
+                bool result = DeleteByTarih(tarih, transaction, context);
                 if (result) transaction.Complete();
                 return result;
             }
         }
 
-        public bool DeleteByGrupId(MaasHareket item, int grupId, SqlTransactionContext transaction, PortalLogContext context)
+        public bool DeleteByTarih(DateTime tarih, SqlTransactionContext transaction, PortalLogContext context)
         {
             if (transaction == null) throw new ArgumentNullException("transaction");
             if (context == null) throw new ArgumentNullException("context");
-            List<MaasHareket> rows = ToList(repository.SelectByGroupForDelete(grupId, transaction, context));
-            if (!repository.DeleteByGrupId(grupId, transaction, context)) return false;
+            List<MaasHareket> rows = ToList(repository.SelectByTarih(tarih, transaction, context));
+            if (rows.Count == 0) return false;
+            if (repository.DeleteByTarih(tarih, transaction, context) != rows.Count)
+                throw new InvalidOperationException("Silinen maaş kaydı sayısı seçilen tarihteki kayıt sayısıyla uyuşmuyor.");
             foreach (MaasHareket old in rows)
             {
                 int auditId = new PortalLogRepository().RecordAudit(context, "DELETE", "MaasHareket", old.Id.ToString(CultureInfo.InvariantCulture), transaction);
