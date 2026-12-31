@@ -396,31 +396,47 @@ namespace Utility.ProjeGlobal
         public static string SERH = "Şerh";
         public static string BEYAN = "Beyan";
         public static string IRTIFAK = "İrtifak";
-        //Edinme şekli
-        public static string EDINMESEKLI_BAGIS = "Bağış"; 
-        public static string EDINMESEKLI_VASIYETIN_TENFIZI = "Vasiyetin Tenfizi"; 
-        public static string EDINMESEKLI_MAHKEME_KARARI = "Mahkeme Kararı"; 
-        public static string EDINMESEKLI_SATIN_ALMA = "Satın Alma"; 
-        public static string EDINMESEKLI_TASHIH_CINS_TASHIHI = "Tashih/Cins Tashihi"; 
-        public static string EDINMESEKLI_IMAR_UYGULAMASI = "İmar Uygulaması"; 
-        public static string EDINMESEKLI_KADASTRO_YENILEME = "Kadastro (Yenileme)"; 
-        public static string EDINMESEKLI_TRAMPA_TAKAS = "Trampa/Takas"; 
-        public static string EDINMESEKLI_IFRAZ = "Ifraz"; 
-        public static string EDINMESEKLI_TOPLULASTIRMA = "Toplulaştırma"; 
-        public static string EDINMESEKLI_TEVHIT = "Tevhit"; 
-        public static string EDINMESEKLI_KATMULKIYETI = "Kat Mülkiyeti";
-        public static string EDINMESEKLI_KAMULASTIRMA_TUMU = "Kamulaştırma (Tümü)";
-        public static string EDINMESEKLI_KAMULASTIRMA_KISMI = "Kamulaştırma (Kısmi)";
-        public static string EDINMESEKLI_TURK_KARA_KUVVETI_VAKFI = "TÜRK KARA KUV.GÜÇ.VAKFI";
-        public static string EDINMESEKLI_TURK_DENIZ_KUVVETI_VAKFI = "TÜRK DENIZ KUV.GÜÇ.VAKFI";
-        public static string EDINMESEKLI_TURK_HAVA_KUVVETI_VAKFI = "TÜRK HAVA KUV.GÜÇ.VAKFI";
-        public static string EDINMESEKLI_YENIDEN_INSA = "Yeniden İnşa";
-        public static string EDINMESEKLI_KAT_IRTIFAKI_TESISI = "Kat İrtifakı Tesisi";
-        public static string EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI = "Mülkiyet Hisse Oranı Düzeltmesi";
-        public static string EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT = "6306 Sayılı Kanun Gereği Tevhit";
-        public static string EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA = "3082 S.Y. Göre Toplulaştırma";
-        public static string EDINMESEKLI_KENTSEL_DONUSUM = "Kentsel Dönüşüm";
-        public const string EDINMESEKLI_INTIFA_HAKKI_TERKINI = "İntifa Hakkı Terkini";
+        // TBYS edinme nedenleri (ekrandaki sırayla)
+        public const string EDINMESEKLI_BAGIS = "Bağış Alma";
+        public const string EDINMESEKLI_TURK_KARA_KUVVETI_VAKFI = "KKK Güç.Vak.Devir";
+        public const string EDINMESEKLI_TURK_HAVA_KUVVETI_VAKFI = "Hv.K.Güç.Vak.Devir";
+        public const string EDINMESEKLI_TURK_DENIZ_KUVVETI_VAKFI = "Dz.K.Güç.Vak.Devir";
+        public const string EDINMESEKLI_VASIYETIN_TENFIZI = "Vasiyetin Tenfizi";
+        public const string EDINMESEKLI_MAHKEME_KARARI = "Mahkeme Kararıyla Edinme";
+        public const string EDINMESEKLI_SATIN_ALMA_TUMU = "Satın Alma Tümü";
+        public const string EDINMESEKLI_SATIN_ALMA_HISSE = "Satın Alma (Hisse Değişikliği)";
+        public const string EDINMESEKLI_TASHIH_CINS_TASHIHI = "Tashih/Cins Tashihi";
+        public const string EDINMESEKLI_IMAR_UYGULAMASI = "İmar Uygulaması";
+        public const string EDINMESEKLI_KADASTRO_YENILEME = "Kadastro Yenileme";
+        public const string EDINMESEKLI_TRAMPA_TAKAS = "Trampa/Takas";
+        public const string EDINMESEKLI_IFRAZ = "İfraz";
+        public const string EDINMESEKLI_TOPLULASTIRMA = "Toplulaştırma";
+        public const string EDINMESEKLI_TEVHIT = "Tevhit";
+        public const string EDINMESEKLI_KAMULASTIRMA_TUMU = "Kamulaştırma Tümü";
+        public const string EDINMESEKLI_KAMULASTIRMA_KISMI = "Kamulaştırma Kısmi";
+        public const string EDINMESEKLI_YENIDEN_INSA = "Yeniden İnşa";
+        public const string EDINMESEKLI_KAT_IRTIFAKI_TESISI = "Kat İrtifakı Tesisi";
+        public const string EDINMESEKLI_KATMULKIYETI = "Kat Mülkiyeti Tesisi";
+        public const string EDINMESEKLI_KAT_MULKIYETI_TERKINI = "Kat Mülkiyeti Terkini";
+        public const string EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI = "Mülkiyet Hisse Oranlarının Düzeltilmesi";
+        public const string EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT = "6306 Sayılı Kanun Gereği Tevhit İşlemi";
+        public const string EDINMESEKLI_6306_KAT_MULKIYETI_TERKINI = "6306 sayılı Kanun Gereği Kat Mülkiyeti Terkini ve Beyanı";
+        public const string EDINMESEKLI_3083_TOPLULASTIRMA = "3083 Sayılı Kanun Gereği Toplulaştırma";
+        public const string EDINMESEKLI_YENILEMENIN_TESCILI_22A = "3402 S.Y.nın 22/A Md.Gereğince Yenilemenin Tescili";
+        public const string EDINMESEKLI_KENTSEL_DONUSUM = "Kentsel Dönüşüm";
+        public const string EDINMESEKLI_TASINMAZ_IADESI = "Taşınmaz İadesi";
+        public const string EDINMESEKLI_TAPU_BILGISI_DEGISIKLIGI = "Tapu Bilgisi Değişikliği";
+        public const string EDINMESEKLI_RESMI_YAZI_ILE_DUSUM = "Resmi Kurumdan Gelen Yazı ile Düşülmesi";
+        public const string EDINMESEKLI_IZALEI_SUYU_ILE_SATIS = "İzale-i Şuyu ile Satış";
+        public const string EDINMESEKLI_BEDELSIZ_DEVIR = "Bedelsiz Devir";
+        public const string EDINMESEKLI_YOLA_TERK = "Yola Terk";
+        public const string EDINMESEKLI_YESILALANA_TERK = "Yeşilalana Terk";
+        public const string EDINMESEKLI_TAPUSU_OLMAYAN_TASINMAZ = "Tapusu Olmayan Taşınmaz";
+        public const string EDINMESEKLI_YAPI_KAYIT_BELGESI = "Yapı Kayıt Belgesi Olan Taşınmaz";
+        public const string EDINMESEKLI_ISTIMLAK = "İstimlak";
+        public const string EDINMESEKLI_CINS_DEGISIKLIGI = "Cins Değişikliği";
+        public const string EDINMESEKLI_INTIFA_FERAGAT = "İntifa Hakkından Feragat Edilmesi";
+        public const string EDINMESEKLI_KAT_MULKIYETINE_GECIS = "Kat İrtifakından Kat Mülkiyetine Geçiş İşlemi";
 
         //Kira Sözlesme Ödeme plani
         public const string KIRA_ODMSEKLI_AYLIK = "Aylık";
@@ -489,61 +505,43 @@ namespace Utility.ProjeGlobal
         public const string KIRALAMAAMACI_TARLA = "Tarla";
         public const string KIRALAMAAMACI_TESIS = "Tesis";
 
-        //envanterden Cikarma
-        //1
-        public const string ENVANTERDEN_CIKARMA_SATIS = "Satış";
-        //2
-        public const string ENVANTERDEN_CIKARMA_TASINMAZIADESI = "Taşınmaz İadesi";
-        //3
-        public const string ENVANTERDEN_CIKARMA_TASINMAZSATINALMA = "Taşınmaz Satın Alma";
-        //4
-        public const string ENVANTERDEN_CIKARMA_IZALEYISUYUILESATIS = "İzale-i Şuyu ile Satış";
-        //5
-        public const string ENVANTERDEN_CIKARMA_TRAMPA = "Trampa";
-        //6
-        public const string ENVANTERDEN_CIKARMA_TAKAS = "Takas";
-        //7
-        public const string ENVANTERDEN_CIKARMA_KATIRIFAKINDANKATMULKIYETINEGECIS = "Kat İrtifakından Kat Mülkiyetine Geçiş";
-        //8
-        public const string ENVANTERDEN_CIKARMA_KATMULKIYETITERKINI = "Kat Mülkiyeti Terkini";
-        //9
-        public const string ENVANTERDEN_CIKARMA_MAHKEMEKARARIILEENVANTERDENCIKARMA = "Mahkeme Kararı ile Envanterden Çıkarma";
-        //10
-        public const string ENVANTERDEN_CIKARMA_RESMIKURUMABEDELSIZDEVIR = "Resmi Kuruma Bedelsiz Devir";
-        //11
-        public const string ENVANTERDEN_CIKARMA_HISSEBIRLESTIRMEYOLUILEBAGIS = "Hisse Birleştirme Yoluyla Bağış";
-        //12
-        public const string ENVANTERDEN_CIKARMA_KAT_KI = "Kat Karşılığı İnşaat";
-        //13
-        public const string ENVANTERDEN_CIKARMA_KAMU = "Kamulaştırma";
-        public const string ENVANTERDEN_CIKARMA_KISMI_KAMULASTIRMA = "Kısmi Kamulaştırma";
-        //14
-        public const string ENVANTERDEN_CIKARMA_IMARUYGULAMASI= "İmar Uygulaması";
-        //15
-        public const string ENVANTERDEN_CIKARMA_IFRAZ  = "İfraz";
-        //16
-        public const string ENVANTERDEN_CIKARMA_TEVHIT = "Tevhit";
-        //17
-        public const string ENVANTERDEN_CIKARMA_RESMIKURUMDANYAZIILEDUSUM  = "Resmi Kurumdan Gelen Yazı ile Düşülmesi";
-        //18
-        public const string ENVANTERDEN_TOPLULASTIRMAISLEMI = "Toplulaştırma İşlemi";
-        //19
-        public const string ENVANTERDEN_YENIDENINSA = "Yeniden İnşa";
-        //20
-        public const string ENVANTERDEN_TAPUSUOLMAYANTASINMAZ = "Tapusu Olmayan Taşınmaz";
-        //21
-        public const string ENVANTERDEN_KADASTROUYGULAMASI= "Kadastro Uygulaması";
-        public const string ENVANTERDEN_YENILEMENIN_TESCILI_22A = "3402 S.Y.nın 22/A Md.Gereğince Yenilemenin Tescili";
-        //22
-        public const string ENVANTERDEN_CIKARMA_INTIFA_HT = "İntifa Hakkı Terkini";
-        //23
-        public const string ENVANTERDEN_CIKARMA_TAPU_BD = "Tapu Bilgi Değişikliği";
-        //24
-        public const string ENVANTERDEN_CIKARMA_CINS = "Cins Değişikliği";
-        //25
-        public const string ENVANTERDEN_CIKARMA_PLAN_DEG = "Plan değişikliği";
-        //26
-        public const string ENVANTERDEN_CIKARMA_DIGER = "Diğer";
+        // TBYS çıkış sebepleri. İki listede aynı yazılan adlar tek yerde tanımlanır.
+        public const string ENVANTERDEN_CIKARMA_INTIFA_HT = "İntifa hakkı terkini";
+        public const string ENVANTERDEN_CIKARMA_MAHKEME_KARARI = "Mahkeme kararıyla elden çıkarma";
+        public const string ENVANTERDEN_CIKARMA_SATIS_TUMU = "Satış Tümü";
+        public const string ENVANTERDEN_CIKARMA_HISSE_SATISI = "Hisse Satışı";
+        public const string ENVANTERDEN_CIKARMA_TASHIH_CINS_TASHIHI = EDINMESEKLI_TASHIH_CINS_TASHIHI;
+        public const string ENVANTERDEN_CIKARMA_IMAR_UYGULAMASI = EDINMESEKLI_IMAR_UYGULAMASI;
+        public const string ENVANTERDEN_CIKARMA_KADASTRO_YENILEME = EDINMESEKLI_KADASTRO_YENILEME;
+        public const string ENVANTERDEN_CIKARMA_TRAMPA_TAKAS = EDINMESEKLI_TRAMPA_TAKAS;
+        public const string ENVANTERDEN_CIKARMA_IFRAZ = EDINMESEKLI_IFRAZ;
+        public const string ENVANTERDEN_CIKARMA_TOPLULASTIRMA = EDINMESEKLI_TOPLULASTIRMA;
+        public const string ENVANTERDEN_CIKARMA_TEVHIT = EDINMESEKLI_TEVHIT;
+        public const string ENVANTERDEN_CIKARMA_KAMULASTIRMA_TUMU = EDINMESEKLI_KAMULASTIRMA_TUMU;
+        public const string ENVANTERDEN_CIKARMA_KISMI_KAMULASTIRMA = EDINMESEKLI_KAMULASTIRMA_KISMI;
+        public const string ENVANTERDEN_CIKARMA_YENIDEN_INSA = EDINMESEKLI_YENIDEN_INSA;
+        public const string ENVANTERDEN_CIKARMA_KAT_IRTIFAKI_TESISI = EDINMESEKLI_KAT_IRTIFAKI_TESISI;
+        public const string ENVANTERDEN_CIKARMA_KATMULKIYETI = EDINMESEKLI_KATMULKIYETI;
+        public const string ENVANTERDEN_CIKARMA_KAT_MULKIYETI_TERKINI = EDINMESEKLI_KAT_MULKIYETI_TERKINI;
+        public const string ENVANTERDEN_CIKARMA_MULKIYET_HISSE_ORANI_DUZELTMESI = EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI;
+        public const string ENVANTERDEN_CIKARMA_6306_TEVHIT = EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT;
+        public const string ENVANTERDEN_CIKARMA_6306_KAT_MULKIYETI_TERKINI = EDINMESEKLI_6306_KAT_MULKIYETI_TERKINI;
+        public const string ENVANTERDEN_CIKARMA_3083_TOPLULASTIRMA = EDINMESEKLI_3083_TOPLULASTIRMA;
+        public const string ENVANTERDEN_CIKARMA_YENILEMENIN_TESCILI_22A = EDINMESEKLI_YENILEMENIN_TESCILI_22A;
+        public const string ENVANTERDEN_CIKARMA_KENTSEL_DONUSUM = EDINMESEKLI_KENTSEL_DONUSUM;
+        public const string ENVANTERDEN_CIKARMA_TASINMAZ_IADESI = EDINMESEKLI_TASINMAZ_IADESI;
+        public const string ENVANTERDEN_CIKARMA_TAPU_BILGISI_DEGISIKLIGI = EDINMESEKLI_TAPU_BILGISI_DEGISIKLIGI;
+        public const string ENVANTERDEN_CIKARMA_RESMI_YAZI_ILE_DUSUM = EDINMESEKLI_RESMI_YAZI_ILE_DUSUM;
+        public const string ENVANTERDEN_CIKARMA_IZALEI_SUYU_ILE_SATIS = EDINMESEKLI_IZALEI_SUYU_ILE_SATIS;
+        public const string ENVANTERDEN_CIKARMA_BEDELSIZ_DEVIR = EDINMESEKLI_BEDELSIZ_DEVIR;
+        public const string ENVANTERDEN_CIKARMA_YOLA_TERK = EDINMESEKLI_YOLA_TERK;
+        public const string ENVANTERDEN_CIKARMA_YESILALANA_TERK = EDINMESEKLI_YESILALANA_TERK;
+        public const string ENVANTERDEN_CIKARMA_TAPUSU_OLMAYAN_TASINMAZ = EDINMESEKLI_TAPUSU_OLMAYAN_TASINMAZ;
+        public const string ENVANTERDEN_CIKARMA_YAPI_KAYIT_BELGESI = EDINMESEKLI_YAPI_KAYIT_BELGESI;
+        public const string ENVANTERDEN_CIKARMA_ISTIMLAK = EDINMESEKLI_ISTIMLAK;
+        public const string ENVANTERDEN_CIKARMA_CINS_DEGISIKLIGI = EDINMESEKLI_CINS_DEGISIKLIGI;
+        public const string ENVANTERDEN_CIKARMA_INTIFA_FERAGAT = EDINMESEKLI_INTIFA_FERAGAT;
+        public const string ENVANTERDEN_CIKARMA_KAT_MULKIYETINE_GECIS = EDINMESEKLI_KAT_MULKIYETINE_GECIS;
 
         public static int TASINMAZ_ENVANTERDE = 1;
         public static int TASINMAZ_ENVANTERDEN_CIKTI = 0;

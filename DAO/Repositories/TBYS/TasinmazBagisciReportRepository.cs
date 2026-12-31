@@ -45,7 +45,7 @@ namespace DAO.Repositories.TBYS
         public DataTable SelectTasinmazBagisci(bool excludeHidden, string edinmeSekli)
         {
             string hidden = excludeHidden ? " AND (A.Gizli IS NULL OR A.Gizli=0) " : string.Empty;
-            SqlQuery q = new SqlQuery(@"SELECT A.Id TasinmazBagisciId,E.Bolge,A.Adi+' '+A.Soyadi AdiSoyadi,A.Sag_vefat,A.TCKimlikNo,A.DogumYeri,A.DogumTarihi,A.Meslegi,A.SosyalGuvence,C.TasinmazId,C.BagisTarihi,C.ArmaganId,C.ArmaganDurumu,C.ArmaganTarihi,C.Id BagisId,A.Ili,A.Ilcesi,A.Adres,A.Telefon1,A.Telefon2,A.Foto,A.Sag_vefat,A.Gizli FROM TasinmazBagisci_Table A LEFT JOIN TasinmazBagis_Table C ON C.BagisciId=A.Id AND C.Envanterde=1 LEFT JOIN Tasinmaz_Table D ON D.Id=C.TasinmazId AND D.EnvanterdeMi=1 LEFT JOIN Il_Table E ON E.IlAdi=A.Ili LEFT JOIN Armagan_Table F ON F.Id=A.Ili WHERE D.EdinmeSekli=@EdinmeSekli " + hidden + " ORDER BY C.BagisTarihi DESC");
+            SqlQuery q = new SqlQuery(@"SELECT A.Id TasinmazBagisciId,E.Bolge,A.Adi+' '+A.Soyadi AdiSoyadi,A.Sag_vefat,A.TCKimlikNo,A.DogumYeri,A.DogumTarihi,A.Meslegi,A.SosyalGuvence,C.TasinmazId,C.BagisTarihi,C.ArmaganId,C.ArmaganDurumu,C.ArmaganTarihi,C.Id BagisId,A.Ili,A.Ilcesi,A.Adres,A.Telefon1,A.Telefon2,A.Foto,A.Sag_vefat,A.Gizli FROM TasinmazBagisci_Table A LEFT JOIN TasinmazBagis_Table C ON C.BagisciId=A.Id AND C.Envanterde=1 LEFT JOIN Tasinmaz_Table D ON D.Id=C.TasinmazId AND D.EnvanterdeMi=1 LEFT JOIN Il_Table E ON E.IlAdi=A.Ili LEFT JOIN Armagan_Table F ON F.Id=A.Ili WHERE D.EdinmeSekli IN (@EdinmeSekli, N'Bağış') " + hidden + " ORDER BY C.BagisTarihi DESC");
             q.AddParameter("@EdinmeSekli", edinmeSekli);
             return db.SelectFromDb(q, "");
         }

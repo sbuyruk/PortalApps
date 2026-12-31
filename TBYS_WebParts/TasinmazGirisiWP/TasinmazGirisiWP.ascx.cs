@@ -443,7 +443,13 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             {
                 AdaNoTxt.Text = tasinmaz.AdaNo;
                 ArsaPayiTxt.Text = tasinmaz.ArsaPayi;
-                EdinmeSekliDDL.SelectedValue = tasinmaz.EdinmeSekli;
+                // Eski veya boş değer, başka bir alan güncellenirken ilk seçeneğe dönüşmesin.
+                EdinmeSekliDDLDoldur();
+                string kayitliEdinme = tasinmaz.EdinmeSekli ?? string.Empty;
+                if (EdinmeSekliDDL.Items.FindByValue(kayitliEdinme) == null)
+                    EdinmeSekliDDL.Items.Add(new System.Web.UI.WebControls.ListItem(
+                        string.IsNullOrWhiteSpace(kayitliEdinme) ? "Belirtilmemiş" : kayitliEdinme + " (eski kayıt)", kayitliEdinme));
+                EdinmeSekliDDL.SelectedValue = kayitliEdinme;
                 Bagis bagis = new BagisService(LoggingContext).GetByTasinmazId(tasinmaz.Id);
                 DateTime? bagisTarihi = bagis == null || bagis.BagisTarihi == DateTime.MinValue
                     ? (DateTime?)null : bagis.BagisTarihi;
@@ -657,10 +663,13 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             //tasinmaz.Id = tId;
             if (tasinmaz != null)
             {
+                string edinme = EdinmeSekliDDL.SelectedValue;
+                if (!TasinmazEdinmeKurali.EdinmeSekilleri.Contains(edinme) && edinme != (tasinmaz.EdinmeSekli ?? string.Empty))
+                    throw new DBConcurrencyException();
                 tasinmaz.Adres = AdresTxt.Text;
                 tasinmaz.AdaNo = AdaNoTxt.Text;
                 tasinmaz.ArsaPayi = ArsaPayiTxt.Text;
-                tasinmaz.EdinmeSekli = EdinmeSekliDDL.SelectedValue;
+                if (!string.IsNullOrWhiteSpace(edinme)) tasinmaz.EdinmeSekli = edinme;
                 tasinmaz.BagisYili = BagisYiliTxt.Text;
                 tasinmaz.CiltNo = CiltNoTxt.Text;
                 tasinmaz.Cinsi = CinsiTxt.Text;
@@ -752,6 +761,11 @@ namespace TBYS_WebParts.TasinmazGirisiWP
         {
             try
             {
+                if (!TasinmazEdinmeKurali.EdinmeSekilleri.Contains(EdinmeSekliDDL.SelectedValue))
+                {
+                    Messages.Error("Güncel listeden bir edinme nedeni seçiniz.");
+                    return;
+                }
                 if (!string.IsNullOrWhiteSpace(BagisTarihiTxt.Text))
                 {
                     Messages.Error("Bağış tarihi girmek için önce taşınmazı kaydedip bir bağışçıyla ilişkilendiriniz.");
@@ -816,7 +830,7 @@ namespace TBYS_WebParts.TasinmazGirisiWP
             catch (System.Threading.ThreadAbortException) { throw; }
             catch (DBConcurrencyException)
             {
-                Messages.Error("Bağış kaydı değişti. Sayfayı yenileyip tekrar deneyiniz.");
+                Messages.Error("Taşınmaz veya bağlı bağış kaydı değişti. Sayfayı yenileyip tekrar deneyiniz.");
             }
             catch (Exception error)
             {

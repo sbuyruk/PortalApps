@@ -270,9 +270,9 @@ namespace Model.Services.TBYS
             return repository.SelectReplacementTargets(sourceId, GetMergeRegionId(), includeExited);
         }
 
-        public DataTable GetMergeSources(int sourceId, int inventoryState)
+        public DataTable GetMergeSources(int sourceId, int inventoryState, string reason = ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
         {
-            return repository.SelectMergeSources(sourceId, inventoryState, GetMergeRegionId());
+            return repository.SelectMergeSources(sourceId, inventoryState, GetMergeRegionId(), reason);
         }
 
         private int? GetMergeRegionId()
@@ -296,7 +296,7 @@ namespace Model.Services.TBYS
             RequireTransaction(transaction);
             Tasinmaz source = Map(repository.SelectById(sourceId, transaction, context));
             if (source == null || source.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI ||
-                source.EnvanterdenCikmaSebebi != ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+                !TasinmazEdinmeKurali.TevhitMi(source.EnvanterdenCikmaSebebi))
                 throw new InvalidOperationException("Mevcut bir hedef yalnızca tevhit nedeniyle envanterden çıkan taşınmaza bağlanabilir.");
 
             if (!repository.IsActiveMergeTarget(sourceId, targetId, regionId, transaction, context))
@@ -360,6 +360,8 @@ namespace Model.Services.TBYS
             {
                 var sources = LockSources(sourceId, extraSources.Keys, reason, state, regionId, transaction);
                 var source = Map(sources[sourceId]);
+                if (!TasinmazEdinmeKurali.Kurallar.Contains(rule) && (!alreadyExited || source.EnvanterdenCikmaSebebi != reason))
+                    throw new ValidationException("Yeni işlemler için güncel listeden bir çıkarma sebebi seçiniz.");
                 if (alreadyExited && expectedReason != null && (source.EnvanterdenCikmaSebebi ?? string.Empty) != expectedReason)
                     throw new ValidationException("Çıkarma sebebi başka bir işlemde değişmiş. Kaydı yeniden açınız.");
                 if (alreadyExited && source.EnvanterdenCikmaSebebi != reason)
@@ -396,7 +398,7 @@ namespace Model.Services.TBYS
                 throw new ValidationException("Seçilen çıkarma sebebi hedef bağlantısına izin vermiyor. Bağlı hedeflere uygun bir sebep seçiniz.");
             if (rule.TekHedef && count > 1)
                 throw new ValidationException("Bu taşınmaza birden fazla hedef bağlı. Seçilen çıkarma sebebi yalnızca bir hedefe izin veriyor.");
-            if (rule.CikarmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT && Convert.ToInt32(links.Rows[0]["HedefSiraNo"]) != 1)
+            if (TasinmazEdinmeKurali.TevhitMi(rule.CikarmaSebebi) && Convert.ToInt32(links.Rows[0]["HedefSiraNo"]) != 1)
                 throw new ValidationException("Tevhit için bağlı hedefin sıra numarası 1 olmalıdır.");
 
             foreach (DataRow link in links.Rows)
@@ -417,7 +419,7 @@ namespace Model.Services.TBYS
             RequireTransaction(transaction);
             var ids = additionalIds.Concat(new[] { sourceId }).OrderBy(id => id).ToList();
             bool multiple = ids.Count > 1;
-            if (multiple && reason != ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
+            if (multiple && !TasinmazEdinmeKurali.TevhitMi(reason))
                 throw new ValidationException("Birden fazla kaynak yalnızca tevhit için seçilebilir.");
             var sources = new SortedDictionary<int, DataTable>();
             foreach (int id in ids)
@@ -426,7 +428,7 @@ namespace Model.Services.TBYS
                 var row = repository.SelectById(id, transaction, context);
                 if (row == null || row.Rows[0].IsNull("EnvanterdeMi") || Convert.ToInt32(row.Rows[0]["EnvanterdeMi"]) != state)
                     throw new ValidationException("Kaynak taşınmazın envanter durumu değişmiş. Listeyi yenileyiniz.");
-                if (multiple && !repository.IsEligibleMergeSource(id, state, regionId, transaction, context))
+                if (multiple && !repository.IsEligibleMergeSource(id, state, regionId, transaction, context, reason))
                     throw new ValidationException(id + " numaralı taşınmaz bu tevhit işlemi için uygun değil. Kaynakları yeniden seçiniz.");
                 sources.Add(id, row);
             }
@@ -523,7 +525,7 @@ namespace Model.Services.TBYS
                 throw new ValidationException("Bu çıkarma sebebi için yalnızca bir hedef bağlanabilir.");
             if (rule.YalnizTekKopya && targets[0].MevcutHedefId == 0 && !targets[0].KaynaktanKopyala)
                 throw new ValidationException("İntifa Hakkı Terkini için kaynak taşınmazın yalnızca bir kopyası oluşturulabilir.");
-            bool merge = rule.CikarmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
+            bool merge = TasinmazEdinmeKurali.TevhitMi(rule.CikarmaSebebi);
             var linkedIds = new HashSet<int>();
             int order = 0;
             if (links != null)
@@ -727,7 +729,7 @@ namespace Model.Services.TBYS
                     throw new InvalidOperationException("Bu taşınmazın hedef kayıtları daha önce oluşturulmuş.");
                 }
                 string exitReason = target.EnvanterdenCikmaSebebi;
-                if (exitReason == ProjeConstants.ENVANTERDEN_CIKARMA_KAMU)
+                if (exitReason == ProjeConstants.ENVANTERDEN_CIKARMA_KAMULASTIRMA_TUMU || exitReason == "Kamulaştırma")
                     throw new ValidationException("Kamulaştırma nedeniyle çıkarılan taşınmazdan yeni bir hedef oluşturulamaz.");
 
                 // Read and lock the entire transfer set before creating the new property.

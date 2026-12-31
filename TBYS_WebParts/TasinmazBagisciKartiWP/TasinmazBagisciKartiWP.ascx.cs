@@ -302,7 +302,12 @@ namespace TBYS_WebParts.TasinmazBagisciKartiWP
                     string kullanimSekli = dataRow["KullanimSekli"].ToString();
                     string kiraDurumu = dataRow["KiraDurumu"].ToString();
                     string envanterdenCikmaSebebi = dataRow["EnvanterdenCikmaSebebi"].ToString();
-                    if (envanterdenCikmaSebebi == "Satış" || envanterdenCikmaSebebi == "Kamulaştırma" || envanterdenCikmaSebebi == "Tevhit")
+                    if (envanterdenCikmaSebebi == "Satış" || envanterdenCikmaSebebi == "Kamulaştırma" ||
+                        envanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_SATIS_TUMU ||
+                        envanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_HISSE_SATISI ||
+                        envanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_KAMULASTIRMA_TUMU ||
+                        envanterdenCikmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_KISMI_KAMULASTIRMA ||
+                        TasinmazEdinmeKurali.TevhitMi(envanterdenCikmaSebebi))
                     {
                         kiraDurumu = envanterdenCikmaSebebi;
                     }
