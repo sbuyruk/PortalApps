@@ -38,7 +38,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private readonly Button add = new Button { ID = "Ekle", Text = "Bir hedef daha ekle", CausesValidation = false, CssClass = "btn btn-outline-primary" };
         private readonly Button remove = new Button { ID = "Kaldir", Text = "Son hedefi kaldır", CausesValidation = false, CssClass = "btn btn-outline-secondary" };
         public string Sebep { get { return ViewState["Sebep"] as string; } }
-        private bool Tevhit { get { return Sebep == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT; } }
+        private bool Tevhit => TasinmazEdinmeKurali.TevhitMi(Sebep);
         private bool YalnizTekKopya => TasinmazEdinmeKurali.Bul(Sebep)?.YalnizTekKopya == true;
         private bool EkHedefEklenebilir => CreatesTarget && !Tevhit && !YalnizTekKopya;
 
@@ -280,7 +280,10 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                         option.EdinmeSekli + " — " + option.Kosul, option.EdinmeSekli));
                 foreach (string sekil in TasinmazEdinmeKurali.EdinmeSekilleri)
                     if (edinme.Items.FindByValue(sekil) == null) edinme.Items.Add(sekil);
-                edinme.SelectedValue = rule.Secenekler[0].EdinmeSekli;
+                if (rule.Secenekler.Count == 0)
+                    edinme.Items.Insert(0, new ListItem("Edinme nedenini seçiniz", ""));
+                else
+                    edinme.SelectedValue = rule.Secenekler[0].EdinmeSekli;
                 Controls.Add(new Label { Text = "Edinme şekli", AssociatedControlID = edinme.ID });
                 Controls.Add(edinme);
                 if (copy)

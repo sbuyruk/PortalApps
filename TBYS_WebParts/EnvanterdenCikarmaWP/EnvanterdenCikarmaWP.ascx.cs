@@ -210,8 +210,8 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                     KullanimSekliLbl.Text = OzetMetni(" · ", tasinmaz.KullanimSekli, tasinmaz.MulkiyetSekli, tasinmaz.KiraDurumu);
                     AdresLbl.Text = OzetMetni("", tasinmaz.Adres);
                     Il_IlceLbl.Text = OzetMetni(" / ", tasinmaz.Ilcesi, tasinmaz.Ili);
-                    EnvanterdenCikarmaSebebiDDLDoldur();
-                    UtilityHelper.SetDDLValue(CikarmaSebebiDDL, tasinmaz.EnvanterdenCikmaSebebi);
+                    EnvanterdenCikarmaSebebiDDLDoldur(tasinmaz.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI
+                        ? tasinmaz.EnvanterdenCikmaSebebi : null);
                     BedelTxt.Value = tasinmaz.EnvanterdenCikmaBedeli.ReturnZeroIfNull().ToString();
                     EnvanterdenCikmaTarTxt.Value = tasinmaz.EnvanterdenCikmaTarihi.ConvertToDatetimeEmptyIfNull();
                     AciklamaTxt.Text = tasinmaz.Aciklama;
@@ -233,13 +233,18 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             return metin.Length == 0 ? "Belirtilmemiş" : HttpUtility.HtmlEncode(metin);
         }
 
-        private void EnvanterdenCikarmaSebebiDDLDoldur()
+        private void EnvanterdenCikarmaSebebiDDLDoldur(string kayitliSebep)
         {
             CikarmaSebebiDDL.Items.Clear();
+            CikarmaSebebiDDL.Items.Add(new System.Web.UI.WebControls.ListItem("Çıkarma sebebini seçiniz", ""));
             foreach (TasinmazEdinmeKurali kural in TasinmazEdinmeKurali.Kurallar)
             {
                 CikarmaSebebiDDL.Items.Add(kural.CikarmaSebebi);
             }
+            if (string.IsNullOrWhiteSpace(kayitliSebep)) return;
+            if (CikarmaSebebiDDL.Items.FindByValue(kayitliSebep) == null)
+                CikarmaSebebiDDL.Items.Add(new System.Web.UI.WebControls.ListItem(kayitliSebep + " (eski kayıt)", kayitliSebep));
+            CikarmaSebebiDDL.SelectedValue = kayitliSebep;
         }
         private void HedefButonunuAyarla()
         {
@@ -258,7 +263,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             EnvanterdenCikarNowBtn.Visible = false;
             HedefButonunuAyarla();
             var reason = CikarmaSebebiDDL.SelectedValue;
-            if (HedefSecBtn.Visible && (reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT || TasinmazEdinmeKurali.Bul(reason)?.YalnizTekKopya == true))
+            if (HedefSecBtn.Visible && (TasinmazEdinmeKurali.TevhitMi(reason) || TasinmazEdinmeKurali.Bul(reason)?.YalnizTekKopya == true))
                 HedefSecBtn_Click(sender, e);
         }
 
@@ -286,7 +291,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private void OpenTargetEditor(TasinmazService service, Tasinmaz source)
         {
             string reason = CikarmaSebebiDDL.SelectedValue;
-            bool tevhit = reason == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT;
+            bool tevhit = TasinmazEdinmeKurali.TevhitMi(reason);
             bool exited = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;
             var linked = exited ? service.GetReplacementLinks(source.Id) : null;
             ViewState["BagliHedefSayisi"] = linked?.Rows.Count ?? 0;
@@ -299,7 +304,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             }
             hedefSecici.Open(source, reason, !SadeceHedefSecimi,
                 exited || tevhit ? service.GetReplacementTargets(source.Id, exited) : null,
-                tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi) : null, linked);
+                tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi, reason) : null, linked);
             HedefSecBtn.Visible = false;
         }
 
@@ -353,6 +358,11 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             try
             {
                 var reason = CikarmaSebebiDDL.SelectedValue;
+                if (string.IsNullOrEmpty(reason))
+                {
+                    Messages.Error("Çıkarma sebebini seçiniz.");
+                    return;
+                }
                 var targets = hedefSecici.Read(reason);
                 var extraSources = hedefSecici.ReadSources(reason);
                 string sources = extraSources.Count == 0 ? "Taşınmaz" :
@@ -465,6 +475,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 if (alreadyExited)
                 {
                     ViewState["KayitliCikarmaSebebi"] = reason;
+                    EnvanterdenCikarmaSebebiDDLDoldur(reason);
                     if (targets.Count > 0)
                     {
                         ViewState["BagliHedefSayisi"] = BagliHedefSayisi + targets.Count;

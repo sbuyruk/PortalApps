@@ -239,17 +239,19 @@ namespace DAO.Repositories.TBYS
             return db.SelectFromDb(query, transaction, context) != null;
         }
 
-        public DataTable SelectMergeSources(int sourceId, int state, int? regionId)
+        public DataTable SelectMergeSources(int sourceId, int state, int? regionId, string reason = ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
         {
-            return db.SelectFromDb(MergeCandidateQuery(sourceId, null, regionId, state, true), "");
+            return db.SelectFromDb(MergeCandidateQuery(sourceId, null, regionId, state, true, reason), "");
         }
 
-        public bool IsEligibleMergeSource(int id, int state, int? regionId, SqlTransactionContext transaction, PortalLogContext context)
+        public bool IsEligibleMergeSource(int id, int state, int? regionId, SqlTransactionContext transaction, PortalLogContext context,
+            string reason = ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT)
         {
-            return db.SelectFromDb(MergeCandidateQuery(0, id, regionId, state, true), transaction, context) != null;
+            return db.SelectFromDb(MergeCandidateQuery(0, id, regionId, state, true, reason), transaction, context) != null;
         }
 
-        private static SqlQuery MergeCandidateQuery(int sourceId, int? candidateId, int? regionId, int? state, bool selectSources)
+        private static SqlQuery MergeCandidateQuery(int sourceId, int? candidateId, int? regionId, int? state, bool selectSources,
+            string reason = null)
         {
             string lockHint = candidateId.HasValue ? " WITH (UPDLOCK, HOLDLOCK)" : string.Empty;
             bool listTargets = !selectSources && !candidateId.HasValue;
@@ -277,7 +279,7 @@ namespace DAO.Repositories.TBYS
                 if (state == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI)
                 {
                     query.Sql += " AND T.EnvanterdenCikmaSebebi=@Sebep";
-                    query.AddParameter("@Sebep", ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT);
+                    query.AddParameter("@Sebep", reason);
                 }
             }
             if (regionId.HasValue)

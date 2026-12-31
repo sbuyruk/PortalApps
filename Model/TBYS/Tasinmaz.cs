@@ -1,6 +1,7 @@
 using Model.Ortak;
 using System;
 using System.ComponentModel.DataAnnotations;
+using static Utility.ProjeGlobal.ProjeConstants;
 
 namespace Model.TBYS
 {
@@ -16,7 +17,17 @@ namespace Model.TBYS
         {
             "Satış","Taşınmaz İadesi", "Taşınmaz Satın Alma","İzale-i Şuyu ile Satış","Trampa","Takas","Kat İrtifakından Kat Mülkiyetine Geçiş",
             "Kat Mülkiyeti Terkini","Mahkeme Kararı ile Envanterden Çıkarma", "Resmi Kuruma Bedelsiz Devir", "Hisse Birleştirme Yoluyla Bağış",
-            "Kat Karşılığı İnşaat","Kamulaştırma","İmar Uygulaması","İfraz","Tevhit","Resmi Kurumdan Gelen Yazı ile Düşülmesi"
+            "Kat Karşılığı İnşaat","Kamulaştırma","İmar Uygulaması","İfraz","Tevhit","Resmi Kurumdan Gelen Yazı ile Düşülmesi",
+            // Raporlarda geçmiş değerler ve aynı işlemlerin güncel adları birlikte aranır.
+            ENVANTERDEN_CIKARMA_SATIS_TUMU,
+            ENVANTERDEN_CIKARMA_HISSE_SATISI,
+            ENVANTERDEN_CIKARMA_TRAMPA_TAKAS,
+            ENVANTERDEN_CIKARMA_KAT_MULKIYETINE_GECIS,
+            ENVANTERDEN_CIKARMA_MAHKEME_KARARI,
+            ENVANTERDEN_CIKARMA_BEDELSIZ_DEVIR,
+            ENVANTERDEN_CIKARMA_KAMULASTIRMA_TUMU,
+            ENVANTERDEN_CIKARMA_KISMI_KAMULASTIRMA,
+            ENVANTERDEN_CIKARMA_6306_TEVHIT
         };
         public enum SatisPlaniDurumu
         {
