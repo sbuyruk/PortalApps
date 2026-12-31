@@ -22,7 +22,7 @@ namespace Model.TBYS
         public string CikarmaSebebi { get; }
         public IReadOnlyList<EdinmeSecenegi> Secenekler { get; }
         public bool YalnizTekKopya => CikarmaSebebi == ENVANTERDEN_CIKARMA_INTIFA_HT;
-        public bool HedefSecilebilir => YalnizTekKopya || Secenekler.Count > 0;
+        public bool HedefSecilebilir => Secenekler.Count > 0;
         public bool TekHedef => YalnizTekKopya || CikarmaSebebi == ENVANTERDEN_CIKARMA_TEVHIT;
         public bool HedefEklenebilir(int kayitliHedefSayisi) => HedefSecilebilir && (!TekHedef || kayitliHedefSayisi == 0);
         public static IReadOnlyList<string> EdinmeSekilleri { get; } = Array.AsReadOnly(new[]
@@ -50,6 +50,7 @@ namespace Model.TBYS
             EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT,
             EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA,
             EDINMESEKLI_KENTSEL_DONUSUM,
+            EDINMESEKLI_INTIFA_HAKKI_TERKINI,
         });
 
         public static TasinmazEdinmeKurali Bul(string sebep)
@@ -111,7 +112,8 @@ namespace Model.TBYS
                 new EdinmeSecenegi(EDINMESEKLI_KADASTRO_YENILEME, "Kadastro yenilemesi sonucunda yeni parsel kaydı açılıyorsa.")),
             new TasinmazEdinmeKurali(ENVANTERDEN_YENILEMENIN_TESCILI_22A,
                 new EdinmeSecenegi(EDINMESEKLI_KADASTRO_YENILEME)),
-            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_INTIFA_HT),
+            new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_INTIFA_HT,
+                new EdinmeSecenegi(EDINMESEKLI_INTIFA_HAKKI_TERKINI)),
             new TasinmazEdinmeKurali(ENVANTERDEN_CIKARMA_TAPU_BD,
                 new EdinmeSecenegi(EDINMESEKLI_TASHIH_CINS_TASHIHI, "Tapu tashihi sonucunda eski kayıt kapatılıp yeni kayıt açılıyorsa."),
                 new EdinmeSecenegi(EDINMESEKLI_MULKIYET_HISSE_ORANI_DUZELTMESI, "Hisse oranı düzeltmesi sonucunda eski kayıt kapatılıp yeni kayıt açılıyorsa.")),

@@ -420,6 +420,7 @@ namespace Utility.ProjeGlobal
         public static string EDINMESEKLI_6306_SAYILI_KANUN_GEREGI_TEVHIT = "6306 Sayılı Kanun Gereği Tevhit";
         public static string EDINMESEKLI_3082_SY_GORE_TOPLULASTIRMA = "3082 S.Y. Göre Toplulaştırma";
         public static string EDINMESEKLI_KENTSEL_DONUSUM = "Kentsel Dönüşüm";
+        public const string EDINMESEKLI_INTIFA_HAKKI_TERKINI = "İntifa Hakkı Terkini";
 
         //Kira Sözlesme Ödeme plani
         public const string KIRA_ODMSEKLI_AYLIK = "Aylık";
