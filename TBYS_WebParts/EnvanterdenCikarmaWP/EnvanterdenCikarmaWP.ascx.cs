@@ -4,6 +4,7 @@ using Model.Services.TBYS;
 using Model.TBYS;
 using System;
 using System.ComponentModel;
+using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.UI.WebControls.WebParts;
@@ -172,26 +173,26 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 EnvanterdenCikarBtn.Visible = !alreadyExited;
                 if (alreadyExited)
                 {
-                    ViewState["BagliHedefSayisi"] = service.GetReplacementLinks(source.Id)?.Rows.Count ?? 0;
+                    BagliHedefleriGoster(service.GetReplacementLinks(source.Id));
                     ViewState["KayitliCikarmaSebebi"] = source.EnvanterdenCikmaSebebi ?? string.Empty;
                 }
                 HedefButonunuAyarla();
                 if (SadeceHedefSecimi)
                 {
-                    TitleLbl.Text = "Envanterden Çıkan Taşınmaza Hedef Bağlama";
+                    TitleLbl.Text = "Envanterden Çıkan Taşınmazın Hedefleri";
                     CikarmaSebebiDDL.Enabled = false;
                     BedelTxt.Disabled = true;
                     EnvanterdenCikmaTarTxt.Disabled = true;
                     AciklamaTxt.ReadOnly = true;
                     UpdateBtn.Visible = false;
+                    UpdateBtn.Text = "Seçilen hedefleri kaydet";
                     if (!HedefSecBtn.Visible)
                     {
-                        Messages.Error("Bu taşınmazın güncel hedef durumunu kartından kontrol ediniz.");
+                        if (BagliHedefSayisi == 0)
+                            Messages.Error("Bu taşınmazın güncel hedef durumunu kartından kontrol ediniz.");
                         return;
                     }
                     OpenTargetEditor(service, source);
-                    UpdateBtn.Text = "Seçilen hedefleri kaydet";
-                    UpdateBtn.Visible = hedefSecici.Visible;
                 }
             }
         }
@@ -249,13 +250,81 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         private void HedefButonunuAyarla()
         {
             var rule = TasinmazEdinmeKurali.Bul(CikarmaSebebiDDL.SelectedValue);
-            HedefSecBtn.Visible = rule?.HedefEklenebilir(BagliHedefSayisi) == true;
+            HedefSecBtn.Visible = !hedefSecici.Visible && rule?.HedefEklenebilir(BagliHedefSayisi) == true;
             bool canEditExit = DestinationAppQS == "ECD" && !SadeceHedefSecimi && UpdateBtn.Visible;
             EnvantereAlBtn.Visible = canEditExit && BagliHedefSayisi == 0;
             EnvantereAlEngelLbl.Visible = canEditExit && BagliHedefSayisi > 0;
         }
 
         private int BagliHedefSayisi => (int?)ViewState["BagliHedefSayisi"] ?? 0;
+
+        private void BagliHedefleriGoster(DataTable links)
+        {
+            HedefAyirOnayBtn.Visible = false;
+            ViewState.Remove("AyrilacakHedef");
+            ViewState["BagliHedefSayisi"] = links?.Rows.Count ?? 0;
+            BagliHedefler.DataSource = links;
+            BagliHedefler.DataBind();
+            BagliHedeflerPanel.Visible = BagliHedefSayisi > 0;
+        }
+
+        protected void BagliHedefler_RowCommand(object sender, System.Web.UI.WebControls.GridViewCommandEventArgs e)
+        {
+            if (e.CommandName != "HedefAyir" || DestinationAppQS != "ECD" || !BagliHedeflerPanel.Visible) return;
+            int index;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out index) || index < 0 || index >= BagliHedefler.DataKeys.Count)
+            {
+                Messages.Error("Hedef bağlantısı bulunamadı. Kartı yeniden açınız.");
+                return;
+            }
+
+            var key = BagliHedefler.DataKeys[index];
+            int linkId = Convert.ToInt32(key["BaglantiId"]);
+            int targetId = Convert.ToInt32(key["HedefTasinmazId"]);
+            ViewState["AyrilacakHedef"] = new[] { linkId, targetId };
+            OnayBasligiLbl.Text = "Hedefi ayırmayı onayla";
+            MesajLbl.Text = "#" + TasinmazIdQS.ConvertToInt() + " numaralı kaynak ile #" + targetId +
+                " numaralı hedef arasındaki bağlantı kaldırılacak. Kartlar, envanter durumları, bağışlar ve diğer bağlantılar korunacak. Onaylıyor musunuz?";
+            EnvantereAlOnayBtn.Visible = false;
+            HedefAyirOnayBtn.Visible = true;
+            UtilityHelper.ScriptCalistir("OpenModal();");
+        }
+
+        protected void HedefAyirOnayBtn_Click(object sender, EventArgs e)
+        {
+            bool detached = false;
+            try
+            {
+                var pending = ViewState["AyrilacakHedef"] as int[];
+                if (DestinationAppQS != "ECD" || !HedefAyirOnayBtn.Visible || pending == null || pending.Length != 2)
+                    throw new ValidationException("Ayırmak istediğiniz hedefi yeniden seçiniz.");
+
+                HedefAyirOnayBtn.Visible = false;
+                ViewState.Remove("AyrilacakHedef");
+                int sourceId = TasinmazIdQS.ConvertToInt();
+                int targetId = pending[1];
+                var service = new TasinmazService(LoggingContext);
+                service.DetachReplacementTarget(sourceId, targetId, pending[0]);
+                detached = true;
+                BagliHedefleriGoster(service.GetReplacementLinks(sourceId));
+                HedefButonunuAyarla();
+                if (hedefSecici.Visible)
+                    hedefSecici.RefreshTargets(service.GetReplacementTargets(sourceId, true));
+                Messages.Success("#" + targetId + " numaralı hedefin bağlantısı kaldırıldı.");
+            }
+            catch (ValidationException error) when (!detached) { Messages.Error(error.Message); }
+            catch (System.Threading.ThreadAbortException) { throw; }
+            catch (Exception error)
+            {
+                if (detached)
+                {
+                    TbysWebPartLog.WriteError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.HedefleriYenile", error);
+                    Messages.Error("Hedef ayrıldı ancak liste yenilenemedi. Kartı yeniden açınız.");
+                    return;
+                }
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.HedefAyir", error);
+            }
+        }
 
         protected void CikarmaSebebiDegisti(object sender, EventArgs e)
         {
@@ -280,6 +349,11 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                     Messages.Error("Taşınmazın envanter durumu değişmiş. Listeyi yenileyiniz.");
                     return;
                 }
+                if (alreadyExited)
+                {
+                    BagliHedefleriGoster(service.GetReplacementLinks(source.Id));
+                    HedefButonunuAyarla();
+                }
                 OpenTargetEditor(service, source);
             }
             catch (Exception error)
@@ -293,8 +367,6 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             string reason = CikarmaSebebiDDL.SelectedValue;
             bool tevhit = TasinmazEdinmeKurali.TevhitMi(reason);
             bool exited = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;
-            var linked = exited ? service.GetReplacementLinks(source.Id) : null;
-            ViewState["BagliHedefSayisi"] = linked?.Rows.Count ?? 0;
             if (TasinmazEdinmeKurali.Bul(reason)?.HedefEklenebilir(BagliHedefSayisi) != true)
             {
                 HedefSecBtn.Visible = false;
@@ -304,8 +376,9 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             }
             hedefSecici.Open(source, reason, !SadeceHedefSecimi,
                 exited || tevhit ? service.GetReplacementTargets(source.Id, exited) : null,
-                tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi, reason) : null, linked);
+                tevhit ? service.GetMergeSources(source.Id, source.EnvanterdeMi, reason) : null);
             HedefSecBtn.Visible = false;
+            if (SadeceHedefSecimi) UpdateBtn.Visible = true;
         }
 
         private bool SadeceHedefSecimi
@@ -398,7 +471,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 if (source == null || source.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI)
                     throw new ValidationException("Taşınmazın envanter durumu değişmiş. Listeyi yenileyiniz.");
 
-                ViewState["BagliHedefSayisi"] = service.GetReplacementLinks(source.Id)?.Rows.Count ?? 0;
+                BagliHedefleriGoster(service.GetReplacementLinks(source.Id));
                 if (BagliHedefSayisi > 0)
                 {
                     HedefButonunuAyarla();
@@ -476,12 +549,9 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 {
                     ViewState["KayitliCikarmaSebebi"] = reason;
                     EnvanterdenCikarmaSebebiDDLDoldur(reason);
-                    if (targets.Count > 0)
-                    {
-                        ViewState["BagliHedefSayisi"] = BagliHedefSayisi + targets.Count;
-                        hedefSecici.Visible = false;
-                        HedefButonunuAyarla();
-                    }
+                    if (targets.Count > 0) hedefSecici.Visible = false;
+                    BagliHedefleriGoster(service.GetReplacementLinks(TasinmazIdQS.ConvertToInt()));
+                    HedefButonunuAyarla();
                     Messages.Success(targets.Count > 0 ? "Taşınmaz güncellendi ve hedefler bağlandı." : "Taşınmaz güncellendi.");
                     return;
                 }

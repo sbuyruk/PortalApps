@@ -40,7 +40,7 @@ namespace DAO.Repositories.TBYS
 
         public DataTable SelectReplacementLinks(int sourceId)
         {
-            SqlQuery query = new SqlQuery(@"SELECT R.HedefTasinmazId, T.EnvanterdeMi, T.EdinmeSekli, T.Cinsi, T.Adres
+            SqlQuery query = new SqlQuery(@"SELECT R.Id AS BaglantiId, R.HedefTasinmazId, T.EnvanterdeMi, T.EdinmeSekli, T.Cinsi, T.Adres
                 FROM dbo.TasinmazKaynakHedef_Table R
                 JOIN dbo.Tasinmaz_Table T ON T.Id=R.HedefTasinmazId
                 WHERE R.KaynakTasinmazId=@KaynakId ORDER BY R.HedefSiraNo");
@@ -124,6 +124,38 @@ namespace DAO.Repositories.TBYS
             query.AddParameter("@OlusturmaTarihi", DateTime.Now);
             query.AddParameter("@Olusturan", context.UserLogin);
             return db.Insert(query, transaction, context);
+        }
+
+        public DataTable SelectReplacementLinkForDetach(int id, int sourceId, int targetId, int? regionId,
+            SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"SELECT R.Id, R.KaynakTasinmazId, R.HedefTasinmazId, R.HedefSiraNo, R.CikarmaSebebi
+                FROM dbo.Tasinmaz_Table S WITH (UPDLOCK, HOLDLOCK)
+                JOIN dbo.TasinmazKaynakHedef_Table R WITH (UPDLOCK, HOLDLOCK) ON R.KaynakTasinmazId=S.Id
+                WHERE S.Id=@KaynakId AND S.EnvanterdeMi=@Cikti AND R.Id=@Id AND R.HedefTasinmazId=@HedefId");
+            query.AddParameter("@Id", id);
+            query.AddParameter("@KaynakId", sourceId);
+            query.AddParameter("@HedefId", targetId);
+            query.AddParameter("@Cikti", ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI);
+            if (regionId.HasValue)
+            {
+                query.Sql += @" AND EXISTS (SELECT 1 FROM dbo.IL_Table I WHERE I.Id=S.IlId AND I.BolgeId=@BolgeId)
+                    AND EXISTS (SELECT 1 FROM dbo.Tasinmaz_Table T WITH (HOLDLOCK)
+                        JOIN dbo.IL_Table I ON I.Id=T.IlId WHERE T.Id=R.HedefTasinmazId AND I.BolgeId=@BolgeId)";
+                query.AddParameter("@BolgeId", regionId.Value);
+            }
+            return db.SelectFromDb(query, transaction, context);
+        }
+
+        public bool DeleteReplacementLink(int id, int sourceId, int targetId,
+            SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"DELETE FROM dbo.TasinmazKaynakHedef_Table
+                WHERE Id=@Id AND KaynakTasinmazId=@KaynakId AND HedefTasinmazId=@HedefId");
+            query.AddParameter("@Id", id);
+            query.AddParameter("@KaynakId", sourceId);
+            query.AddParameter("@HedefId", targetId);
+            return db.DeleteFromDb(query, transaction, context);
         }
 
         public bool UpdateReplacementLinkReason(int id, int sourceId, string reason,

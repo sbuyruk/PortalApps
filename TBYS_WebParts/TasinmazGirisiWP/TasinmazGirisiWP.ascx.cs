@@ -215,7 +215,9 @@ namespace TBYS_WebParts.TasinmazGirisiWP
                     DataTable links = service.GetReplacementLinks(tasinmazId);
                     IliskiliTasinmazlariGoster(BagliHedeflerPanel, BagliHedefler, links);
                     var rule = TasinmazEdinmeKurali.Bul(envanterdenCikanTasinmaz.EnvanterdenCikmaSebebi);
-                    HedefSecBtn.Visible = rule?.HedefEklenebilir(links?.Rows.Count ?? 0) == true;
+                    int linkedCount = links?.Rows.Count ?? 0;
+                    HedefSecBtn.Visible = linkedCount > 0 || rule?.HedefEklenebilir(linkedCount) == true;
+                    HedefSecBtn.Text = linkedCount > 0 ? "Hedefleri yönet" : "Hedefleri seç";
 
                 }
             }

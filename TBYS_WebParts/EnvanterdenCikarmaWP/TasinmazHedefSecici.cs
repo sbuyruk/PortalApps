@@ -23,7 +23,6 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             AutoPostBack = true, CssClass = "exit-source-list" };
         private readonly Panel sourceAmounts = new Panel { ID = "KaynakBedelleri" };
         private readonly DropDownList mode = new DropDownList { ID = "Mod", AutoPostBack = true, CssClass = "form-select" };
-        private readonly Label linkedSummary = new Label { ID = "BagliHedefler", CssClass = "exit-count" };
         private readonly Panel existingPanel = new Panel { ID = "MevcutHedefAlani", CssClass = "exit-target-search" };
         private readonly Label targetLabel = new Label { AssociatedControlID = "HedefAra" };
         private readonly TextBox targetSearch = new TextBox { ID = "HedefAra", CssClass = "form-control exit-search", TextMode = TextBoxMode.Search };
@@ -56,7 +55,6 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             extraSources.SelectedIndexChanged += (s, args) => UpdateSourceAmounts();
             Controls.Add(new Label { Text = "Hedef seçimi", AssociatedControlID = mode.ID, CssClass = "exit-picker-title" });
             Controls.Add(mode);
-            Controls.Add(linkedSummary);
             Controls.Add(existingPanel);
             existingPanel.Controls.Add(targetLabel);
             targetSearch.Attributes["placeholder"] = "Kayıt no, tapu taşınmaz no, adres, il, ilçe, ada veya parsel ara";
@@ -91,14 +89,10 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             foreach (int id in (int[])ViewState["BedelKaynaklari"] ?? new int[0]) AddSourceAmount(id);
         }
 
-        public void Open(Tasinmaz source, string reason, bool allowDeferral, DataTable candidates, DataTable mergeSources, DataTable linked)
+        public void Open(Tasinmaz source, string reason, bool allowDeferral, DataTable candidates, DataTable mergeSources)
         {
             ViewState["Sebep"] = reason;
             ViewState["CikisSonrasi"] = source.EnvanterdeMi == ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI;
-            bool hasLinks = linked != null && linked.Rows.Count > 0;
-            linkedSummary.Visible = hasLinks;
-            if (hasLinks)
-                linkedSummary.Text = "Bağlı hedefler: " + string.Join(", ", linked.Rows.Cast<DataRow>().Select(r => "#" + r["HedefTasinmazId"]));
             ViewState["Il"] = source.Ili;
             ViewState["Ilce"] = source.Ilcesi;
             ViewState["Adres"] = source.Adres;
@@ -128,19 +122,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             if (AfterExit || Tevhit)
             {
                 mode.Items.Add(new ListItem("Mevcut taşınmaza bağla", "mevcut"));
-                if (candidates != null)
-                    foreach (DataRow row in candidates.Rows)
-                    {
-                        string status = Convert.ToInt32(row["EnvanterdeMi"]) == 0 ? "Envanterden çıkmış" : "Envanterde";
-                        string method = Convert.ToString(row["EdinmeSekli"]);
-                        string text = row["TapuBilgisi"] + " · " + status + " · Edinme şekli: " +
-                            (string.IsNullOrWhiteSpace(method) ? "Belirtilmemiş" : method);
-                        string propertyNumber = Convert.ToString(row["TapuTasinmazNo"]).Trim();
-                        string address = Convert.ToString(row["Adres"]).Trim();
-                        if (propertyNumber.Length > 0) text += " · Tapu taşınmaz no: " + propertyNumber;
-                        if (address.Length > 0) text += " · Adres: " + address;
-                        ExistingTargets.Items.Add(new ListItem(HttpUtility.HtmlEncode(text), Convert.ToString(row["Id"])));
-                    }
+                RefreshTargets(candidates);
             }
             if (Tevhit)
             {
@@ -152,6 +134,26 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                         extraSources.Items.Add(new ListItem(HttpUtility.HtmlEncode(Convert.ToString(row["TapuBilgisi"])), Convert.ToString(row["Id"])));
             }
             Visible = true;
+        }
+
+        public void RefreshTargets(DataTable candidates)
+        {
+            var selected = new HashSet<string>(ExistingTargets.Items.Cast<ListItem>().Where(item => item.Selected).Select(item => item.Value));
+            ExistingTargets.Items.Clear();
+            if (candidates == null) return;
+            foreach (DataRow row in candidates.Rows)
+            {
+                string status = Convert.ToInt32(row["EnvanterdeMi"]) == 0 ? "Envanterden çıkmış" : "Envanterde";
+                string method = Convert.ToString(row["EdinmeSekli"]);
+                string text = row["TapuBilgisi"] + " · " + status + " · Edinme şekli: " +
+                    (string.IsNullOrWhiteSpace(method) ? "Belirtilmemiş" : method);
+                string propertyNumber = Convert.ToString(row["TapuTasinmazNo"]).Trim();
+                string address = Convert.ToString(row["Adres"]).Trim();
+                if (propertyNumber.Length > 0) text += " · Tapu taşınmaz no: " + propertyNumber;
+                if (address.Length > 0) text += " · Adres: " + address;
+                string id = Convert.ToString(row["Id"]);
+                ExistingTargets.Items.Add(new ListItem(HttpUtility.HtmlEncode(text), id) { Selected = selected.Contains(id) });
+            }
         }
 
         private void AddSourceAmount(int id)

@@ -245,6 +245,29 @@ namespace Model.Services.TBYS
             return repository.SelectReplacementLinks(sourceId);
         }
 
+        public void DetachReplacementTarget(int sourceId, int targetId, int linkId)
+        {
+            if (sourceId <= 0 || targetId <= 0 || linkId <= 0 || sourceId == targetId)
+                throw new ValidationException("Geçerli bir hedef bağlantısı seçiniz.");
+
+            int? regionId = GetMergeRegionId();
+            using (var transaction = new SqlTransactionContext())
+            {
+                RequireTransaction(transaction);
+                // A new link between the same two cards must not be removed by an old confirmation.
+                var before = repository.SelectReplacementLinkForDetach(linkId, sourceId, targetId, regionId, transaction, context);
+                if (before == null || before.Rows.Count != 1)
+                    throw new ValidationException("Bağlantı değişmiş veya bu bağlantıyı ayırma yetkiniz yok. Kartı yeniden açınız.");
+
+                if (!repository.DeleteReplacementLink(linkId, sourceId, targetId, transaction, context))
+                    throw new InvalidOperationException("Hedef bağlantısı kaldırılamadı.");
+                var after = repository.SelectReplacementLinkById(linkId, transaction, context);
+                RecordRelationAudit("DELETE", "TasinmazKaynakHedef", linkId, before, after,
+                    new[] { "KaynakTasinmazId", "HedefTasinmazId", "HedefSiraNo", "CikarmaSebebi" }, transaction);
+                transaction.Complete();
+            }
+        }
+
         public DataTable GetReplacementSources(int targetId)
         {
             return repository.SelectReplacementSources(targetId);
@@ -861,7 +884,10 @@ namespace Model.Services.TBYS
             DataTable current, string[] fields, SqlTransactionContext transaction)
         {
             RequireTransaction(transaction);
-            if (current == null || current.Rows.Count != 1)
+            bool verified = operation == "DELETE"
+                ? oldValues?.Rows.Count == 1 && current == null
+                : current?.Rows.Count == 1;
+            if (!verified)
                 throw new InvalidOperationException("İlişkili kaydın işlem sonucu doğrulanamadı.");
             PortalLogRepository log = new PortalLogRepository();
             int auditId = log.RecordAudit(context, operation, entityName, id.ToString(CultureInfo.InvariantCulture), transaction);
