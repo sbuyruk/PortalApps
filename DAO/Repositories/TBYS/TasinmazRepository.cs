@@ -252,10 +252,12 @@ namespace DAO.Repositories.TBYS
         private static SqlQuery MergeCandidateQuery(int sourceId, int? candidateId, int? regionId, int? state, bool selectSources)
         {
             string lockHint = candidateId.HasValue ? " WITH (UPDLOCK, HOLDLOCK)" : string.Empty;
+            bool listTargets = !selectSources && !candidateId.HasValue;
+            string targetFields = listTargets ? ", T.TapuTasinmazNo, T.Adres" : string.Empty;
             SqlQuery query = new SqlQuery(@"SELECT T.Id, T.EdinmeSekli, T.EnvanterdeMi, CONCAT(N'#', T.Id, N' · ', T.Ili, N' / ', T.Ilcesi,
                     N' · Ada ', T.AdaNo, N' · Parsel ', T.ParselNo,
                     CASE WHEN NULLIF(T.BagimsizBolumNo, N'') IS NOT NULL
-                         THEN CONCAT(N' · Bölüm ', T.BagimsizBolumNo) ELSE N'' END) AS TapuBilgisi
+                         THEN CONCAT(N' · Bölüm ', T.BagimsizBolumNo) ELSE N'' END) AS TapuBilgisi" + targetFields + @"
                 FROM dbo.Tasinmaz_Table T" + lockHint + @"
                 LEFT JOIN dbo.IL_Table I ON I.Id=T.IlId
                 WHERE T.Id<>@KaynakId");
@@ -266,7 +268,7 @@ namespace DAO.Repositories.TBYS
                 query.AddParameter("@Durum", state.Value);
             }
             else query.Sql += " AND T.EnvanterdeMi IN (0,1)";
-            if (!selectSources && !candidateId.HasValue)
+            if (listTargets)
                 query.Sql += @" AND NOT EXISTS (SELECT 1 FROM dbo.TasinmazKaynakHedef_Table R
                     WHERE R.KaynakTasinmazId=@KaynakId AND R.HedefTasinmazId=T.Id)";
             if (selectSources)

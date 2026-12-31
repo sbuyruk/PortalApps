@@ -59,7 +59,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
             Controls.Add(linkedSummary);
             Controls.Add(existingPanel);
             existingPanel.Controls.Add(targetLabel);
-            targetSearch.Attributes["placeholder"] = "Kayıt no, il, ilçe, ada veya parsel ara";
+            targetSearch.Attributes["placeholder"] = "Kayıt no, tapu taşınmaz no, adres, il, ilçe, ada veya parsel ara";
             existingPanel.Controls.Add(targetSearch);
             existingPanel.Controls.Add(singleTarget);
             existingPanel.Controls.Add(multipleTargets);
@@ -135,6 +135,10 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                         string method = Convert.ToString(row["EdinmeSekli"]);
                         string text = row["TapuBilgisi"] + " · " + status + " · Edinme şekli: " +
                             (string.IsNullOrWhiteSpace(method) ? "Belirtilmemiş" : method);
+                        string propertyNumber = Convert.ToString(row["TapuTasinmazNo"]).Trim();
+                        string address = Convert.ToString(row["Adres"]).Trim();
+                        if (propertyNumber.Length > 0) text += " · Tapu taşınmaz no: " + propertyNumber;
+                        if (address.Length > 0) text += " · Adres: " + address;
                         ExistingTargets.Items.Add(new ListItem(HttpUtility.HtmlEncode(text), Convert.ToString(row["Id"])));
                     }
             }
