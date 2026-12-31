@@ -343,6 +343,13 @@ namespace Model.Services.TBYS
         public void SaveInventoryExit(int sourceId, bool alreadyExited, string reason, DateTime date, decimal amount, string description,
             IReadOnlyList<TasinmazHedefSecimi> targets, IReadOnlyDictionary<int, decimal> extraSources, int expectedTargetCount)
         {
+            SaveInventoryExit(sourceId, alreadyExited, reason, date, amount, description, targets, extraSources, expectedTargetCount, null);
+        }
+
+        public void SaveInventoryExit(int sourceId, bool alreadyExited, string reason, DateTime date, decimal amount, string description,
+            IReadOnlyList<TasinmazHedefSecimi> targets, IReadOnlyDictionary<int, decimal> extraSources, int expectedTargetCount,
+            string expectedReason)
+        {
             var rule = TasinmazEdinmeKurali.Bul(reason);
             if (rule == null) throw new ValidationException("Geçerli bir çıkarma sebebi seçiniz.");
             if (alreadyExited && extraSources.Count > 0 && targets.Count == 0)
@@ -353,9 +360,10 @@ namespace Model.Services.TBYS
             {
                 var sources = LockSources(sourceId, extraSources.Keys, reason, state, regionId, transaction);
                 var source = Map(sources[sourceId]);
-                if (alreadyExited && source.EnvanterdenCikmaSebebi != reason &&
-                    repository.SelectReplacementLinks(sourceId, transaction, context) != null)
-                    throw new ValidationException("Hedefleri bağlanmış taşınmazın çıkarma sebebi değiştirilemez.");
+                if (alreadyExited && expectedReason != null && (source.EnvanterdenCikmaSebebi ?? string.Empty) != expectedReason)
+                    throw new ValidationException("Çıkarma sebebi başka bir işlemde değişmiş. Kaydı yeniden açınız.");
+                if (alreadyExited && source.EnvanterdenCikmaSebebi != reason)
+                    UpdateReplacementReasons(sourceId, rule, expectedTargetCount, transaction);
                 foreach (var item in sources)
                 {
                     int id = item.Key;
@@ -373,6 +381,33 @@ namespace Model.Services.TBYS
                 }
                 if (targets.Count > 0) SaveSelectedTargets(source, sources.Keys, rule, targets, regionId, alreadyExited, expectedTargetCount, transaction);
                 transaction.Complete();
+            }
+        }
+
+        private void UpdateReplacementReasons(int sourceId, TasinmazEdinmeKurali rule, int expectedTargetCount,
+            SqlTransactionContext transaction)
+        {
+            var links = repository.SelectReplacementLinks(sourceId, transaction, context);
+            int count = links?.Rows.Count ?? 0;
+            if (count != expectedTargetCount)
+                throw new ValidationException("Bağlı hedefler değişmiş. Kartı yeniden açınız.");
+            if (count == 0) return;
+            if (!rule.HedefSecilebilir)
+                throw new ValidationException("Seçilen çıkarma sebebi hedef bağlantısına izin vermiyor. Bağlı hedeflere uygun bir sebep seçiniz.");
+            if (rule.TekHedef && count > 1)
+                throw new ValidationException("Bu taşınmaza birden fazla hedef bağlı. Seçilen çıkarma sebebi yalnızca bir hedefe izin veriyor.");
+            if (rule.CikarmaSebebi == ProjeConstants.ENVANTERDEN_CIKARMA_TEVHIT && Convert.ToInt32(links.Rows[0]["HedefSiraNo"]) != 1)
+                throw new ValidationException("Tevhit için bağlı hedefin sıra numarası 1 olmalıdır.");
+
+            foreach (DataRow link in links.Rows)
+            {
+                if (Convert.ToString(link["CikarmaSebebi"]) == rule.CikarmaSebebi) continue;
+                int id = Convert.ToInt32(link["Id"]);
+                if (!repository.UpdateReplacementLinkReason(id, sourceId, rule.CikarmaSebebi, transaction, context))
+                    throw new ValidationException("Hedef bağlantısı değişmiş. Kartı yeniden açınız.");
+                var saved = repository.SelectReplacementLinkById(id, transaction, context);
+                RecordRelationAudit("UPDATE", "TasinmazKaynakHedef", id, SingleRow(link), saved,
+                    new[] { "CikarmaSebebi" }, transaction);
             }
         }
 
@@ -409,6 +444,41 @@ namespace Model.Services.TBYS
                     throw new InvalidOperationException("Bağış kaydının envanter durumu güncellenemedi.");
                 var saved = donationRepository.SelectById(id, transaction, context);
                 RecordRelationAudit("UPDATE", "Bagis", id, SingleRow(row), saved, new[] { "Envanterde" }, transaction);
+            }
+        }
+
+        public void RestoreInventory(int propertyId, DateTime expectedModifiedAt)
+        {
+            using (var transaction = new SqlTransactionContext())
+            {
+                RequireTransaction(transaction);
+                var before = repository.SelectById(propertyId, transaction, context);
+                var property = Map(before);
+                if (property == null || property.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI ||
+                    property.DegistirmeTarihi != expectedModifiedAt)
+                    throw new ValidationException("Taşınmazın bilgileri değişmiş. Kaydı yeniden açınız.");
+
+                // Only outgoing links prevent restoration. Preserve the original card and incoming links.
+                if (!repository.RestoreInventory(propertyId, transaction, context))
+                    throw new ValidationException("Bağlı hedefi olan taşınmaz yeniden envantere alınamaz.");
+                var saved = repository.SelectById(propertyId, transaction, context);
+                if (saved == null || saved.Rows.Count != 1 || Convert.ToInt32(saved.Rows[0]["EnvanterdeMi"]) != ProjeConstants.TASINMAZ_ENVANTERDE)
+                    throw new InvalidOperationException("Taşınmazın güncel envanter durumu doğrulanamadı.");
+                RecordAudit("UPDATE", propertyId, before, saved, transaction);
+
+                var donations = donationRepository.SelectExitedDonations(propertyId, transaction, context);
+                if (donations != null)
+                {
+                    foreach (DataRow row in donations.Rows)
+                    {
+                        int id = Convert.ToInt32(row["Id"]);
+                        if (!donationRepository.MarkInInventory(id, propertyId, transaction, context))
+                            throw new InvalidOperationException("Bağış kaydı yeniden envantere alınamadı.");
+                        var donation = donationRepository.SelectById(id, transaction, context);
+                        RecordRelationAudit("UPDATE", "Bagis", id, SingleRow(row), donation, new[] { "Envanterde" }, transaction);
+                    }
+                }
+                transaction.Complete();
             }
         }
 

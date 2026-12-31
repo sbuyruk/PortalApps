@@ -1,6 +1,5 @@
 using Model.Ortak;
 using Model.Services.TBYS;
-using Model.TBYS;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -80,181 +79,121 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
         }
         private void TabloOlustur()
         {
-            var jsonData = TabloJson(); //veri çekilip json a çeviriliyor
-            var jsString = CreateDataTable(jsonData); //javascript kodu hazirlaniyor.
-            UtilityHelper.ScriptCalistir(jsString);
-        }
-        private string TabloJson()
-        {
-            string jSon = string.Empty;
-
-            try
-            {
-                List<EnvanterdenCikanListesiListItem> list = GetDataList();
-
-
-                var serializer = new JavaScriptSerializer();
-                serializer.MaxJsonLength = Int32.MaxValue;
-                jSon = serializer.Serialize(list);
-            }
-            catch (Exception exception)
-            {
-                if (exception is System.Threading.ThreadAbortException) throw;
-                TbysWebPartLog.WriteError(LoggingContext, "TBYS.EnvanterdenCikanTasinmazListesiWP.TabloJson", exception);
-                ExceptionHelper exceptionHelper = new ExceptionHelper();
-                exceptionHelper.Exceptions.Add(exception);
-                TbysWebPartLog.ReportErrors(LoggingContext, "TBYS.EnvanterdenCikanTasinmazListesiWP.TabloJson", exceptionHelper.Exceptions);
-            }
-            return jSon;
-        }
-        private List<EnvanterdenCikanListesiListItem> GetDataList()
-        {
-            DataTable dataTable = GetDataTable();
-
-            List<EnvanterdenCikanListesiListItem> list = new List<EnvanterdenCikanListesiListItem>();
-            if (dataTable == null || dataTable.Rows.Count == 0) return list;
-            var links = new TasinmazService(LoggingContext).GetOutOfInventoryReplacementLinks();
-            var targetsBySource = (links?.Rows.Cast<DataRow>() ?? Enumerable.Empty<DataRow>())
-                .ToLookup(link => Convert.ToInt32(link["KaynakTasinmazId"]), HedefKartBaglantisi);
-
-            foreach (DataRow row in dataTable.Rows)
-            {
-                string tasinmazId = row["TasinmazId"].ReturnZeroIfNull().ToString();
-                string kullanimSekli = row["KullanimSekli"].ToString();
-                string envanterdenCikmaSebebi = row["EnvanterdenCikmaSebebi"].ToString();
-                string envanterdenCikmaYili = row["EnvanterdenCikmaYili"].ToString();
-                string aciklama = row["Aciklama"].ToString();
-
-
-                EnvanterdenCikanListesiListItem envanterdenCikanListesiListItem = new EnvanterdenCikanListesiListItem();
-                envanterdenCikanListesiListItem.TasinmazId = tasinmazId;
-                envanterdenCikanListesiListItem.Bolge = row["SorumluBolge"].ToString();
-                envanterdenCikanListesiListItem.Bagisci = row["Bagisci"].ToString();
-                envanterdenCikanListesiListItem.KullanimSekli = kullanimSekli;
-                envanterdenCikanListesiListItem.EnvanterdenCikmaSebebi = envanterdenCikmaSebebi;
-                envanterdenCikanListesiListItem.EnvanterdenCikmaYili = envanterdenCikmaYili;
-                envanterdenCikanListesiListItem.BagisYili = row["BagisYili"].ToString();
-                envanterdenCikanListesiListItem.BagisTarihi = row["BagisTarihi"].ConvertToDatetimeEmptyIfNull();
-                envanterdenCikanListesiListItem.Adres = row["Adres"].ToString();
-                envanterdenCikanListesiListItem.Il = row["Ili"].ToString();
-                envanterdenCikanListesiListItem.Ilce = row["Ilcesi"].ToString();
-                envanterdenCikanListesiListItem.Aciklama = aciklama;
-
-
-                envanterdenCikanListesiListItem.Tasinmaz = "<a target='_blank' href=" + ProjeConstants.PAGE_TASINMAZ_GIRIS + "?EnvanterdeMi=0&DestinationApp=TD&SenderApp=STL&TasinmazId=" + tasinmazId + " class='btn btn-outline-info'>Taşınmaz</a>";
-                string hedefler = string.Join(", ", targetsBySource[Convert.ToInt32(row["TasinmazId"])]);
-                envanterdenCikanListesiListItem.HedefTasinmazlar = hedefler.Length == 0 ? "—" : hedefler;
-                envanterdenCikanListesiListItem.Duzenle = "<a href=" + ProjeConstants.PAGE_TASINMAZ_ENVANTERDEN_CIKARMA + "?EnvanterdeMi=0&DestinationApp=ECD&SenderApp=STL&TasinmazId=" + tasinmazId + " class='btn btn-outline-primary'>Düzenle</a>";
-                list.Add(envanterdenCikanListesiListItem);
-            }
-            return list;
-        }
-
-        private static string HedefKartBaglantisi(DataRow link)
-        {
-            int id = Convert.ToInt32(link["HedefTasinmazId"]);
-            int durum = Convert.ToInt32(link["EnvanterdeMi"]);
-            string url = ProjeConstants.PAGE_TASINMAZ_GIRIS + "?DestinationApp=TD&amp;SenderApp=STL&amp;TasinmazId=" + id + "&amp;EnvanterdeMi=" + durum;
-            return "<a href='" + url + "' target='_blank' rel='noopener'>Taşınmaz #" + id + "</a>";
-        }
-
-        private DataTable GetDataTable()
-        {
-            Tasinmaz tasinmaz = new Tasinmaz();
-            DataTable dataTable = new TasinmazService(LoggingContext).SelectAllEnvanterdenCikanReturnDataTable();
-            return dataTable;
-        }
-        private string CreateDataTable(string jsonData)
-        {
             var query = Page.Request.QueryString;
             int selectedId;
             if (!int.TryParse(query["TasinmazId"] ?? query["SecilenId"], out selectedId) || selectedId <= 0)
                 selectedId = 0;
 
-            string tableString = @"
-            jQuery(document).ready(function () {
-
-                    jQuery('#CustomDataTable').DataTable({
-            initComplete: function () {
-                var selectedId = " + selectedId + @";
-                if (!selectedId) return;
-                var api = this.api();
-                var row = api.row(function (idx, data) { return Number(data.TasinmazId) === selectedId; });
-                if (!row.any()) return;
-
-                var position = api.rows({ order: 'applied', search: 'applied' }).indexes().toArray().indexOf(row.index());
-                if (position < 0) return;
-                var pageLength = api.page.len();
-                if (pageLength > 0) api.page(Math.floor(position / pageLength)).draw('page');
-                if (typeof row.select === 'function') row.select();
-                else jQuery(row.node()).addClass('selected table-active');
-            },
-
-             data: " + jsonData + @",
-            columns: [
-                { data: 'TasinmazId' },
-                { data: 'Bolge', render: jQuery.fn.dataTable.render.text() },
-                { data: 'Bagisci' },
-                { data: 'KullanimSekli' },
-                { data: 'EnvanterdenCikmaSebebi' },
-                { data: 'EnvanterdenCikmaYili' },
-                { data: 'BagisYili' },
-                { data: 'BagisTarihi', type: 'string', render: function (data, type) {
-                    return type === 'sort' ? data.split('.').reverse().join('') : data;
-                } },
-                { data: 'Adres', width: '20%', render: jQuery.fn.dataTable.render.text() },
-                { data: 'Il', render: jQuery.fn.dataTable.render.text() },
-                { data: 'Ilce', render: jQuery.fn.dataTable.render.text() },
-                { data: 'Aciklama' , 'width':'20%'},
-                { data: 'Tasinmaz' },
-                { data: 'HedefTasinmazlar' },
-                { data: 'Duzenle' },
-            ],
-            'order': [[3, 'desc']], // Kullanım şekli
-            'language': {
-                'url': '" + UtilityHelper.TurkishTxtURLGetir() + @"',
-                'decimal': ',',
-                'thousands': '.'
-            },
-            responsive: true,
-            dom: 'Bfrtip',
-            buttons:
-            [
-                {
-            extend: 'print',
-                    exportOptions:
-                {
-                columns: ':visible'
-                    }
-            },
-                {
-            extend: 'excel',
-                    exportOptions:
-                {
-                columns: ':visible'
-                    }
-            },
-                {
-            extend: 'pdf',
-                    exportOptions:
-                {
-                columns: ':visible'
-                    }
-            },
-                {
-            extend: 'copy',
-                    exportOptions:
-                {
-                columns: ':visible'
-                    }
-            },
-                , 'pageLength', 'colvis'
-            ]
-        });
-        });
-        ";
-            return tableString;
+            var options = new
+            {
+                groups = GruplariGetir(),
+                selectedId,
+                languageUrl = UtilityHelper.TurkishTxtURLGetir(),
+                cardUrl = ProjeConstants.PAGE_TASINMAZ_GIRIS,
+                editUrl = ProjeConstants.PAGE_TASINMAZ_ENVANTERDEN_CIKARMA
+            };
+            var serializer = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
+            var json = serializer.Serialize(options).Replace("<", "\\u003c");
+            UtilityHelper.ScriptCalistir("jQuery(function () { envanterdenCikanListeyiKur(jQuery, " + json + "); });");
         }
+
+        private DataTable GetDataTable()
+        {
+            return new TasinmazService(LoggingContext).SelectAllEnvanterdenCikanReturnDataTable();
+        }
+
+        private List<List<TasinmazSatiri>> GruplariGetir()
+        {
+            var groups = new List<List<TasinmazSatiri>>();
+            var data = GetDataTable();
+            if (data == null || data.Rows.Count == 0) return groups;
+
+            var links = new TasinmazService(LoggingContext).GetOutOfInventoryReplacementLinks();
+            var targets = (links?.Rows.Cast<DataRow>() ?? Enumerable.Empty<DataRow>())
+                .ToLookup(link => Convert.ToInt32(link["KaynakTasinmazId"]), link => new Hedef
+                {
+                    Id = Convert.ToInt32(link["HedefTasinmazId"]),
+                    EnvanterdeMi = Convert.ToInt32(link["EnvanterdeMi"])
+                });
+
+            // The report can have multiple donation rows for one property.
+            var items = new Dictionary<int, TasinmazSatiri>();
+            foreach (var rows in data.Rows.Cast<DataRow>().GroupBy(row => Convert.ToInt32(row["TasinmazId"])))
+            {
+                var row = rows.First();
+                var donations = rows.Select(r => new
+                {
+                    Name = r["Bagisci"].ToString(),
+                    Date = r["BagisTarihi"].ConvertToDatetimeEmptyIfNull()
+                }).Distinct().ToList();
+                items.Add(rows.Key, new TasinmazSatiri
+                {
+                    TasinmazId = rows.Key,
+                    Bolge = row["SorumluBolge"].ToString(),
+                    Bagisci = string.Join(" / ", donations.Select(d => d.Name)),
+                    BagisTarihi = string.Join(" / ", donations.Select(d => d.Date)),
+                    BagisYili = row["BagisYili"].ToString(),
+                    KullanimSekli = row["KullanimSekli"].ToString(),
+                    EnvanterdenCikmaSebebi = row["EnvanterdenCikmaSebebi"].ToString(),
+                    EnvanterdenCikmaYili = row["EnvanterdenCikmaYili"].ToString(),
+                    Adres = row["Adres"].ToString(),
+                    Il = row["Ili"].ToString(),
+                    Ilce = row["Ilcesi"].ToString(),
+                    Aciklama = row["Aciklama"].ToString(),
+                    Hedefler = targets[rows.Key].ToList()
+                });
+            }
+
+            // Follow both directions, including merges through a target still in inventory.
+            // Only properties in the exit report get rows and edit actions.
+            var sources = items.Values.SelectMany(item => item.Hedefler, (item, target) => new { item, target })
+                .ToLookup(link => link.target.Id, link => link.item.TasinmazId);
+            var visited = new HashSet<int>();
+            foreach (int id in items.Keys.OrderBy(key => key))
+            {
+                if (!visited.Add(id)) continue;
+                var component = new List<TasinmazSatiri>();
+                var pending = new Queue<int>();
+                pending.Enqueue(id);
+                while (pending.Count > 0)
+                {
+                    int current = pending.Dequeue();
+                    TasinmazSatiri item;
+                    if (items.TryGetValue(current, out item))
+                    {
+                        item.IlkKaynak = !sources.Contains(current);
+                        component.Add(item);
+                        foreach (var target in item.Hedefler)
+                            if (visited.Add(target.Id)) pending.Enqueue(target.Id);
+                    }
+                    foreach (int source in sources[current])
+                        if (visited.Add(source)) pending.Enqueue(source);
+                }
+                groups.Add(KaynaktanHedefeSirala(component, sources));
+            }
+            return groups;
+        }
+
+        private static List<TasinmazSatiri> KaynaktanHedefeSirala(List<TasinmazSatiri> component, ILookup<int, int> sources)
+        {
+            // Show a shared target once, after all of its sources. Break legacy cycles deterministically.
+            var remaining = component.ToDictionary(item => item.TasinmazId);
+            var incoming = remaining.Keys.ToDictionary(id => id, id => sources[id].Count());
+            var ready = new Queue<int>(remaining.Keys.Where(id => incoming[id] == 0).OrderBy(id => id));
+            var ordered = new List<TasinmazSatiri>();
+            while (remaining.Count > 0)
+            {
+                int id = ready.Count > 0 ? ready.Dequeue() : remaining.Keys.Min();
+                var item = remaining[id];
+                remaining.Remove(id);
+                ordered.Add(item);
+                foreach (var target in item.Hedefler)
+                    if (remaining.ContainsKey(target.Id) && --incoming[target.Id] == 0)
+                        ready.Enqueue(target.Id);
+            }
+            return ordered;
+        }
+
         protected void ExcelBtn_Click(object sender, EventArgs e)
         {
             try
@@ -318,9 +257,16 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
                 TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikanTasinmazListesiWP.CloseBtn_Click", ex);
             }
         }
-        private class EnvanterdenCikanListesiListItem
+        private sealed class Hedef
         {
-            public string TasinmazId { get; set; }
+            public int Id { get; set; }
+            public int EnvanterdeMi { get; set; }
+        }
+
+        private sealed class TasinmazSatiri
+        {
+            public int TasinmazId { get; set; }
+            public bool IlkKaynak { get; set; }
             public string Bolge { get; set; }
             public string Bagisci { get; set; }
             public string KullanimSekli { get; set; }
@@ -332,10 +278,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP
             public string Il { get; set; }
             public string Ilce { get; set; }
             public string Aciklama { get; set; }
-            public string Tasinmaz { get; set; }
-            public string HedefTasinmazlar { get; set; }
-            public string Duzenle { get; set; }
-
+            public List<Hedef> Hedefler { get; set; }
         }
     }
 }

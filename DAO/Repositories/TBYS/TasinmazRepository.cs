@@ -105,7 +105,8 @@ namespace DAO.Repositories.TBYS
         public DataTable SelectReplacementLinks(int sourceId, SqlTransactionContext transaction, PortalLogContext context)
         {
             SqlQuery query = new SqlQuery(@"SELECT Id, KaynakTasinmazId, HedefTasinmazId, HedefSiraNo, CikarmaSebebi
-                FROM dbo.TasinmazKaynakHedef_Table WHERE KaynakTasinmazId=@KaynakId ORDER BY HedefSiraNo");
+                FROM dbo.TasinmazKaynakHedef_Table WITH (UPDLOCK, HOLDLOCK)
+                WHERE KaynakTasinmazId=@KaynakId ORDER BY HedefSiraNo");
             query.AddParameter("@KaynakId", sourceId);
             return db.SelectFromDb(query, transaction, context);
         }
@@ -123,6 +124,20 @@ namespace DAO.Repositories.TBYS
             query.AddParameter("@OlusturmaTarihi", DateTime.Now);
             query.AddParameter("@Olusturan", context.UserLogin);
             return db.Insert(query, transaction, context);
+        }
+
+        public bool UpdateReplacementLinkReason(int id, int sourceId, string reason,
+            SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"UPDATE dbo.TasinmazKaynakHedef_Table
+                SET CikarmaSebebi=@Sebep, Degistiren=@Kullanici, DegistirmeTarihi=@Tarih
+                WHERE Id=@Id AND KaynakTasinmazId=@KaynakId");
+            query.AddParameter("@Id", id);
+            query.AddParameter("@KaynakId", sourceId);
+            query.AddParameter("@Sebep", reason);
+            query.AddParameter("@Kullanici", context.UserLogin);
+            query.AddParameter("@Tarih", DateTime.Now);
+            return db.UpdateExactlyOne(query, transaction, context);
         }
 
         public DataTable SelectReplacementLinkById(int id, SqlTransactionContext transaction, PortalLogContext context)
@@ -148,6 +163,22 @@ namespace DAO.Repositories.TBYS
             query.AddParameter("@Aciklama", description);
             query.AddParameter("@Kullanici", context.UserLogin);
             query.AddParameter("@DegistirmeTarihi", DateTime.Now);
+            return db.UpdateExactlyOne(query, transaction, context);
+        }
+
+        public bool RestoreInventory(int id, SqlTransactionContext transaction, PortalLogContext context)
+        {
+            var query = new SqlQuery(@"UPDATE dbo.Tasinmaz_Table
+                SET EnvanterdeMi=@Envanterde, EnvanterdenCikmaSebebi=N'', EnvanterdenCikmaTarihi=NULL,
+                    EnvanterdenCikmaBedeli=0, Degistiren=@Kullanici, DegistirmeTarihi=@Tarih
+                WHERE Id=@Id AND EnvanterdeMi=@Cikti
+                  AND NOT EXISTS (SELECT 1 FROM dbo.TasinmazKaynakHedef_Table WITH (UPDLOCK, HOLDLOCK)
+                                  WHERE KaynakTasinmazId=@Id)");
+            query.AddParameter("@Id", id);
+            query.AddParameter("@Envanterde", ProjeConstants.TASINMAZ_ENVANTERDE);
+            query.AddParameter("@Cikti", ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI);
+            query.AddParameter("@Kullanici", context.UserLogin);
+            query.AddParameter("@Tarih", DateTime.Now);
             return db.UpdateExactlyOne(query, transaction, context);
         }
 
