@@ -173,7 +173,7 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 if (alreadyExited)
                 {
                     ViewState["BagliHedefSayisi"] = service.GetReplacementLinks(source.Id)?.Rows.Count ?? 0;
-                    if (BagliHedefSayisi > 0) CikarmaSebebiDDL.Enabled = false;
+                    ViewState["KayitliCikarmaSebebi"] = source.EnvanterdenCikmaSebebi ?? string.Empty;
                 }
                 HedefButonunuAyarla();
                 if (SadeceHedefSecimi)
@@ -245,6 +245,9 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
         {
             var rule = TasinmazEdinmeKurali.Bul(CikarmaSebebiDDL.SelectedValue);
             HedefSecBtn.Visible = rule?.HedefEklenebilir(BagliHedefSayisi) == true;
+            bool canEditExit = DestinationAppQS == "ECD" && !SadeceHedefSecimi && UpdateBtn.Visible;
+            EnvantereAlBtn.Visible = canEditExit && BagliHedefSayisi == 0;
+            EnvantereAlEngelLbl.Visible = canEditExit && BagliHedefSayisi > 0;
         }
 
         private int BagliHedefSayisi => (int?)ViewState["BagliHedefSayisi"] ?? 0;
@@ -375,6 +378,63 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                 TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.EnvanterdenCikarBtn_Click", ex);
             }
         }
+        protected void EnvantereAlBtn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (DestinationAppQS != "ECD" || SadeceHedefSecimi || !EnvantereAlBtn.Visible) return;
+                var service = new TasinmazService(LoggingContext);
+                var source = service.GetById(TasinmazIdQS.ConvertToInt());
+                if (source == null || source.EnvanterdeMi != ProjeConstants.TASINMAZ_ENVANTERDEN_CIKTI)
+                    throw new ValidationException("Taşınmazın envanter durumu değişmiş. Listeyi yenileyiniz.");
+
+                ViewState["BagliHedefSayisi"] = service.GetReplacementLinks(source.Id)?.Rows.Count ?? 0;
+                if (BagliHedefSayisi > 0)
+                {
+                    HedefButonunuAyarla();
+                    throw new ValidationException("Bağlı hedefi olan taşınmaz yeniden envantere alınamaz.");
+                }
+
+                ViewState["EnvantereAlSurumu"] = source.DegistirmeTarihi;
+                OnayBasligiLbl.Text = "Yeniden envantere almayı onayla";
+                MesajLbl.Text = "#" + source.Id + " numaralı taşınmaz aynı kartla yeniden envantere alınacak. " +
+                    "Çıkarma sebebi, tarihi ve bedeli temizlenecek. Bağlı bağışlar yeniden etkinleştirilecek. " +
+                    "Kayıtlı açıklama korunacak. Formdaki kaydedilmemiş değişiklikler uygulanmayacak. Onaylıyor musunuz?";
+                EnvantereAlOnayBtn.Visible = true;
+                UtilityHelper.ScriptCalistir("OpenModal();");
+            }
+            catch (ValidationException error) { Messages.Error(error.Message); }
+            catch (System.Threading.ThreadAbortException) { throw; }
+            catch (Exception error)
+            {
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.EnvantereAl", error);
+            }
+        }
+
+        protected void EnvantereAlOnayBtn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (DestinationAppQS != "ECD" || SadeceHedefSecimi || !EnvantereAlBtn.Visible ||
+                    !EnvantereAlOnayBtn.Visible || !(ViewState["EnvantereAlSurumu"] is DateTime))
+                    throw new ValidationException("Taşınmazı yeniden envantere almak için işlemi tekrar onaylayınız.");
+
+                int id = TasinmazIdQS.ConvertToInt();
+                var version = (DateTime)ViewState["EnvantereAlSurumu"];
+                ViewState.Remove("EnvantereAlSurumu");
+                EnvantereAlOnayBtn.Visible = false;
+                new TasinmazService(LoggingContext).RestoreInventory(id, version);
+                RedirectToPage(TasinmazListeGezintisi.Detaya(ProjeConstants.PAGE_TASINMAZ_GIRIS +
+                    "?DestinationApp=TD&EnvanterdeMi=1&TasinmazId=" + id));
+            }
+            catch (ValidationException error) { Messages.Error(error.Message); }
+            catch (System.Threading.ThreadAbortException) { throw; }
+            catch (Exception error)
+            {
+                TbysWebPartLog.ReportError(LoggingContext, "TBYS.EnvanterdenCikarmaWP.EnvantereAlOnay", error);
+            }
+        }
+
         protected void UpdateBtn_Click(object sender, EventArgs e)
         {
             SaveExit(true);
@@ -400,13 +460,14 @@ namespace TBYS_WebParts.EnvanterdenCikarmaWP
                     return;
                 }
                 service.SaveInventoryExit(TasinmazIdQS.ConvertToInt(), alreadyExited, reason,
-                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text, targets, extraSources, BagliHedefSayisi);
+                    EnvanterdenCikmaTarTxt.Value.ConvertToDatetime(), BedelTxt.Value.ConvertToDecimal(), AciklamaTxt.Text,
+                    targets, extraSources, BagliHedefSayisi, (string)ViewState["KayitliCikarmaSebebi"]);
                 if (alreadyExited)
                 {
+                    ViewState["KayitliCikarmaSebebi"] = reason;
                     if (targets.Count > 0)
                     {
                         ViewState["BagliHedefSayisi"] = BagliHedefSayisi + targets.Count;
-                        CikarmaSebebiDDL.Enabled = false;
                         hedefSecici.Visible = false;
                         HedefButonunuAyarla();
                     }

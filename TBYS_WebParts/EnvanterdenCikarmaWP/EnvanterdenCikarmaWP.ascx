@@ -163,6 +163,8 @@
                     <asp:LinkButton ID="BackBtn" CssClass="btn btn-outline-secondary exit-back" runat="server" Text="Geri" OnClick="BackBtn_Click" />
                     <asp:LinkButton ID="HedefSecBtn" CssClass="btn btn-outline-primary" runat="server" Text="Hedefleri seç" CausesValidation="false" OnClick="HedefSecBtn_Click" Visible="false" />
                     <asp:LinkButton ID="EnvanterdenCikarBtn" CssClass="btn btn-danger" runat="server" Text="Envanterden çıkar" OnClick="EnvanterdenCikarBtn_Click" />
+                    <asp:Label ID="EnvantereAlEngelLbl" runat="server" CssClass="text-muted" Visible="false" Text="Bağlı hedefi olan taşınmaz yeniden envantere alınamaz." />
+                    <asp:LinkButton ID="EnvantereAlBtn" CssClass="btn btn-outline-success" runat="server" Text="Yeniden envantere al" CausesValidation="false" Visible="false" OnClick="EnvantereAlBtn_Click" />
                     <asp:LinkButton ID="UpdateBtn" CssClass="btn btn-primary" runat="server" Text="Güncelle" OnClick="UpdateBtn_Click" />
                 </div>
             </div>
@@ -170,13 +172,16 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h2 class="modal-title fs-5" id="tbysCikisOnayBasligi">Envanterden çıkışı onayla</h2>
+                            <h2 class="modal-title fs-5" id="tbysCikisOnayBasligi">
+                                <asp:Label ID="OnayBasligiLbl" runat="server" Text="Envanterden çıkışı onayla" />
+                            </h2>
                         </div>
                         <div class="modal-body">
                             <asp:Label ID="MesajLbl" runat="server" Text="Envanterden çıkarmayı onaylıyor musunuz?" />
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                            <asp:LinkButton CssClass="btn btn-success" ID="EnvantereAlOnayBtn" runat="server" Text="Envantere al" CausesValidation="false" OnClientClick="CloseModal();" OnClick="EnvantereAlOnayBtn_Click" Visible="false" />
                             <asp:LinkButton CssClass="btn btn-danger" ID="EnvanterdenCikarNowBtn" runat="server" Text="Envanterden çıkar" OnClientClick="CloseModal();" OnClick="EnvanterdenCikarNowBtn_Click" Visible="false" />
                         </div>
                     </div>
