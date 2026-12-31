@@ -92,7 +92,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP {
             @__ctrl.ApplyStyleSheetSkin(this.Page);
             @__ctrl.ID = "TitleLbl";
             @__ctrl.CssClass = "col-form-label text-danger fw-bold mb-1";
-            @__ctrl.Text = "Envanterden Çıkan Taşınmaz Listesi ";
+            @__ctrl.Text = "Envanterden Çıkan Taşınmaz Listesi";
             return @__ctrl;
         }
         
@@ -146,20 +146,216 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP {
             "artCodeGenerator", "18.0.0.0")]
         private void @__BuildControlTree(global::TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP.EnvanterdenCikanTasinmazListesiWP @__ctrl) {
             System.Web.UI.IParserAccessor @__parser = ((System.Web.UI.IParserAccessor)(@__ctrl));
-            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl(@"
-
-<script type=""text/javascript"">
-    //excele export ettikten donup sonra kalmasın diye
-    function setFormSubmitToFalse() {
-        setTimeout(function () { _spFormOnSubmitCalled = false; }, 3000);
-        return true;
-    }
-
-</script>
-<div class=""container-fluid px-0"">
-    <div class=""card shadow"">
-        <div class=""card-header"">
-            "));
+            @__parser.AddParsedSubObject(new System.Web.UI.LiteralControl("\r\n\r\n<style type=\"text/css\">\r\n    #tbysCikanListe .tc-scroll { overflow-x: auto; c" +
+                        "lear: both; }\r\n    #tbysCikanListe table { min-width: 960px; }\r\n    #tbysCikanLi" +
+                        "ste th { background: #f3f6f9; color: #40576e; }\r\n    #tbysCikanListe td { vertic" +
+                        "al-align: middle; padding: 12px 10px; overflow-wrap: anywhere; }\r\n    #tbysCikan" +
+                        "Liste .tc-main { cursor: pointer; }\r\n    #tbysCikanListe .tc-main:hover > td,\r\n " +
+                        "   #tbysCikanListe .tc-open > td { background: #edf6ff; box-shadow: none; }\r\n   " +
+                        " #tbysCikanListe .tc-open > td:first-child { border-left: 3px solid #2174c5; }\r\n" +
+                        "    #tbysCikanListe .tc-selected > td { background: #fff4cf; box-shadow: none; }" +
+                        "\r\n    #tbysCikanListe .tc-id { min-width: 132px; white-space: nowrap; font-weigh" +
+                        "t: 600; color: #075eb8; }\r\n    #tbysCikanListe .tc-toggle {\r\n        display: in" +
+                        "line-flex; align-items: center; gap: 10px; text-align: left; color: inherit;\r\n  " +
+                        "      font: inherit; padding: 0; border: 0; background: none; margin: 0; min-wid" +
+                        "th: 0;\r\n    }\r\n    #tbysCikanListe .tc-toggle::before {\r\n        content: \'›\'; d" +
+                        "isplay: inline-block; width: 28px; line-height: 28px; text-align: center;\r\n     " +
+                        "   color: white; background: #075eb8; border-radius: 5px; font-size: 22px;\r\n    " +
+                        "}\r\n    #tbysCikanListe .tc-toggle:focus-visible { outline: 2px solid #075eb8; ou" +
+                        "tline-offset: 3px; }\r\n    #tbysCikanListe .tc-open .tc-toggle::before { transfor" +
+                        "m: rotate(90deg); }\r\n    #tbysCikanListe small { display: block; font-size: .9em" +
+                        "; font-weight: normal; color: #496075; }\r\n    #tbysCikanListe .tc-child:not(.tc-" +
+                        "selected) > td { background: #fcfdff; }\r\n    #tbysCikanListe .tc-child .tc-id { " +
+                        "position: relative; padding-left: 54px; }\r\n    #tbysCikanListe .tc-child .tc-id:" +
+                        ":before {\r\n        content: \'\'; position: absolute; left: 24px; top: -1px; heigh" +
+                        "t: 50%; width: 22px;\r\n        border: solid #86acd1; border-width: 0 0 2px 2px; " +
+                        "border-radius: 0 0 0 9px;\r\n    }\r\n    #tbysCikanListe .tc-child:not(.tc-last) .t" +
+                        "c-id::after {\r\n        content: \'\'; position: absolute; left: 24px; top: 35%; bo" +
+                        "ttom: -1px; border-left: 2px solid #86acd1;\r\n    }\r\n    #tbysCikanListe summary " +
+                        "{ color: #075eb8; cursor: pointer; }\r\n    #tbysCikanListe .tc-actions { white-sp" +
+                        "ace: nowrap; }\r\n    #tbysCikanListe .tc-actions a { margin: 2px; }\r\n    #tbysCik" +
+                        "anListe .tc-links > td { background: #f6f9fc; padding: 18px; }\r\n    #tbysCikanLi" +
+                        "ste .tc-panel { display: flex; align-items: center; gap: 24px; }\r\n    #tbysCikan" +
+                        "Liste .tc-panel strong { flex: 0 0 165px; }\r\n    #tbysCikanListe .tc-map { posit" +
+                        "ion: relative; flex: 1; min-width: 0; }\r\n    #tbysCikanListe .tc-node {\r\n       " +
+                        " display: inline-block; padding: 8px 12px; text-align: center; border: 1px solid" +
+                        " #7eaada;\r\n        border-radius: 6px; background: white; color: #075eb8; font-w" +
+                        "eight: 600; white-space: nowrap;\r\n    }\r\n    #tbysCikanListe .tc-origin { backgr" +
+                        "ound: #075eb8; color: white; }\r\n    #tbysCikanListe .tc-target { color: #096d63;" +
+                        " border-color: #168277; }\r\n    #tbysCikanListe .tc-map .tc-node {\r\n        posit" +
+                        "ion: absolute; top: 0; transform: translateX(-50%); box-sizing: border-box;\r\n   " +
+                        "     padding: 0 2px; line-height: 36px; overflow: hidden; text-overflow: ellipsi" +
+                        "s;\r\n    }\r\n    #tbysCikanListe .tc-arrow { position: absolute; top: 18px; border" +
+                        "-bottom: 2px solid #457cad; }\r\n    #tbysCikanListe .tc-bridge { top: 38px; borde" +
+                        "r: solid #457cad; border-width: 0 2px 2px; border-radius: 0 0 8px 8px; }\r\n    #t" +
+                        "bysCikanListe .tc-arrow::after {\r\n        content: \'\'; position: absolute; right" +
+                        ": 0; top: -4px; border: 5px solid transparent; border-left: 8px solid #457cad; b" +
+                        "order-right: 0;\r\n    }\r\n    #tbysCikanListe .tc-bridge::after { top: 0; right: -" +
+                        "6px; border: 5px solid transparent; border-bottom: 8px solid #457cad; border-top" +
+                        ": 0; }\r\n    #tbysCikanListe .tc-path { display: inline-block; margin: 4px 12px 4" +
+                        "px 0; }\r\n</style>\r\n\r\n<script type=\"text/javascript\">\r\n    //excele export ettikt" +
+                        "en donup sonra kalmasın diye\r\n    function setFormSubmitToFalse() {\r\n        set" +
+                        "Timeout(function () { _spFormOnSubmitCalled = false; }, 3000);\r\n        return t" +
+                        "rue;\r\n    }\r\n\r\n    function envanterdenCikanListeyiKur($, options) {\r\n        va" +
+                        "r list = $(\'#tbysCikanListe table\');\r\n        var selected = options.selectedId;" +
+                        "\r\n        var escape = $.fn.dataTable.render.text().display;\r\n\r\n        function" +
+                        " card(id, state, label, css) {\r\n            var url = options.cardUrl + \'?Destin" +
+                        "ationApp=TD&SenderApp=STL&TasinmazId=\' + id + \'&EnvanterdeMi=\' + state;\r\n       " +
+                        "     return \'<a class=\"\' + css + \'\" href=\"\' + escape(url) + \'\" target=\"_blank\" r" +
+                        "el=\"noopener\">\' + label + \'</a>\';\r\n        }\r\n\r\n        function actions(item) {" +
+                        "\r\n            var url = options.editUrl + \'?EnvanterdeMi=0&DestinationApp=ECD&Se" +
+                        "nderApp=STL&TasinmazId=\' + item.TasinmazId;\r\n            return card(item.Tasinm" +
+                        "azId, 0, \'Taşınmaz\', \'btn btn-sm btn-outline-info\') +\r\n                \'<a class" +
+                        "=\"btn btn-sm btn-outline-primary\" href=\"\' + escape(url) + \'\">Düzenle</a>\';\r\n    " +
+                        "    }\r\n\r\n        function containsSelected(group) {\r\n            return selected" +
+                        " && group.some(function (item) { return item.TasinmazId === selected; });\r\n     " +
+                        "   }\r\n\r\n        function number(item, group) {\r\n            var label = \'#\' + it" +
+                        "em.TasinmazId;\r\n            if (item !== group[0]) return label + (item.IlkKayna" +
+                        "k ? \'<small>Diğer kaynak</small>\' : \'\');\r\n            if (group.length === 1 && " +
+                        "!item.Hedefler.length) return label;\r\n            var merged = group.some(functi" +
+                        "on (other) { return other !== item && other.IlkKaynak; });\r\n            var coun" +
+                        "t = group.length > 1 ? (group.length - 1) + (merged ? \' ilişkili kayıt\' : \' alt " +
+                        "kayıt\') :\r\n                item.Hedefler.length + \' hedef\';\r\n            if (ite" +
+                        "m.TasinmazId !== selected && containsSelected(group)) count += \' · Seçili #\' + s" +
+                        "elected;\r\n            return \'<button type=\"button\" class=\"tc-toggle\" aria-expan" +
+                        "ded=\"false\"><span>\' + label +\r\n                \'<small>\' + count + \'</small></sp" +
+                        "an></button>\';\r\n        }\r\n\r\n        function locationText(item) {\r\n            " +
+                        "return [item.Ilce, item.Il].filter(Boolean).join(\' / \');\r\n        }\r\n\r\n        f" +
+                        "unction address(item, group) {\r\n            var root = group[0];\r\n            va" +
+                        "r same = item !== root && item.Adres === root.Adres && item.Il === root.Il &&\r\n " +
+                        "               item.Ilce === root.Ilce && item.KullanimSekli === root.KullanimSe" +
+                        "kli;\r\n            var html = \'\';\r\n            if (!same) {\r\n                var " +
+                        "detail = [locationText(item), item.KullanimSekli].filter(Boolean).join(\' · \');\r\n" +
+                        "                html = \'<b>\' + escape(item.Adres) + \'</b><small>\' + escape(detai" +
+                        "l) + \'</small>\';\r\n            }\r\n            if (item.Aciklama) {\r\n             " +
+                        "   var note = escape(item.Aciklama);\r\n                html += same && item.Acikl" +
+                        "ama.length <= 140 ? note :\r\n                    \'<details><summary>Açıklama</sum" +
+                        "mary>\' + note + \'</details>\';\r\n            }\r\n            return html || \'—\';\r\n " +
+                        "       }\r\n\r\n        function targets(item) {\r\n            return item.Hedefler.m" +
+                        "ap(function (target) {\r\n                return card(target.Id, target.Envanterde" +
+                        "Mi, \'#\' + target.Id, \'\');\r\n            }).join(\', \') || \'—\';\r\n        }\r\n\r\n     " +
+                        "   // A shared target has one node. Non-adjacent links run below the main line.\r" +
+                        "\n        function diagram(group) {\r\n            var nodes = group.map(function (" +
+                        "item) { return item.TasinmazId; });\r\n            var states = {};\r\n            v" +
+                        "ar edges = [];\r\n            group.forEach(function (item, from) {\r\n             " +
+                        "   item.Hedefler.forEach(function (target) {\r\n                    if (nodes.inde" +
+                        "xOf(target.Id) < 0) nodes.push(target.Id);\r\n                    states[target.Id" +
+                        "] = target.EnvanterdeMi;\r\n                    edges.push({ from: from, to: nodes" +
+                        ".indexOf(target.Id) });\r\n                });\r\n            });\r\n            funct" +
+                        "ion node(id) {\r\n                var css = states[id] === undefined ? \' tc-origin" +
+                        "\' : (states[id] ? \' tc-target\' : \'\');\r\n                return card(id, states[id" +
+                        "] || 0, \'#\' + id, \'tc-node\' + css);\r\n            }\r\n\r\n            var panel = $(" +
+                        "\'<div class=\"tc-panel\">\').append(\'<strong>Taşınmaz bağlantıları<small>Kaynak → H" +
+                        "edef</small></strong>\');\r\n            // Large, branching or cyclic graphs are c" +
+                        "learer as explicit source → target pairs.\r\n            var bridges = edges.filte" +
+                        "r(function (edge) { return edge.to !== edge.from + 1; });\r\n            if (nodes" +
+                        ".length > 6 || bridges.length > 1 || edges.some(function (edge) { return edge.to" +
+                        " <= edge.from; })) {\r\n                var paths = $(\'<div>\').appendTo(panel);\r\n " +
+                        "               edges.forEach(function (edge) {\r\n                    paths.append" +
+                        "(\'<span class=\"tc-path\">\' + node(nodes[edge.from]) + \' → \' + node(nodes[edge.to]" +
+                        ") + \'</span>\');\r\n                });\r\n                return panel;\r\n           " +
+                        " }\r\n\r\n            var map = $(\'<div class=\"tc-map\">\').height(bridges.length ? 74" +
+                        " : 38).appendTo(panel);\r\n            var step = 100 / nodes.length;\r\n           " +
+                        " nodes.forEach(function (id, i) {\r\n                $(node(id)).css({ left: (i + " +
+                        "0.5) * step + \'%\', width: step * 0.62 + \'%\' }).appendTo(map);\r\n            });\r\n" +
+                        "            edges.forEach(function (edge) {\r\n                var bridge = edge.t" +
+                        "o !== edge.from + 1;\r\n                $(\'<span class=\"tc-arrow\" aria-hidden=\"tru" +
+                        "e\">\').toggleClass(\'tc-bridge\', bridge).css({\r\n                    left: (edge.fr" +
+                        "om + (bridge ? 0.5 : 0.81)) * step + \'%\',\r\n                    width: (edge.to -" +
+                        " edge.from - (bridge ? 0 : 0.62)) * step + \'%\',\r\n                    height: bri" +
+                        "dge ? 30 : 0\r\n                }).appendTo(map);\r\n            });\r\n            re" +
+                        "turn panel;\r\n        }\r\n\r\n        var fields = [\r\n            { key: \'TasinmazId" +
+                        "\', title: \'T. No\', display: number, css: \'tc-id\', type: \'num\' },\r\n            { " +
+                        "key: \'Adres\', title: \'Adres / Açıklama\', display: address, width: \'26%\' },\r\n    " +
+                        "        { key: \'Bagisci\', title: \'Bağışçı\' },\r\n            { key: \'BagisTarihi\'," +
+                        " title: \'Bağış tarihi\', type: \'string\' },\r\n            { key: \'EnvanterdenCikmaY" +
+                        "ili\', title: \'Çıkarma yılı\' },\r\n            { key: \'EnvanterdenCikmaSebebi\', tit" +
+                        "le: \'Çıkarma sebebi\' },\r\n            { key: \'Bolge\', title: \'Bölge\', hidden: tru" +
+                        "e },\r\n            { key: \'KullanimSekli\', title: \'Kullanım şekli\', hidden: true " +
+                        "},\r\n            { key: \'BagisYili\', title: \'Bağış yılı\', hidden: true },\r\n      " +
+                        "      { key: \'Il\', title: \'İl\', hidden: true },\r\n            { key: \'Ilce\', titl" +
+                        "e: \'İlçe\', hidden: true },\r\n            { key: \'Aciklama\', title: \'Açıklama\', hi" +
+                        "dden: true },\r\n            { key: \'Hedefler\', title: \'Hedef taşınmazlar\', hidden" +
+                        ": true, display: targets },\r\n            { key: \'Islemler\', title: \'İşlemler\', d" +
+                        "isplay: actions, css: \'tc-actions\' }\r\n        ];\r\n\r\n        function value(item," +
+                        " key) {\r\n            if (key === \'Hedefler\') return item.Hedefler.map(function (" +
+                        "target) { return \'#\' + target.Id; }).join(\', \');\r\n            return String(item" +
+                        "[key] || \'\');\r\n        }\r\n\r\n        function cell(item, group, field) {\r\n       " +
+                        "     return field.display ? field.display(item, group) : escape(value(item, fiel" +
+                        "d.key)) || \'—\';\r\n        }\r\n\r\n        function column(field) {\r\n            retu" +
+                        "rn {\r\n                title: field.title, data: null, className: field.css || \'\'" +
+                        ", visible: !field.hidden,\r\n                type: field.type || null, width: fiel" +
+                        "d.width || null,\r\n                orderable: field.key !== \'Islemler\', searchabl" +
+                        "e: field.key !== \'Islemler\',\r\n                render: function (data, type, grou" +
+                        "p) {\r\n                    if (type === \'display\') return cell(group[0], group, f" +
+                        "ield);\r\n                    if (type === \'filter\') return group.map(function (it" +
+                        "em) {\r\n                        return field.key === \'TasinmazId\' ? \'#\' + item.Ta" +
+                        "sinmazId : value(item, field.key);\r\n                    }).join(\' \');\r\n         " +
+                        "           var text = value(group[0], field.key);\r\n                    if (type " +
+                        "=== \'sort\' && field.key === \'BagisTarihi\') return text.split(\' / \')[0].split(\'.\'" +
+                        ").reverse().join(\'\');\r\n                    return text;\r\n                }\r\n    " +
+                        "        };\r\n        }\r\n\r\n        function showDetails(row) {\r\n            var gr" +
+                        "oup = row.data();\r\n            var visible = table.columns(\':visible\').indexes()" +
+                        ".toArray();\r\n            var rows = group.slice(1).map(function (item, i) {\r\n   " +
+                        "             var tr = $(\'<tr class=\"tc-child\">\').toggleClass(\'tc-last\', i === gr" +
+                        "oup.length - 2)\r\n                    .toggleClass(\'tc-selected\', item.TasinmazId" +
+                        " === selected);\r\n                visible.forEach(function (index) {\r\n           " +
+                        "         var field = fields[index];\r\n                    $(\'<td>\').addClass(fiel" +
+                        "d.css || \'\').html(cell(item, group, field)).appendTo(tr);\r\n                });\r\n" +
+                        "                return tr[0];\r\n            });\r\n            var links = $(\'<tr c" +
+                        "lass=\"tc-links\">\');\r\n            $(\'<td>\').attr(\'colspan\', visible.length).appen" +
+                        "d(diagram(group)).appendTo(links);\r\n            rows.push(links[0]);\r\n          " +
+                        "  row.child(rows).show();\r\n        }\r\n\r\n        // Export all members of the fil" +
+                        "tered groups, independently of expansion state.\r\n        function exportButton(n" +
+                        "ame) {\r\n            function included(index) {\r\n                return fields[in" +
+                        "dex].key !== \'Islemler\' && table.column(index).visible();\r\n            }\r\n      " +
+                        "      return {\r\n                extend: name,\r\n                exportOptions: {\r" +
+                        "\n                    columns: included,\r\n                    customizeData: func" +
+                        "tion (data) {\r\n                        var columns = fields.filter(function (_, " +
+                        "index) { return included(index); });\r\n                        data.body = [];\r\n " +
+                        "                       table.rows({ search: \'applied\', order: \'applied\' }).data(" +
+                        ").each(function (group) {\r\n                            group.forEach(function (i" +
+                        "tem) {\r\n                                data.body.push(columns.map(function (fie" +
+                        "ld) {\r\n                                    var text = value(item, field.key);\r\n " +
+                        "                                   if (field.key === \'Adres\') {\r\n               " +
+                        "                         text = [text, locationText(item), item.KullanimSekli, i" +
+                        "tem.Aciklama].filter(Boolean).join(\' · \');\r\n                                    " +
+                        "}\r\n                                    if ((name === \'excel\' || name === \'copy\')" +
+                        " && /^[=+@\\-\\t\\r]/.test(text)) return \"\'\" + text;\r\n                             " +
+                        "       return name === \'print\' ? escape(text) : text;\r\n                         " +
+                        "       }));\r\n                            });\r\n                        });\r\n     " +
+                        "               }\r\n                }\r\n            };\r\n        }\r\n\r\n        var ta" +
+                        "ble = list.DataTable({\r\n            data: options.groups,\r\n            columns: " +
+                        "fields.map(column),\r\n            order: [[0, \'asc\']],\r\n            language: { u" +
+                        "rl: options.languageUrl, decimal: \',\', thousands: \'.\' },\r\n            dom: \'Bfr<" +
+                        "\"tc-scroll\"t>ip\',\r\n            responsive: false,\r\n            buttons: [\r\n     " +
+                        "           exportButton(\'print\'), exportButton(\'excel\'), exportButton(\'pdf\'), ex" +
+                        "portButton(\'copy\'),\r\n                \'pageLength\', { extend: \'colvis\', columns: " +
+                        "function (index) { return index !== 0; } }\r\n            ],\r\n            infoCall" +
+                        "back: function (settings, start, end, max, total) {\r\n                var count =" +
+                        " 0;\r\n                this.api().rows({ search: \'applied\' }).data().each(function" +
+                        " (group) { count += group.length; });\r\n                return (total ? start + \'" +
+                        " - \' + end + \' / \' : \'\') + total + \' grup · \' + count + \' taşınmaz kaydı\';\r\n    " +
+                        "        },\r\n            createdRow: function (tr, group) {\r\n                $(tr" +
+                        ").toggleClass(\'tc-main\', group.length > 1 || group[0].Hedefler.length > 0)\r\n    " +
+                        "                .toggleClass(\'tc-selected\', group[0].TasinmazId === selected);\r\n" +
+                        "            },\r\n            initComplete: function () {\r\n                if (!se" +
+                        "lected) return;\r\n                var api = this.api();\r\n                var row " +
+                        "= api.row(function (idx, group) { return containsSelected(group); });\r\n         " +
+                        "       if (!row.any()) return;\r\n                var position = api.rows({ order:" +
+                        " \'applied\', search: \'applied\' }).indexes().toArray().indexOf(row.index());\r\n    " +
+                        "            var length = api.page.len();\r\n                if (position >= 0 && l" +
+                        "ength > 0) api.page(Math.floor(position / length)).draw(\'page\');\r\n            }\r" +
+                        "\n        });\r\n\r\n        list.on(\'click\', \'tbody tr.tc-main\', function (event) {\r" +
+                        "\n            if ($(event.target).closest(\'a, details\').length) return;\r\n        " +
+                        "    var row = table.row(this);\r\n            var open = !row.child.isShown();\r\n  " +
+                        "          if (open) showDetails(row);\r\n            else row.child.remove();\r\n   " +
+                        "         $(this).toggleClass(\'tc-open\', open).find(\'.tc-toggle\').attr(\'aria-expa" +
+                        "nded\', String(open));\r\n        });\r\n        list.on(\'column-visibility.dt\', func" +
+                        "tion () {\r\n            table.rows().every(function () {\r\n                if (thi" +
+                        "s.child.isShown()) showDetails(this);\r\n            });\r\n        });\r\n    }\r\n</sc" +
+                        "ript>\r\n<div class=\"container-fluid px-0\" id=\"tbysCikanListe\">\r\n    <div class=\"c" +
+                        "ard shadow\">\r\n        <div class=\"card-header\">\r\n            "));
             global::System.Web.UI.WebControls.LinkButton @__ctrl1;
             @__ctrl1 = this.@__BuildControlCloseBtn();
             @__parser.AddParsedSubObject(@__ctrl1);
@@ -181,27 +377,7 @@ namespace TBYS_WebParts.EnvanterdenCikanTasinmazListesiWP {
         </div>
         <div class=""card-body"">
             <div class=""form-group"">
-                <table id=""CustomDataTable"" class=""table table-striped row-border"" width=""100%"">
-                    <thead>
-                        <tr>
-                            <th>T.No</th>
-                            <th>Bölge</th>
-                            <th>Bağışçı</th>
-                            <th>Kullanım Şekli</th>
-                            <th>Çıkarma Sebebi</th>
-                            <th>Çıkarma Yılı</th>
-                            <th>Bağış Yılı</th>
-                            <th>Bağış Tarihi</th>
-                            <th>Adres</th>
-                            <th>İl</th>
-                            <th>İlçe</th>
-                            <th>Açıklama</th>
-                            <th>Taşınmaz</th>
-                            <th>Hedef taşınmazlar</th>
-                            <th>Düzenle</th>
-                        </tr>
-                    </thead>
-                </table>
+                <table id=""CustomDataTable"" class=""table table-striped row-border"" width=""100%"" aria-label=""Envanterden çıkan taşınmazlar""></table>
             </div>
         </div>
         <div class=""card-footer"">
