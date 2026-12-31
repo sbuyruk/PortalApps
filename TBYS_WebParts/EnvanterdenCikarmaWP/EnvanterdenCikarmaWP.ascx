@@ -29,6 +29,10 @@
     .tbys-exit .exit-section:not(.exit-source), .tbys-exit .tbys-hedef-secimi { padding: 24px clamp(16px, 2.5vw, 30px); }
     .tbys-exit .exit-fields { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 14px; }
     .tbys-exit .exit-notes { grid-column: 1 / -1; }
+    .tbys-exit .exit-links { border-top: 1px solid #d4dfe0; }
+    .tbys-exit .exit-links th { color: #304956; background: #eef4f4; white-space: nowrap; }
+    .tbys-exit .exit-links td { overflow-wrap: anywhere; }
+    .tbys-exit .exit-links td:first-child, .tbys-exit .exit-links td:last-child { white-space: nowrap; }
     .tbys-exit label { display: block; margin-bottom: 5px; color: #304956; font-size: 15px; font-weight: 600; }
     .tbys-exit .form-control, .tbys-exit .form-select { box-sizing: border-box; width: 100%; max-width: 100%; min-height: 42px;
         padding: 7px 11px; border: 1px solid #aebfc7; border-radius: 7px; font: inherit; background-color: white; color: #1a3442; }
@@ -156,6 +160,22 @@
                                 </div>
                             </div>
                         </section>
+                        <asp:Panel ID="BagliHedeflerPanel" runat="server" CssClass="exit-section exit-links" Visible="false">
+                            <h3>Bağlı hedefler</h3>
+                            <div class="table-responsive">
+                                <asp:GridView ID="BagliHedefler" runat="server" AutoGenerateColumns="false" GridLines="None"
+                                    CssClass="table align-middle mb-0" DataKeyNames="BaglantiId,HedefTasinmazId" OnRowCommand="BagliHedefler_RowCommand">
+                                    <Columns>
+                                        <asp:BoundField HeaderText="Hedef" DataField="HedefTasinmazId" DataFormatString="#{0}" />
+                                        <asp:BoundField HeaderText="Edinme nedeni" DataField="EdinmeSekli" NullDisplayText="—" />
+                                        <asp:BoundField HeaderText="Adres" DataField="Adres" NullDisplayText="—" />
+                                        <asp:ButtonField HeaderText="İşlem" Text="Ayır" CommandName="HedefAyir" ButtonType="Link"
+                                            CausesValidation="false" ControlStyle-CssClass="btn btn-outline-danger" />
+                                    </Columns>
+                                </asp:GridView>
+                            </div>
+                            <p class="exit-copy-note">Ayırma işlemi yalnızca seçilen hedefin bu taşınmazla bağlantısını kaldırır. Taşınmaz kartları ve bağış kayıtları korunur.</p>
+                        </asp:Panel>
                         <asp:PlaceHolder ID="HedefSecimAlani" runat="server" OnInit="HedefSecimAlani_Init" />
                     </div>
                 </div>
@@ -181,6 +201,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                            <asp:LinkButton CssClass="btn btn-danger" ID="HedefAyirOnayBtn" runat="server" Text="Hedefi ayır" CausesValidation="false" OnClientClick="CloseModal();" OnClick="HedefAyirOnayBtn_Click" Visible="false" />
                             <asp:LinkButton CssClass="btn btn-success" ID="EnvantereAlOnayBtn" runat="server" Text="Envantere al" CausesValidation="false" OnClientClick="CloseModal();" OnClick="EnvantereAlOnayBtn_Click" Visible="false" />
                             <asp:LinkButton CssClass="btn btn-danger" ID="EnvanterdenCikarNowBtn" runat="server" Text="Envanterden çıkar" OnClientClick="CloseModal();" OnClick="EnvanterdenCikarNowBtn_Click" Visible="false" />
                         </div>
